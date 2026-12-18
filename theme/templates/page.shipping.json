@@ -1,0 +1,84 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "blocks": {
+        "heading": {
+          "type": "text",
+          "name": "Title",
+          "settings": {
+            "text": "<h1><strong>{{ closest.page.title }}</strong></h1>",
+            "width": "100%",
+            "max_width": "normal",
+            "alignment": "left",
+            "type_preset": "h3",
+            "font": "var(--font-primary--family)",
+            "font_size": "",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "color": "",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        },
+        "text_fffcB7": {
+          "type": "text",
+          "name": "t:names.text",
+          "settings": {
+            "text": "<h2></h2><p>At <strong>Herostic</strong>, we strive to provide reliable and efficient delivery services across India. By shopping with us, you agree to the following shipping terms:</p><h3><strong>Order Processing</strong></h3><ul><li><strong>Business Days:</strong> We process orders from <strong>Monday through Saturday (IST)</strong>.<br/></li><li><strong>Timeline:</strong> Orders are typically processed on the same or the following business day.<br/></li><li><strong>Shipment:</strong> Once processed, your order will be shipped within <strong>two business days</strong>, provided the items are in stock at our warehouse.<br/></li></ul><h3><strong>Delivery Timelines</strong></h3><ul><li><strong>Standard Delivery:</strong> Our maximum product delivery timeline is <strong>4 to 9 days</strong>.<br/></li><li><strong>Inquiries:</strong> If you need a more specific delivery estimate for a product before purchasing, please feel free to contact us.<br/></li></ul><h3><strong>Shipping Charges</strong></h3><ul><li><strong>Calculation:</strong> Shipping costs are not fixed. They vary based on your total <strong>order value</strong> and <strong>delivery location</strong>.<br/></li><li><strong>Checkout:</strong> The exact shipping fee for your order will be calculated and clearly displayed during the checkout process.<br/></li></ul><h3><strong>Coverage</strong></h3><p>We currently offer shipping services <strong>all over India</strong>, working to secure the best possible rates for our customers.</p><h3><strong>Need Help?</strong></h3><p>If you have any further questions regarding your shipment or our policy, please don't hesitate to reach out to us: herosticcloth@gmail.com</p>",
+            "width": "fit-content",
+            "max_width": "normal",
+            "alignment": "left",
+            "type_preset": "rte",
+            "font": "var(--font-body--family)",
+            "font_size": "1rem",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "color": "var(--color-foreground)",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "heading",
+        "text_fffcB7"
+      ],
+      "settings": {
+        "content_direction": "column",
+        "gap": 32,
+        "color_scheme": "",
+        "padding-block-start": 40,
+        "padding-block-end": 80
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}
