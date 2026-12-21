@@ -1,0 +1,61 @@
+{% comment %}
+  Section contract.
+  Products saved with the heart button. The list lives in the shopper's browser.
+  @example
+  <!-- Main section of templates/search.wishlist.json, opened at /search?view=wishlist -->
+{% endcomment %}
+
+<hx-wishlist
+  class="hx color-{{ section.settings.color_scheme }}"
+  style="display: block;"
+>
+  <div class="hx-wrap">
+    <nav
+      class="hx-crumb"
+      aria-label="Breadcrumb"
+    >
+      <a href="{{ routes.root_url }}">Home</a>
+      <span aria-hidden="true">/</span>
+      <b>Wishlist</b>
+    </nav>
+    <div class="hx-title">
+      <h1 class="hx-h1">Wishlist</h1>
+    </div>
+    <div
+      class="hx-grid"
+      data-grid
+      aria-live="polite"
+    ></div>
+    <p
+      class="hx-muted"
+      data-error
+      hidden
+    >
+      Some saved tees could not be loaded. Refresh the page to try again.
+    </p>
+    <div
+      class="hx-empty"
+      data-empty
+      hidden
+    >
+      <h2 class="hx-h2">Nothing saved yet</h2>
+      <p>Tap the heart on a tee to keep it here.</p>
+      <a
+        class="hx-btn"
+        href="{{ routes.all_products_collection_url }}"
+      >
+        Find something you like
+      </a>
+    </div>
+  </div>
+  <div class="hx-sec--tight"></div>
+</hx-wishlist>
+
+{% schema %}
+{
+  "name": "Herostic wishlist",
+  "enabled_on": { "templates": ["search", "page"] },
+  "settings": [{ "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" }],
+  "presets": [{ "name": "Herostic wishlist" }]
+}
+{% endschema %}

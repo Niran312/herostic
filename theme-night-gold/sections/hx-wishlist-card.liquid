@@ -1,0 +1,10 @@
+{% comment %}
+  Section contract.
+  One product card, requested by the wishlist through the Section Rendering API.
+  @example
+  <!-- /products/handle?section_id=hx-wishlist-card -->
+{% endcomment %}
+
+{% if product %}
+  {% render 'hx-card', product: product, heading: 'h2' %}
+{% endif %}

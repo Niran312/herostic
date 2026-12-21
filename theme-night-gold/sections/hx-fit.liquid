@@ -1,0 +1,82 @@
+{% comment %}
+  Section contract.
+  Text beside a drag-to-compare pair of photos.
+  @example
+  <!-- "Find your perfect fit" in templates/index.json -->
+{% endcomment %}
+
+{% assign fit = section.settings %}
+
+<div class="hx color-{{ fit.color_scheme }}">
+  <div class="hx-wrap hx-sec">
+    <div
+      class="hx-fit"
+      style="--fit-bg: {{ fit.background }}; --fit-text: {{ fit.text_color }};"
+    >
+      <div class="hx-fit__text">
+        <h2>{{ fit.heading | escape }}</h2>
+        {% if fit.text != blank %}
+          <p>{{ fit.text | escape }}</p>
+        {% endif %}
+        <div class="hx-btns">
+          {% if fit.button_1 != blank %}
+            <a
+              class="hx-btn"
+              href="{{ fit.link_1 | default: routes.all_products_collection_url }}"
+            >
+              {{- fit.button_1 | escape -}}
+            </a>
+          {% endif %}
+          {% if fit.button_2 != blank %}
+            <a
+              class="hx-btn hx-btn--line"
+              href="{{ fit.link_2 | default: routes.all_products_collection_url }}"
+            >
+              {{- fit.button_2 | escape -}}
+            </a>
+          {% endif %}
+        </div>
+      </div>
+      <hx-compare class="hx-compare">
+        {% if fit.image_1 %}
+          {{ fit.image_1 | image_url: width: 1600 | image_tag: loading: 'lazy', widths: '500, 800, 1200, 1600', sizes: '(min-width: 900px) 58vw, 100vw' }}
+        {% else %}
+          {{ 'product-apparel-1' | placeholder_svg_tag }}
+        {% endif %}
+        {% if fit.image_2 %}
+          {{ fit.image_2 | image_url: width: 1600 | image_tag: loading: 'lazy', widths: '500, 800, 1200, 1600', sizes: '(min-width: 900px) 58vw, 100vw', class: 'hx-compare__after' }}
+        {% else %}
+          {{ 'product-apparel-2' | placeholder_svg_tag: 'hx-compare__after' }}
+        {% endif %}
+        <input
+          type="range"
+          min="0"
+          max="100"
+          value="50"
+          aria-label="Compare the two photos"
+        >
+        <i></i>
+      </hx-compare>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Herostic fit slider",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Find your perfect fit" },
+    { "type": "text", "id": "text", "label": "Text", "default": "Discover the best of both worlds" },
+    { "type": "text", "id": "button_1", "label": "First button", "default": "Shop now" },
+    { "type": "url", "id": "link_1", "label": "First link" },
+    { "type": "text", "id": "button_2", "label": "Second button", "default": "View all" },
+    { "type": "url", "id": "link_2", "label": "Second link" },
+    { "type": "image_picker", "id": "image_1", "label": "Left photo" },
+    { "type": "image_picker", "id": "image_2", "label": "Right photo" },
+    { "type": "color", "id": "background", "label": "Background", "default": "#1b1813" },
+    { "type": "color", "id": "text_color", "label": "Text colour", "default": "#f3f1ec" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" }
+  ],
+  "presets": [{ "name": "Herostic fit slider" }]
+}
+{% endschema %}

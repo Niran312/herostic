@@ -1,0 +1,58 @@
+{% comment %}
+  Section contract.
+  Strip of short delivery and payment facts.
+  @example
+  <!-- Sits under the banner in templates/index.json -->
+{% endcomment %}
+
+<div
+  class="hx hx-perks"
+  role="region"
+  aria-label="Good to know"
+>
+  <ul class="hx-wrap">
+    {% for block in section.blocks %}
+      <li {{ block.shopify_attributes }}>
+        {% render 'hx-icon', name: block.settings.icon %}
+        <span><b>{{ block.settings.title | escape }}</b>{{ block.settings.text | escape }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+
+{% schema %}
+{
+  "name": "Herostic facts strip",
+  "max_blocks": 4,
+  "settings": [],
+  "blocks": [
+    {
+      "type": "perk",
+      "name": "Fact",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "truck", "label": "Truck" },
+            { "value": "tag", "label": "Price tag" },
+            { "value": "swap", "label": "Exchange" },
+            { "value": "card", "label": "Card" },
+            { "value": "shield", "label": "Shield" }
+          ],
+          "default": "truck"
+        },
+        { "type": "text", "id": "title", "label": "Title", "default": "Ships all over India" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Delivered in 4 to 9 days" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Herostic facts strip",
+      "blocks": [{ "type": "perk" }, { "type": "perk" }, { "type": "perk" }, { "type": "perk" }]
+    }
+  ]
+}
+{% endschema %}

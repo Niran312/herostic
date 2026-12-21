@@ -1,0 +1,49 @@
+{% doc %}
+  Delivery, exchange and return facts for the product page.
+
+  @example
+  {% content_for 'block', type: 'hx-delivery', id: 'delivery' %}
+{% enddoc %}
+
+<ul
+  class="hx-ship"
+  {{ block.shopify_attributes }}
+>
+  {% if block.settings.delivery != blank %}
+    <li>{% render 'hx-icon', name: 'truck' %}<span>{{ block.settings.delivery }}</span></li>
+  {% endif %}
+  {% if block.settings.exchange != blank %}
+    <li>{% render 'hx-icon', name: 'swap' %}<span>{{ block.settings.exchange }}</span></li>
+  {% endif %}
+  {% if block.settings.returns != blank %}
+    <li>{% render 'hx-icon', name: 'shield' %}<span>{{ block.settings.returns }}</span></li>
+  {% endif %}
+</ul>
+
+{% schema %}
+{
+  "name": "Delivery facts",
+  "tag": null,
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "delivery",
+      "label": "Delivery",
+      "default": "<b>Delivered in 4 to 9 days</b>, all over India. The delivery fee is shown at checkout."
+    },
+    {
+      "type": "inline_richtext",
+      "id": "exchange",
+      "label": "Exchange",
+      "default": "<b>Wrong size?</b> Exchange it. A ₹100 charge applies each way."
+    },
+    {
+      "type": "inline_richtext",
+      "id": "returns",
+      "label": "Returns",
+      "default": "<b>Damaged or defective?</b> Return it for a refund. Tell us within 48 hours."
+    }
+  ],
+  "presets": [{ "name": "Delivery facts" }]
+}
+{% endschema %}

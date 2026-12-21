@@ -1,0 +1,84 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "blocks": {
+        "heading": {
+          "type": "text",
+          "name": "Title",
+          "settings": {
+            "text": "<h1>{{ closest.page.title }}</h1>",
+            "width": "100%",
+            "max_width": "normal",
+            "alignment": "left",
+            "type_preset": "h4",
+            "font": "var(--font-primary--family)",
+            "font_size": "",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "color": "",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        },
+        "text_pFYeEg": {
+          "type": "text",
+          "name": "t:names.text",
+          "settings": {
+            "text": "<p><br/><strong>Legal Entity:</strong><br/>NAGARAJAN (Proprietor)<br/>Trade Name: SHIVA ENTERPRISES<br/>GSTIN: 33CFKPN5605P1ZZ<br/>Registered Address:<br/>2nd Floor, D.No.22/21, Govindarajulu Street,<br/>Odakkadu, Tiruppur – 641602, Tamil Nadu, India</p><p><br/><strong>1. GENERAL</strong><br/>1.1 Welcome to HEROSTIC. These Terms & Conditions govern your use of our website, social platforms, and purchase of our products.<br/>1.2 By accessing or purchasing from HEROSTIC, you agree to be bound by these Terms.<br/>1.3 You must be at least 18 years old or use the platform under supervision of a parent/guardian.<br/>1.4 HEROSTIC reserves the right to update or modify these Terms at any time without prior notice.</p><p><br/><strong>2. PRODUCTS & BRAND</strong><br/>2.1 HEROSTIC is a T-shirt and apparel brand operated under SHIVA ENTERPRISES.<br/>2.2 We strive to display product colors and designs accurately, but variations may occur due to screen differences.<br/>2.3 All designs, prints, and branding are intellectual property of HEROSTIC.<br/></p><p><strong>3. PRICING & TAX</strong><br/>3.1 All prices are inclusive of applicable GST unless stated otherwise.<br/>3.2 Delivery charges (if applicable) will be shown at checkout.<br/>3.3 Prices may change without prior notice.<br/></p><p><strong>4. ORDERING</strong><br/>4.1 Placing an order means you are making an offer to purchase.<br/>4.2 Orders are confirmed only after payment is successful and order confirmation is sent.<br/>4.3 We reserve the right to cancel orders due to:<br/>Stock unavailability<br/>Pricing errors<br/>Suspicious or fraudulent activity<br/>4.4 Refunds (if any) will be processed to the original payment method.<br/></p><p><strong>5. PAYMENT METHODS</strong><br/>We accept:<br/>UPI<br/>Debit/Credit Cards<br/>Net Banking<br/>Cash on Delivery (if applicable)<br/>HEROSTIC reserves the right to verify payment details before processing.<br/></p><p><strong>6. SHIPPING & DELIVERY</strong><br/>6.1 Orders are processed within 1–3 business days.<br/>6.2 Delivery timelines vary (typically 3–7 business days across India).<br/>6.3 Delays may occur due to:<br/>Logistics issues<br/>Weather conditions<br/>Government restrictions<br/>6.4 If delivery fails after multiple attempts, the order may be returned and refunded.<br/></p><p><strong>7. RETURNS & REFUNDS</strong><br/>7.1 We offer returns within 7 days of delivery.<br/>7.2 Items must be:<br/>Unused<br/>Unwashed<br/>In original packaging<br/>7.3 Non-returnable items:<br/>Customized T-shirts<br/>Innerwear (if any)<br/>Clearance sale items<br/>7.4 Refunds will be processed within 7–10 business days after inspection.<br/>7.5 Shipping charges are non-refundable unless the product is defective.<br/></p><p><strong>8. DEFECTIVE OR DAMAGED PRODUCTS</strong><br/>8.1 If you receive a damaged or defective product, notify us within 48 hours of delivery.<br/>8.2 Provide clear images/videos for verification.<br/>8.3 Replacement or refund will be processed after validation.<br/></p><p><strong>9. USER RESPONSIBILITIES</strong><br/>You agree not to:<br/>Misuse the website<br/>Copy designs or content<br/>Engage in fraudulent activities<br/>Violation may result in account suspension or legal action.<br/></p><p><strong>10. LIMITATION OF LIABILITY</strong><br/>10.1 HEROSTIC is not liable for:<br/>Indirect or incidental damages<br/>Delays beyond control<br/>10.2 Maximum liability is limited to the value of the order.<br/></p><p><strong>11. FORCE MAJEURE</strong><br/>We are not responsible for failure to perform due to:<br/>Natural disasters<br/>Pandemic<br/>Government actions<br/>War or strikes<br/></p><p><strong>12. INTELLECTUAL PROPERTY</strong><br/>12.1 All designs, logos, and creatives belong to HEROSTIC.<br/>12.2 Unauthorized use, reproduction, or resale is strictly prohibited.</p><p><br/><strong>13. PRIVACY</strong><br/>13.1 Customer data is collected only for order processing and communication.<br/>13.2 We do not sell or misuse personal data.</p><p><br/><strong>14. GOVERNING LAW</strong><br/>These Terms are governed by the laws of India.<br/>Jurisdiction: Tiruppur, Tamil Nadu</p><p><br/><strong>15. CONTACT INFORMATION</strong><br/>For support, queries, or complaints:<br/>Brand: HEROSTIC<br/>Company: SHIVA ENTERPRISES<br/>Tiruppur, Tamil Nadu<br/>herosticcloth@gmail.com<br/>7339122454</p>",
+            "width": "fit-content",
+            "max_width": "normal",
+            "alignment": "left",
+            "type_preset": "rte",
+            "font": "var(--font-body--family)",
+            "font_size": "1rem",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "color": "var(--color-foreground)",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "heading",
+        "text_pFYeEg"
+      ],
+      "settings": {
+        "content_direction": "column",
+        "gap": 32,
+        "color_scheme": "",
+        "padding-block-start": 40,
+        "padding-block-end": 80
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "sections": {
+    "statement": {
+      "type": "hx-split",
+      "settings": {
+        "heading": "Plain talk in front. The good part’s behind.",
+        "text": "Herostic is a T-shirt and apparel brand from Tiruppur, Tamil Nadu.",
+        "product": "oversized-t-shirt-estd-1978-invisible",
+        "photo_number": 3,
+        "background": "#1b1813",
+        "text_color": "#eec06a"
+      }
+    },
+    "facts": {
+      "type": "hx-specs",
+      "blocks": {
+        "cotton": {
+          "type": "fact",
+          "settings": {
+            "title": "100% cotton",
+            "text": "Soft on the skin and easy to wear in any season."
+          }
+        },
+        "gsm": {
+          "type": "fact",
+          "settings": {
+            "title": "210 GSM",
+            "text": "On our heavier tees. Substantial, but still breathable."
+          }
+        },
+        "drop": {
+          "type": "fact",
+          "settings": {
+            "title": "Drop shoulder",
+            "text": "Oversized, relaxed and roomy."
+          }
+        },
+        "neck": {
+          "type": "fact",
+          "settings": {
+            "title": "Ribbed neck",
+            "text": "A crew neck that holds its shape."
+          }
+        }
+      },
+      "block_order": [
+        "cotton",
+        "gsm",
+        "drop",
+        "neck"
+      ],
+      "settings": {
+        "heading": "What you get",
+        "color_scheme": "scheme-1"
+      }
+    },
+    "arrivals": {
+      "type": "hx-feature",
+      "settings": {
+        "collection": "new-arrivals",
+        "heading": "New arrivals",
+        "button_label": "Shop now",
+        "limit": 8,
+        "product": "urban-style-black-oversized-t-shirt",
+        "position": 45,
+        "color_scheme": "scheme-1"
+      }
+    }
+  },
+  "order": [
+    "statement",
+    "facts",
+    "arrivals"
+  ]
+}

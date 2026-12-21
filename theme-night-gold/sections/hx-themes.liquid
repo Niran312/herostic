@@ -1,0 +1,75 @@
+{% comment %}
+  Section contract.
+  Photo tiles that link to a collection, or to a search when no collection exists yet.
+  @example
+  <!-- "Shop by theme" in templates/index.json -->
+{% endcomment %}
+
+<div class="hx color-{{ section.settings.color_scheme }}">
+  <div class="hx-wrap hx-sec">
+    <div class="hx-head">
+      <h2 class="hx-h2">{{ section.settings.heading | escape }}</h2>
+      {% if section.settings.link_label != blank %}
+        <a
+          class="hx-link"
+          href="{{ section.settings.link | default: routes.collections_url }}"
+        >
+          {{- section.settings.link_label | escape -}}
+        </a>
+      {% endif %}
+    </div>
+    <div class="hx-themes">
+      {% for block in section.blocks %}
+        {% liquid
+          assign tile = block.settings
+          assign photo = tile.image | default: tile.collection.featured_image | default: tile.product.featured_image
+          assign url = tile.collection.url | default: tile.link | default: routes.all_products_collection_url
+        %}
+        <a
+          class="hx-theme"
+          href="{{ url }}"
+          {{ block.shopify_attributes }}
+        >
+          {% if photo %}
+            {{ photo | image_url: width: 800 | image_tag: loading: 'lazy', widths: '200, 320, 480, 640, 800', sizes: '(min-width: 1100px) 16vw, 33vw', alt: '' }}
+          {% else %}
+            {{ 'product-apparel-2' | placeholder_svg_tag }}
+          {% endif %}
+          <span>{{ tile.title | default: tile.collection.title | escape }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Herostic theme tiles",
+  "max_blocks": 12,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Shop by theme" },
+    { "type": "text", "id": "link_label", "label": "Link label", "default": "View all" },
+    { "type": "url", "id": "link", "label": "Link" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" }
+  ],
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "Tile",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title" },
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "url", "id": "link", "label": "Link", "info": "Used when no collection is chosen." },
+        { "type": "image_picker", "id": "image", "label": "Photo" },
+        { "type": "product", "id": "product", "label": "Product", "info": "Its photo is used when no photo is uploaded." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Herostic theme tiles",
+      "blocks": [{ "type": "tile" }, { "type": "tile" }, { "type": "tile" }, { "type": "tile" }, { "type": "tile" }, { "type": "tile" }]
+    }
+  ]
+}
+{% endschema %}
