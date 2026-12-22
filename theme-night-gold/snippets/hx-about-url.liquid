@@ -1,0 +1,21 @@
+{%- doc -%}
+  Outputs the About address when an "About us" menu link points to the contact page, otherwise nothing.
+  Callers then also draw a separate Contact link. Stops applying once the store menu points to the right page.
+
+  @param {object} link - The menu link.
+
+  @example
+  {% capture about_url %}{% render 'hx-about-url', link: link %}{% endcapture %}
+{%- enddoc -%}
+{%- liquid
+  assign title = link.title | downcase | strip
+  if link.type == 'page_link' and link.object.handle == 'contact'
+    if title == 'about us' or title == 'about'
+      if pages.about.url != blank
+        echo pages.about.url
+      else
+        echo link.url | append: '?view=about'
+      endif
+    endif
+  endif
+-%}

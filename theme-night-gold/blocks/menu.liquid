@@ -69,11 +69,17 @@
         {% if menu %}
           <ul class="list-unstyled">
             {% for link in menu.links %}
+              {% capture about_url %}{% render 'hx-about-url', link: link %}{% endcapture %}
               <li class="menu__item {{ block_settings.link_preset }}">
-                <a href="{{ link.url }}">
+                <a href="{{ about_url | default: link.url }}">
                   {{ link.title }}
                 </a>
               </li>
+              {% if about_url != blank %}
+                <li class="menu__item {{ block_settings.link_preset }}">
+                  <a href="{{ link.url }}">Contact</a>
+                </li>
+              {% endif %}
             {% endfor %}
           </ul>
         {% endif %}

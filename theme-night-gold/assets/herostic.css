@@ -498,6 +498,9 @@ body,
 .hx-split__text { display: grid; align-self: center; gap: 1rem; padding: 2rem var(--hx-pad); }
 .hx-split h1 { margin: 0; color: inherit; font-family: var(--font-heading--family); font-size: clamp(2.5rem, 6vw, 6rem); font-weight: 800; letter-spacing: -0.02em; line-height: 0.92; text-wrap: balance; }
 .hx-split p { max-width: 34ch; margin: 0; font-size: 1.25rem; line-height: 1.4; }
+.hx-split__page { display: grid; gap: 0.85rem; }
+.hx-split__page p { max-width: 46ch; font-size: 1.125rem; line-height: 1.5; }
+.hx-split__page a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
 .hx-split :is(img, svg) { width: 100%; height: 100%; max-height: 720px; object-fit: cover; object-position: 50% 15%; }
 .hx-spec { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--hx-gap); margin: 0; }
 .hx-spec div { padding: 1.35rem; border-radius: var(--hx-radius); background: var(--hx-soft); }

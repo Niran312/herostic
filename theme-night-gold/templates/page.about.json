@@ -4,7 +4,8 @@
       "type": "hx-split",
       "settings": {
         "heading": "Plain talk in front. The good part’s behind.",
-        "text": "Herostic is a T-shirt and apparel brand from Tiruppur, Tamil Nadu.",
+        "text": "",
+        "details": "<p>Herostic is a T-shirt brand from Tiruppur, Tamil Nadu.</p><p>Our graphic tees have an easy, oversized fit. Some keep the front simple and save the big artwork for the back.</p><p>You’ll find film-inspired tees, everyday casuals and Ganapathy designs. Every tee is under ₹500, and we ship all over India.</p><p>Not sure about a size, or need help with an order? <a href=\"/pages/contact\">Contact us</a> and we’ll help.</p>",
         "product": "oversized-t-shirt-estd-1978-invisible",
         "photo_number": 3,
         "background": "#1b1813",

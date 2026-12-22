@@ -36,6 +36,12 @@
     endif
   endif
 
+  # The About design can open on the contact page's address. See snippets/hx-about-url.liquid
+  if request.page_type == 'page' and template.suffix == 'about' and page.handle == 'contact'
+    assign seo_title = 'About us'
+    assign seo_description = ''
+  endif
+
   assign og_title = seo_title | default: shop.name
   assign og_url = canonical_url | default: request.origin
   assign og_type = 'website'

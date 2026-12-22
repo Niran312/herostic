@@ -40,17 +40,31 @@
           >
             {% for link in block_settings.menu.links %}
               <li>
+              {% capture about_url %}{% render 'hx-about-url', link: link %}{% endcapture %}
                 <a
-                  href="{{ link.url }}"
+                  href="{{ about_url | default: link.url }}"
                   id="MenuItem-{{ link.handle }}"
                   class="menu-list__item"
-                  {% if link.current %}
+                  {% if link.current and about_url == blank or about_url != blank and template.suffix == 'about' %}
                     aria-current="page"
                   {% endif %}
                 >
                   {{- link.title -}}
                 </a>
               </li>
+              {% if about_url != blank %}
+                <li>
+                  <a
+                    href="{{ link.url }}"
+                    class="menu-list__item"
+                    {% if link.current and template.suffix != 'about' %}
+                      aria-current="page"
+                    {% endif %}
+                  >
+                    {{- 'Contact' -}}
+                  </a>
+                </li>
+              {% endif %}
             {% endfor %}
           </ul>
         </div>
@@ -84,6 +98,7 @@
 
     {% capture children %}
       {% for link in block_settings.menu.links %}
+        {% capture about_url %}{% render 'hx-about-url', link: link %}{% endcapture %}
         <li
           role="presentation"
           class="menu-list__list-item"
@@ -93,15 +108,15 @@
           on:pointerleave="/deactivate"
         >
           <a
-            href="{{ link.url }}"
+            href="{{ about_url | default: link.url }}"
             data-skip-node-update="true"
-            class="menu-list__link{% if link.active %} menu-list__link--active{% endif %}"
+            class="menu-list__link{% if link.active and about_url == blank or about_url != blank and template.suffix == 'about' %} menu-list__link--active{% endif %}"
             {%- if link.links != blank -%}
               aria-controls="submenu-{{ forloop.index }}"
               aria-haspopup="true"
               aria-expanded="false"
             {%- endif -%}
-            {% if link.current %}
+            {% if link.current and about_url == blank or about_url != blank and template.suffix == 'about' %}
               aria-current="page"
             {% endif %}
             ref="menuitem"
@@ -138,6 +153,28 @@
             </div>
           {%- endif -%}
         </li>
+        {% if about_url != blank %}
+          <li
+            role="presentation"
+            class="menu-list__list-item"
+            on:focus="/activate"
+            on:blur="/deactivate"
+            on:pointerenter="/activate"
+            on:pointerleave="/deactivate"
+          >
+            <a
+              href="{{ link.url }}"
+              data-skip-node-update="true"
+              class="menu-list__link{% if link.active and template.suffix != 'about' %} menu-list__link--active{% endif %}"
+              {% if link.current and template.suffix != 'about' %}
+                aria-current="page"
+              {% endif %}
+              ref="menuitem"
+            >
+              <span class="menu-list__link-title">Contact</span>
+            </a>
+          </li>
+        {% endif %}
       {% endfor %}
       <li
         class="menu-list__list-item"
