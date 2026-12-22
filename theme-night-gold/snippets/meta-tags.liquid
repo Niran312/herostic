@@ -23,10 +23,23 @@
 >
 
 {%- liquid
-  assign og_title = page_title | default: shop.name
+  assign seo_title = page_title
+  assign seo_description = page_description
+
+  # Home page fallbacks. Text set in Online Store > Preferences wins.
+  if request.page_type == 'index'
+    if page_title == blank or page_title == shop.name
+      assign seo_title = settings.hx_home_title | default: shop.name
+    endif
+    if page_description == blank or page_description == shop.name
+      assign seo_description = settings.hx_home_description
+    endif
+  endif
+
+  assign og_title = seo_title | default: shop.name
   assign og_url = canonical_url | default: request.origin
   assign og_type = 'website'
-  assign og_description = page_description | default: shop.description | default: shop.name
+  assign og_description = seo_description | default: shop.description | default: shop.name
 
   if request.page_type == 'product'
     assign og_type = 'product'
@@ -108,10 +121,10 @@
 >
 
 <title>
-  {{ page_title }}
+  {{ seo_title | escape_once }}
   {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
   {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
-  {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+  {%- unless seo_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
 </title>
 
 <link
@@ -119,9 +132,9 @@
   href="{{ canonical_url }}"
 >
 
-{% if page_description %}
+{% if seo_description != blank %}
   <meta
     name="description"
-    content="{{ page_description | escape }}"
+    content="{{ seo_description | escape }}"
   >
 {% endif %}

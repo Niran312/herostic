@@ -89,7 +89,7 @@
           "settings": {
             "icon": "swap",
             "title": "Wrong size?",
-            "text": "Exchange it for your size"
+            "text": "Exchange it for ₹100 each way"
           }
         },
         "pay": {
@@ -117,7 +117,7 @@
           "settings": {
             "title": "Jailer",
             "link": "/search?q=jailer&type=product",
-            "product": "black-thalaivar-jailer-tees"
+            "product": "white-jailer-2-tees"
           }
         },
         "toxic": {
@@ -203,8 +203,8 @@
         "sports": {
           "type": "tab",
           "settings": {
-            "collection": "sports-collections",
-            "title": "Sports"
+            "collection": "all-collection",
+            "title": "All tees"
           }
         }
       },
