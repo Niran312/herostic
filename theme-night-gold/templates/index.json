@@ -286,15 +286,12 @@
         "color_scheme": "scheme-1"
       }
     },
-    "casuals": {
-      "type": "hx-feature",
+    "reviews": {
+      "type": "hx-reviews",
       "settings": {
-        "collection": "mens-casuals-collections",
-        "heading": "Mens casuals",
-        "button_label": "Shop now",
-        "limit": 8,
-        "product": "black-wasted-doctor-sleeve",
-        "position": 48,
+        "heading": "What customers say",
+        "show_average": true,
+        "limit": 6,
         "color_scheme": "scheme-1"
       }
     }
@@ -307,6 +304,6 @@
     "deals",
     "cinematic",
     "fit",
-    "casuals"
+    "reviews"
   ]
 }
