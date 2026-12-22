@@ -92,6 +92,10 @@
             "text": "Ships all over India"
           }
         },
+        "offer": {
+          "type": "offer",
+          "settings": {}
+        },
         "price": {
           "type": "fact",
           "settings": {
@@ -128,6 +132,7 @@
       },
       "block_order": [
         "ships",
+        "offer",
         "price",
         "gst",
         "shipping",

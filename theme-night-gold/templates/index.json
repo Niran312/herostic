@@ -97,7 +97,7 @@
           "settings": {
             "icon": "card",
             "title": "Pay your way",
-            "text": "UPI, cards or net banking"
+            "text": "Cash on delivery, UPI or cards"
           }
         }
       },
@@ -203,7 +203,7 @@
         "sports": {
           "type": "tab",
           "settings": {
-            "collection": "all-collection",
+            "collection": "all",
             "title": "All tees"
           }
         }

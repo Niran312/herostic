@@ -11,6 +11,8 @@
       {% for block in section.blocks %}
         {% if block.type == 'fact' and block.settings.text != blank %}
           <li {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</li>
+        {% elsif block.type == 'offer' and settings.hx_offer != blank %}
+          <li {{ block.shopify_attributes }}>{{ settings.hx_offer | escape }}</li>
         {% endif %}
       {% endfor %}
     </ul>
@@ -33,6 +35,12 @@
   "max_blocks": 8,
   "settings": [],
   "blocks": [
+    {
+      "type": "offer",
+      "name": "Offer",
+      "limit": 1,
+      "settings": [{ "type": "paragraph", "content": "Change the text in Theme settings > Herostic > Offer." }]
+    },
     {
       "type": "fact",
       "name": "Fact",

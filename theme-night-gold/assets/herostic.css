@@ -653,3 +653,16 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
 @media (prefers-reduced-motion: reduce) {
   [class*='hx-'], [class*='hx-'] :is(img, i), [class*='hx-']::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* Size not chosen yet: hide stock and size text that belong to a variant nobody picked */
+.shopify-section:has([data-hx-choose]):not(:has([data-hx-choose] input:checked)) :is(product-inventory, .sticky-add-to-cart__variant) { display: none; }
+.hx-choose-now:not(:has(input:checked)) {
+  border-radius: var(--hx-radius);
+  outline: 2px solid var(--color-primary);
+  outline-offset: 8px;
+}
+.hx-cart-note { margin: 0; text-align: center; }
+
+/* The gold "selected" fill only slides away once a size is checked, so hide it while none is */
+.variant-option--buttons[data-hx-choose]:not(:has(:checked)) .variant-option__button-label__pill { display: none; }
+.variant-option--buttons[data-hx-choose]:not(:has(:checked)) .variant-option__button-label { --clip: 0 100% 0 0; }

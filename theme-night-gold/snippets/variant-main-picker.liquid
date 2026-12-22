@@ -34,11 +34,23 @@
       data-shopify-visual-preview
     {% endif %}
   >
-    <form class="variant-picker__form">
+    <form
+      class="variant-picker__form"
+      autocomplete="off"
+    >
       {%- for product_option in product_resource.options_with_values -%}
         {%- liquid
           assign swatch_count = product_option.values | map: 'swatch' | compact | size
           assign variant_style = block_settings.variant_style
+
+          # No size is preselected until the shopper picks one or arrives on a variant link
+          assign option_key = product_option.name | downcase | strip
+          assign choose_first = false
+          if settings.hx_choose_size and option_key == 'size' and product_option.values.size > 1
+            if product.id == product_resource.id and product.selected_variant == blank and product.available
+              assign choose_first = true
+            endif
+          endif
 
           if swatch_count > 0 and block_settings.show_swatches
             if block_settings.variant_style == 'dropdown'
@@ -74,6 +86,9 @@
             class="variant-option variant-option--buttons{% if variant_style == 'swatch' %} variant-option--swatches{% else %} variant-option--{{ settings.variant_button_width }}{% endif %}"
             data-fieldset-index="{{ fieldset_index }}"
             ref="fieldsets[]"
+            {% if choose_first %}
+              data-hx-choose
+            {% endif %}
             {{ option_id_attribute }}
           >
             <legend>
@@ -107,7 +122,7 @@
                   {% if product_option_value.variant.id %}
                     data-variant-id="{{ product_option_value.variant.id }}"
                   {% endif %}
-                  {% if product_option_value.selected %}
+                  {% if product_option_value.selected and choose_first == false %}
                     data-current-checked="true"
                     checked
                   {% else %}

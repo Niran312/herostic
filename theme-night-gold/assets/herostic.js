@@ -281,3 +281,24 @@ new MutationObserver((records) => {
 }).observe(document.body, { childList: true, subtree: true });
 addEventListener('storage', (event) => event.key === KEY && paintHearts());
 paintHearts();
+
+/* Stop add to cart and buy now until a size is chosen. On window, so it runs before the theme's own click handlers */
+window.addEventListener(
+  'click',
+  (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    const control = target?.closest(
+      'product-form-component button[type="submit"], .accelerated-checkout-block, .sticky-add-to-cart__button'
+    );
+    const scope = control?.closest('.shopify-section, dialog');
+    const sizes = scope?.querySelector('fieldset[data-hx-choose]:not(:has(input:checked))');
+    if (!sizes) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    sizes.classList.add('hx-choose-now');
+    sizes.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
+    sizes.querySelector('input')?.focus({ preventScroll: true });
+    toast(text.chooseSize);
+  },
+  { capture: true }
+);

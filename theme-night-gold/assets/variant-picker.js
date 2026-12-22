@@ -40,9 +40,8 @@ export default class VariantPicker extends Component {
       this.#radios.push(radios);
 
       const initialCheckedIndex = radios.findIndex((radio) => radio.dataset.currentChecked === 'true');
-      if (initialCheckedIndex !== -1) {
-        this.#checkedIndices.push([initialCheckedIndex]);
-      }
+      // Keep one entry per fieldset, also when nothing is checked yet, so the indexes stay aligned
+      this.#checkedIndices.push(initialCheckedIndex === -1 ? [] : [initialCheckedIndex]);
     });
 
     this.addEventListener('change', this.variantChanged.bind(this));
@@ -96,7 +95,7 @@ export default class VariantPicker extends Component {
     const variantId = selectedOption.dataset.variantId || null;
 
     if (isOnProductPage) {
-      if (variantId) {
+      if (variantId && !this.#unchosenFieldset) {
         url.searchParams.set('variant', variantId);
       } else {
         url.searchParams.delete('variant');
@@ -309,6 +308,7 @@ export default class VariantPicker extends Component {
     // We use this to abort the previous fetch request if it's still pending.
     this.#abortController?.abort();
     this.#abortController = new AbortController();
+    const unchosenIndex = this.#unchosenFieldset?.dataset.fieldsetIndex;
 
     fetch(requestUrl, { signal: this.#abortController.signal })
       .then((response) => response.text())
@@ -317,6 +317,7 @@ export default class VariantPicker extends Component {
         const html = new DOMParser().parseFromString(responseText, 'text/html');
         // Defer is only useful for the initial rendering of the page. Remove it here.
         html.querySelector('overflow-list[defer]')?.removeAttribute('defer');
+        if (unchosenIndex !== undefined) this.#keepUnchosen(html, unchosenIndex);
 
         const textContent = html.querySelector(`variant-picker script[type="application/json"]`)?.textContent;
         if (!textContent) return;
@@ -360,6 +361,30 @@ export default class VariantPicker extends Component {
           console.error(error);
         }
       });
+  }
+
+  /**
+   * The size fieldset the shopper still has to choose from, if any.
+   * @returns {HTMLElement | null}
+   */
+  get #unchosenFieldset() {
+    return this.querySelector('fieldset[data-hx-choose]:not(:has(input:checked))');
+  }
+
+  /**
+   * Shopify fills in missing options in its response. Clear the size again when only another option was chosen.
+   * @param {Document} html - The response HTML.
+   * @param {string} fieldsetIndex - The index of the fieldset without a choice.
+   */
+  #keepUnchosen(html, fieldsetIndex) {
+    const fieldset = html.querySelector(`variant-picker fieldset[data-fieldset-index="${fieldsetIndex}"]`);
+    if (!(fieldset instanceof HTMLElement)) return;
+
+    fieldset.dataset.hxChoose = '';
+    for (const input of fieldset.querySelectorAll('input')) {
+      input.removeAttribute('checked');
+      input.dataset.currentChecked = 'false';
+    }
   }
 
   /**

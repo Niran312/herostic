@@ -69,6 +69,29 @@
       },
       {
         "type": "header",
+        "content": "Shopping messages"
+      },
+      {
+        "type": "text",
+        "id": "hx_offer",
+        "label": "Offer",
+        "info": "Shown in the top strip, on product pages and in the cart. Clear it when the discount ends in Shopify."
+      },
+      {
+        "type": "text",
+        "id": "hx_payment",
+        "label": "Payment message",
+        "info": "Shown on product pages and in the cart."
+      },
+      {
+        "type": "checkbox",
+        "id": "hx_choose_size",
+        "label": "Ask shoppers to choose a size",
+        "info": "When off, the first available size is already selected.",
+        "default": true
+      },
+      {
+        "type": "header",
         "content": "Contact details"
       },
       {
