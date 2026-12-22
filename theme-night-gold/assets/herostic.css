@@ -706,3 +706,56 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
 }
 .hx-terms__step { scroll-margin-top: 6rem; }
 .hx-terms__step:target h2 { color: var(--hx-link); }
+
+/* Account: login card and profile */
+.hx-header-account { position: relative; display: grid; place-items: center; width: 44px; height: 44px; color: inherit; }
+.hx-header-account__dot { position: absolute; top: 9px; inset-inline-end: 9px; width: 9px; height: 9px; border: 2px solid var(--color-background); border-radius: 50%; background: var(--hx-sale); }
+.hx-account { padding-bottom: var(--hx-section); }
+.hx-account :is(h1, h2, p) { margin: 0; }
+.hx-account__card { min-width: 0; padding: clamp(1.25rem, 2.2vw, 2rem); border: 1px solid var(--hx-line); border-radius: 18px; background: var(--hx-soft); overflow-wrap: anywhere; }
+/* Equal side columns keep the login box in the centre of the page */
+.hx-account__login { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30rem) minmax(0, 1fr); align-items: center; gap: clamp(1.5rem, 3vw, 3.5rem); margin-block: clamp(1rem, 4vw, 3.5rem); }
+.hx-account__card--login { display: grid; gap: 1.1rem; padding: clamp(1.5rem, 4vw, 3.25rem); border-radius: 24px; }
+.hx-account__badge { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--hx-accent); color: var(--hx-on-accent); }
+.hx-account__perks { display: grid; gap: 1.6rem; margin: 0; padding: 0; list-style: none; }
+.hx-account__perks li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; }
+.hx-account__perks svg { width: 28px; height: 28px; color: var(--hx-link); }
+.hx-account__perks b { display: block; color: var(--hx-ink); font-size: 1.125rem; }
+.hx-account__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-block: 0.5rem 1.75rem; }
+.hx-account__grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: start; gap: var(--hx-gap); }
+.hx-account__card--orders { grid-row: span 3; }
+.hx-account__title { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.hx-account__title h2 { display: flex; align-items: center; gap: 0.65rem; color: var(--hx-ink); font-size: 1.25rem; line-height: 1.2; }
+.hx-account__title svg, .hx-account__card--links svg { color: var(--hx-link); }
+.hx-account__orders { margin: 0; padding: 0; list-style: none; }
+.hx-account__orders a { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding-block: 0.9rem; border-top: 1px solid var(--hx-line); color: inherit; text-decoration: none; }
+.hx-account__orders a:hover b { color: var(--hx-link); }
+.hx-account__thumb { overflow: hidden; width: 64px; height: 72px; border-radius: var(--hx-radius); background: var(--hx-line); }
+.hx-account__thumb img { width: 100%; height: 100%; object-fit: cover; }
+.hx-account__order { display: grid; gap: 0.2rem; }
+.hx-account__order b { color: var(--hx-ink); }
+.hx-account__order--end { justify-items: end; text-align: end; }
+.hx-account__status { padding: 0.15rem 0.6rem; border: 1px solid var(--hx-line); border-radius: 99px; font-size: 0.875rem; }
+.hx-account__none { display: grid; justify-items: start; gap: 1rem; }
+.hx-account__details { display: grid; gap: 0.9rem; margin: 0; }
+.hx-account__details dt { color: var(--hx-grey); font-size: 0.9375rem; }
+.hx-account__details dd { margin: 0; color: var(--hx-ink); font-weight: 700; }
+.hx-account__address { line-height: 1.6; }
+.hx-account__address p { margin: 0; }
+.hx-account__card--links { display: grid; padding-block: 0.6rem; }
+.hx-account__card--links a { display: flex; align-items: center; gap: 0.75rem; min-height: 52px; color: var(--hx-ink); font-weight: 700; text-decoration: none; }
+.hx-account__card--links a + a { border-top: 1px solid var(--hx-line); }
+.hx-account__card--links a:hover { color: var(--hx-link); }
+@media (min-width: 1100px) {
+  .hx-account__perks { justify-self: center; }
+}
+@media (max-width: 1099px) {
+  .hx-account__login { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+}
+@media (max-width: 899px) {
+  .hx-account__grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 749px) {
+  .hx-account__login { grid-template-columns: minmax(0, 1fr); }
+  .hx-account__perks { gap: 0.9rem; }
+}

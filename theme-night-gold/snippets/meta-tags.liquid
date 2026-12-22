@@ -42,6 +42,11 @@
     assign seo_description = ''
   endif
 
+  if request.page_type == 'search' and template.suffix == 'account'
+    assign seo_title = 'My account'
+    assign seo_description = ''
+  endif
+
   assign og_title = seo_title | default: shop.name
   assign og_url = canonical_url | default: request.origin
   assign og_type = 'website'

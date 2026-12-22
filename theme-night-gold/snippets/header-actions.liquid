@@ -63,7 +63,19 @@
   {% endif %}
   {{- block.shopify_attributes -}}
 >
-  {% if shop.customer_accounts_enabled %}
+  {% if shop.customer_accounts_enabled and settings.hx_account_page %}
+    <a
+      class="hx-header-account account-button header-actions__action"
+      href="{{ routes.search_url }}?view=account"
+      aria-label="{% if customer %}My account{% else %}Log in{% endif %}"
+      {% if template.suffix == 'account' %}
+        aria-current="page"
+      {% endif %}
+    >
+      {% render 'hx-icon', name: 'user' %}
+      {% if customer %}<span class="hx-header-account__dot"></span>{% endif %}
+    </a>
+  {% elsif shop.customer_accounts_enabled %}
     {% liquid
       assign account_actions_style = ''
       if display_style == 'text' and section

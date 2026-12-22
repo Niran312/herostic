@@ -38,6 +38,13 @@
       },
       {
         "type": "checkbox",
+        "id": "hx_account_page",
+        "label": "Use the Herostic account page",
+        "info": "When off, the account icon opens Shopify's own login pop-up.",
+        "default": true
+      },
+      {
+        "type": "checkbox",
         "id": "hx_cards",
         "label": "Use Herostic product cards",
         "info": "Applies to collections, search and recommendations.",
