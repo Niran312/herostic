@@ -143,6 +143,11 @@ src="https://www.facebook.com/tr?id=1106117495622919&ev=PageView&noscript=1"
       data-template="{{ template }}"
     >
       {{ content_for_layout }}
+      {% if request.page_type == 'policy' and request.path contains 'contact-information' %}
+        <div class="hx hx-policy-contact">
+          {% render 'hx-contact-tiles', show_form_link: true %}
+        </div>
+      {% endif %}
     </main>
 
     <footer>

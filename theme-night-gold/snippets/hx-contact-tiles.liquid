@@ -1,0 +1,132 @@
+{% doc %}
+  Tap-to-call, email, message and directions tiles. The details come from Theme settings > Herostic.
+
+  @param {boolean} [show_form_link] - Adds a tile that links to the contact page form
+  @param {boolean} [show_address] - Adds a tile that opens the address in Google Maps
+
+  @example
+  {% render 'hx-contact-tiles', show_address: true %}
+{% enddoc %}
+
+<ul class="hx-tiles">
+  {% if settings.hx_phone != blank %}
+    <li>
+      <a
+        class="hx-tile"
+        href="tel:{{ settings.hx_phone | remove: ' ' | remove: '-' | escape }}"
+      >
+        <span class="hx-tile__icon">{% render 'hx-icon', name: 'phone' %}</span>
+        <span class="hx-tile__text">
+          <span>Call us</span>
+          <b>{{ settings.hx_phone | escape }}</b>
+        </span>
+      </a>
+    </li>
+  {% endif %}
+  {% if settings.hx_email != blank %}
+    <li>
+      <a
+        class="hx-tile"
+        href="mailto:{{ settings.hx_email | escape }}"
+      >
+        <span class="hx-tile__icon">{% render 'hx-icon', name: 'mail' %}</span>
+        <span class="hx-tile__text">
+          <span>Email us</span>
+          <b>{{ settings.hx_email | escape }}</b>
+        </span>
+      </a>
+    </li>
+  {% endif %}
+  {% if show_form_link %}
+    <li>
+      <a
+        class="hx-tile"
+        href="{{ pages.contact.url | default: '/pages/contact' }}"
+      >
+        <span class="hx-tile__icon">{% render 'hx-icon', name: 'message' %}</span>
+        <span class="hx-tile__text">
+          <span>Send a message</span>
+          <b>Fill in the contact form</b>
+        </span>
+      </a>
+    </li>
+  {% endif %}
+  {% if show_address and settings.hx_address != blank %}
+    {% assign map_query = settings.hx_address | strip_newlines | url_encode %}
+    <li>
+      <a
+        class="hx-tile"
+        href="https://www.google.com/maps/search/?api=1&amp;query={{ map_query }}"
+        target="_blank"
+        rel="noopener"
+      >
+        <span class="hx-tile__icon">{% render 'hx-icon', name: 'pin' %}</span>
+        <span class="hx-tile__text">
+          <span>Open in Google Maps</span>
+          <b>{{ settings.hx_address | escape | newline_to_br }}</b>
+        </span>
+      </a>
+    </li>
+  {% endif %}
+</ul>
+
+{% stylesheet %}
+  .hx-tiles {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hx-tiles > li {
+    min-width: 0;
+  }
+
+  .hx-tile {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    height: 100%;
+    padding: 1rem;
+    border: 1px solid var(--hx-line);
+    border-radius: var(--hx-radius);
+    background: var(--hx-soft);
+    color: var(--hx-ink);
+    text-decoration: none;
+    transition: border-color var(--hx-fast);
+  }
+
+  .hx-tile:hover {
+    border-color: var(--hx-accent);
+    color: var(--hx-ink);
+  }
+
+  .hx-tile__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--hx-accent);
+    color: var(--hx-on-accent);
+  }
+
+  .hx-tile__text {
+    display: grid;
+    gap: 0.15rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .hx-tile__text > span {
+    color: var(--hx-grey);
+    font-size: 0.9375rem;
+  }
+
+  .hx-tile__text > b {
+    font-weight: 700;
+    line-height: 1.4;
+  }
+{% endstylesheet %}

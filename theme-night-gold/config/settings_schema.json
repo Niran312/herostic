@@ -66,6 +66,36 @@
         "label": "Home page description for Google",
         "info": "Used when the home page description in Online Store > Preferences is empty or just the store name. Aim for about 150 characters.",
         "default": "Shop Herostic oversized graphic T-shirts under ₹500: cinematic, Ganapathy, racing and doctor sleeve tees. Delivered all over India in 4 to 9 days."
+      },
+      {
+        "type": "header",
+        "content": "Contact details"
+      },
+      {
+        "type": "text",
+        "id": "hx_phone",
+        "label": "Phone",
+        "info": "Shown on the contact pages. Shoppers can tap it to call."
+      },
+      {
+        "type": "text",
+        "id": "hx_email",
+        "label": "Email"
+      },
+      {
+        "type": "textarea",
+        "id": "hx_address",
+        "label": "Address"
+      },
+      {
+        "type": "text",
+        "id": "hx_business_name",
+        "label": "Business name"
+      },
+      {
+        "type": "text",
+        "id": "hx_gstin",
+        "label": "GSTIN"
       }
     ]
   },

@@ -378,7 +378,12 @@
     "hx_white_logo": true,
     "hx_cards": true,
     "hx_back_position": 2,
-    "hx_tabbar": true
+    "hx_tabbar": true,
+    "hx_phone": "+91 9042006900",
+    "hx_email": "herosticcloth@gmail.com",
+    "hx_address": "D.No. 22/21, 2nd Floor,\nGovindarajulu Street, Odakkad,\nTiruppur, Tamil Nadu 641602",
+    "hx_business_name": "Shiva Enterprises",
+    "hx_gstin": "33AGAFS9909C1Z1"
   },
   "presets": {
     "Horizon": {

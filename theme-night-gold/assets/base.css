@@ -2753,7 +2753,32 @@ form.payment-terms {
 }
 
 .shopify-policy__container {
-  padding-block: var(--padding-xl);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 54rem;
+  margin-inline: auto;
+  padding-block: clamp(2rem, 5vw, 4rem);
+  padding-inline: var(--hx-pad, var(--page-margin));
+  overflow-wrap: anywhere;
+}
+
+.shopify-policy__title h1 {
+  margin-block: 0 1.5rem;
+  color: var(--color-foreground-heading);
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+}
+
+.shopify-policy__body {
+  :is(h1, h2, h3, h4, h5, h6) {
+    margin-block: 2rem 0.75rem;
+    color: var(--color-foreground-heading);
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+
+  :is(h1, h2) {
+    font-size: 1.5rem;
+  }
 }
 
 .checkbox {
