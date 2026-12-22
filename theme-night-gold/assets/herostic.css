@@ -722,8 +722,10 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
 .hx-account__perks svg { width: 28px; height: 28px; color: var(--hx-link); }
 .hx-account__perks b { display: block; color: var(--hx-ink); font-size: 1.125rem; }
 .hx-account__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-block: 0.5rem 1.75rem; }
-.hx-account__grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: start; gap: var(--hx-gap); }
-.hx-account__card--orders { grid-row: span 3; }
+.hx-account__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); grid-template-rows: auto auto 1fr; align-items: start; gap: var(--hx-gap); }
+/* Orders sit on the right on computers and come first on phones */
+.hx-account__grid > * { grid-column: 1; }
+.hx-account__grid > .hx-account__card--orders { grid-column: 2; grid-row: 1 / span 3; }
 .hx-account__title { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
 .hx-account__title h2 { display: flex; align-items: center; gap: 0.65rem; color: var(--hx-ink); font-size: 1.25rem; line-height: 1.2; }
 .hx-account__title svg, .hx-account__card--links svg { color: var(--hx-link); }
@@ -753,7 +755,8 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
   .hx-account__login { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
 }
 @media (max-width: 899px) {
-  .hx-account__grid { grid-template-columns: minmax(0, 1fr); }
+  .hx-account__grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .hx-account__grid > .hx-account__card--orders { grid-column: 1; grid-row: auto; }
 }
 @media (max-width: 749px) {
   .hx-account__login { grid-template-columns: minmax(0, 1fr); }
