@@ -1,20 +1,20 @@
 {% comment %}
   Section contract.
-  Latest customer reviews, read from the store data that Judge.me saves (shop.metafields.judgeme).
+  Latest customer reviews, read from the store data that Judge.me saves (shop.metafields.judgeme.reviews_grid).
   New reviews appear by themselves. Shoppers see nothing here until there is a review.
   @example
   <!-- Last section in templates/index.json -->
 {% endcomment %}
 
 {% liquid
-  assign judgeme = shop.metafields.judgeme
-  assign rating = judgeme.all_reviews_rating | times: 1.0
-  assign count = judgeme.all_reviews_count | plus: 0
-  # Judge.me saves the reviews as one block of HTML, so each review is cut out of it below
-  assign reviews = judgeme.all_reviews_0 | append: '' | split: "class='jdgm-rev "
+  # reviews_grid is the list Judge.me keeps up to date. Its older all_reviews_* data can miss recent reviews.
+  assign judgeme = shop.metafields.judgeme.reviews_grid.value
+  assign rating = judgeme.average_rating | times: 1.0
+  assign count = judgeme.all_reviews.total_count | plus: 0
+  assign reviews = judgeme.all_reviews.reviews
 %}
 
-{% if reviews.size > 1 %}
+{% if reviews.size > 0 %}
   <div class="hx color-{{ section.settings.color_scheme }}">
     <div class="hx-wrap hx-sec hx-reviews">
       <div class="hx-reviews__intro">
@@ -27,15 +27,15 @@
         {% endif %}
       </div>
       <ul class="hx-reviews__list">
-        {% for part in reviews offset: 1 limit: section.settings.limit %}
+        {% for review in reviews limit: section.settings.limit %}
           {% liquid
-            assign score = part | split: "data-score='" | slice: 1 | first | split: "'" | first | plus: 0
-            assign author = part | split: "class='jdgm-rev__author'>" | slice: 1 | first | split: '</span>' | first | strip_html | strip
-            assign title = part | split: "class='jdgm-rev__title'>" | slice: 1 | first | split: '</strong>' | first | strip_html | strip
-            assign body = part | split: "class='jdgm-rev__body'>" | slice: 1 | first | split: '</div>' | first | strip_html | strip
+            assign score = review.rating | plus: 0
+            assign author = review.reviewer_name | strip
+            assign title = review.title | strip_html | strip
+            assign body = review.body | strip_html | strip
             assign reviewed = null
-            if part contains "<a href='/products/"
-              assign handle = part | split: "<a href='/products/" | slice: 1 | first | split: "'" | first | split: '?' | first
+            if review.product_url contains '/products/'
+              assign handle = review.product_url | split: '/products/' | last | split: '?' | first
               assign reviewed = all_products[handle]
             endif
           %}
@@ -49,12 +49,12 @@
               <span class="visually-hidden">{{ score }} out of 5 stars</span>
             </p>
             {% if title != blank %}
-              <h3 class="hx-review__title">{{ title | escape_once }}</h3>
+              <h3 class="hx-review__title">{{ title | escape }}</h3>
             {% endif %}
             {% if body != blank %}
-              <blockquote class="hx-review__body">{{ body | truncatewords: 45 | escape_once }}</blockquote>
+              <blockquote class="hx-review__body">{{ body | truncatewords: 45 | escape }}</blockquote>
             {% endif %}
-            <p class="hx-review__author">{{ author | escape_once }}</p>
+            <p class="hx-review__author">{{ author | escape }}</p>
             {% if reviewed.id %}
               <a
                 class="hx-review__product"
