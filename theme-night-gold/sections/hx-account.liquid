@@ -26,6 +26,7 @@
       {% liquid
         assign first_name = customer.first_name | default: customer.name | strip
         assign address = customer.default_address
+        assign whatsapp_number = settings.hx_whatsapp | remove: ' ' | remove: '-' | remove: '+'
       %}
       <div class="hx-account__head">
         <div>
@@ -100,6 +101,18 @@
                       </span>
                     </span>
                   </a>
+                  {% if whatsapp_number != blank %}
+                    {% capture whatsapp_text %}Hi {{ shop.name }}, I have a question about my order {{ order.name }}.{% endcapture %}
+                    <a
+                      class="hx-account__ask"
+                      href="https://wa.me/{{ whatsapp_number | escape }}?text={{ whatsapp_text | url_param_escape }}"
+                      target="_blank"
+                      rel="noopener"
+                      aria-label="Ask about order {{ order.name | escape }} on WhatsApp, opens in a new tab"
+                    >
+                      {% render 'hx-icon', name: 'message' %}Ask on WhatsApp
+                    </a>
+                  {% endif %}
                 </li>
               {% endfor %}
             </ul>

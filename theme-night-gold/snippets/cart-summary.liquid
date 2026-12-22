@@ -261,7 +261,10 @@
   <p class="hx-cart-note"><b>{{ settings.hx_offer | escape }}</b></p>
 {% endif %}
 {% if settings.hx_payment != blank and cart.item_count > 0 %}
-  <p class="hx-cart-note">{{ settings.hx_payment | escape }}</p>
+  <p class="hx-cart-pay">
+    {% render 'hx-icon', name: 'truck' %}
+    <span>{{ settings.hx_payment | escape }}</span>
+  </p>
 {% endif %}
 
 <div class="cart__ctas">
