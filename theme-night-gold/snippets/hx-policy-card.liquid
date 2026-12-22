@@ -1,0 +1,75 @@
+{% doc %}
+  Shows policy text as one card, with a numbered step for each main heading.
+  Text before the first heading is shown as an introduction.
+
+  @param {string} content - The policy as HTML, with h2 or h3 headings
+  @param {string} heading - The page heading
+
+  @example
+  {% render 'hx-policy-card', content: shop.refund_policy.body, heading: shop.refund_policy.title %}
+{% enddoc %}
+
+{%- liquid
+  assign clean = content | replace: '</div>', ''
+
+  # Wrapper divs would be cut in half by the split below
+  assign pieces = clean | split: '<div'
+  assign html = pieces[0]
+  for piece in pieces offset: 1
+    assign tag_end = piece | split: '>' | first | append: '>'
+    assign rest = piece | remove_first: tag_end
+    assign html = html | append: rest
+  endfor
+
+  # Drop headings with no text, so they do not become empty steps
+  assign parts = html | split: '<h2'
+  assign html = parts[0]
+  for part in parts offset: 1
+    assign title_html = part | split: '</h2>' | first
+    assign title_end = title_html | append: '</h2>'
+    assign title = title_html | prepend: '<h2' | strip_html | replace: '&nbsp;', '' | replace: ' ', '' | strip
+    if title == blank
+      assign rest = part | remove_first: title_end
+      assign html = html | append: rest
+    else
+      assign html = html | append: '<h2' | append: part
+    endif
+  endfor
+
+  # The largest heading in use starts a step. Smaller ones stay inside it
+  unless html contains '</h2>'
+    assign html = html | replace: '<h3', '<h2' | replace: '</h3>', '</h2>'
+  endunless
+
+  assign steps = html | split: '<h2'
+  assign intro = steps[0] | strip
+  assign steps_class = 'hx-terms__steps'
+  if html.size > 6000
+    assign steps_class = 'hx-terms__steps hx-terms__steps--long'
+  endif
+-%}
+
+<div class="hx hx-terms">
+  <div class="hx-terms__card">
+    <h1>{{ heading | escape }}</h1>
+    {% if intro != blank %}
+      <div class="hx-terms__intro">{{ intro }}</div>
+    {% endif %}
+    {% if steps.size > 1 %}
+      <div class="{{ steps_class }}">
+        {% for step in steps offset: 1 %}
+          {% liquid
+            assign title_html = step | split: '</h2>' | first
+            assign title_end = title_html | append: '</h2>'
+            assign title = title_html | prepend: '<h2' | strip_html | strip
+            assign body = step | remove_first: title_end
+          %}
+          <section class="hx-terms__step hx-terms__step--policy">
+            <h2><span>{{ forloop.index }}</span>{{ title }}</h2>
+            <div class="hx-terms__body">{{ body }}</div>
+          </section>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>

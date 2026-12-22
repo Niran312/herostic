@@ -70,16 +70,29 @@
           <ul class="list-unstyled">
             {% for link in menu.links %}
               {% capture about_url %}{% render 'hx-about-url', link: link %}{% endcapture %}
+              {% liquid
+                assign link_url = about_url | default: link.url
+                # The theme's own pages hold the current rules and the contact form.
+                # Shopify's policy pages are used when those pages are missing.
+                assign terms_page = pages['terms-of-service']
+                assign shipping_page = pages['contact-information']
+                if link.url contains '/policies/contact-information' and pages.contact.url != blank
+                  assign link_url = pages.contact.url
+                elsif link.url contains '/policies/shipping-policy' and shipping_page.template_suffix == 'shipping'
+                  assign link_url = shipping_page.url
+                elsif terms_page.template_suffix == 'terms-of-service'
+                  if link.url contains '/policies/terms-of-service'
+                    assign link_url = terms_page.url
+                  elsif link.url contains '/policies/refund-policy'
+                    assign link_url = terms_page.url | append: '#step-7'
+                  endif
+                endif
+              %}
               <li class="menu__item {{ block_settings.link_preset }}">
-                <a href="{{ about_url | default: link.url }}">
+                <a href="{{ link_url }}">
                   {{ link.title }}
                 </a>
               </li>
-              {% if about_url != blank %}
-                <li class="menu__item {{ block_settings.link_preset }}">
-                  <a href="{{ link.url }}">Contact</a>
-                </li>
-              {% endif %}
             {% endfor %}
           </ul>
         {% endif %}

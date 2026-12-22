@@ -80,7 +80,7 @@
           "type": "text",
           "name": "t:names.text",
           "settings": {
-            "text": "<p><strong>Address:</strong> 2nd Floor, D.No.22/21<br/>Govindarajulu Street, Odakkadu<br/>Tirupur, Tamil Nadu<br/></p><p><strong>Mobile No. :</strong> <a href=\"tel:73391 22454\" title=\"tel:73391 22454\">+91 9042006900</a></p><p><strong>Mail ID:</strong><a href=\"mailto:herosticcloth@gmail.com\" title=\"mailto:herosticcloth@gmail.com\"> herosticcloth@gmail.com</a><br/></p>",
+            "text": "<p><strong>Address:</strong> 2nd Floor, D.No.22/21<br/>Govindarajulu Street, Odakkadu<br/>Tirupur, Tamil Nadu<br/></p><p><strong>Mobile No. :</strong> <a href=\"tel:+919042006900\" title=\"tel:+919042006900\">+91 9042006900</a></p><p><strong>Mail ID:</strong><a href=\"mailto:herosticcloth@gmail.com\" title=\"mailto:herosticcloth@gmail.com\"> herosticcloth@gmail.com</a><br/></p>",
             "width": "100%",
             "max_width": "normal",
             "alignment": "left",

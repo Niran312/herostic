@@ -102,6 +102,12 @@
       },
       {
         "type": "text",
+        "id": "hx_whatsapp",
+        "label": "WhatsApp number",
+        "info": "Include the country code. Leave empty to hide the WhatsApp tile."
+      },
+      {
+        "type": "text",
         "id": "hx_email",
         "label": "Email"
       },

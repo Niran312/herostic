@@ -669,3 +669,40 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
 /* The gold "selected" fill only slides away once a size is checked, so hide it while none is */
 .variant-option--buttons[data-hx-choose]:not(:has(:checked)) .variant-option__button-label__pill { display: none; }
 .variant-option--buttons[data-hx-choose]:not(:has(:checked)) .variant-option__button-label { --clip: 0 100% 0 0; }
+
+/* Terms: one card with a numbered step for each part */
+.hx-terms { box-sizing: border-box; width: 100%; max-width: var(--hx-page); margin-inline: auto; padding: clamp(1rem, 3vw, 2.5rem) var(--hx-pad) var(--hx-section); }
+.hx-terms__card { padding: clamp(1.25rem, 3vw, 3rem); border: 1px solid var(--hx-line); border-radius: 24px; background: var(--hx-soft); overflow-wrap: anywhere; }
+.hx-terms h1 { margin: 0 0 1.25rem; color: var(--hx-ink); font-size: clamp(1.75rem, 3.5vw, 3rem); line-height: 1.1; }
+.hx-terms p { margin: 0; }
+.hx-terms__intro { color: var(--hx-grey); line-height: 1.6; }
+.hx-terms__steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr)); gap: 0 clamp(1.5rem, 3vw, 3.5rem); margin-top: 1.75rem; }
+.hx-terms__step { display: grid; align-content: start; gap: 0.7rem; min-width: 0; padding-block: 1.75rem; border-top: 1px solid var(--hx-line); font-size: 1rem; line-height: 1.55; }
+.hx-terms__step h2 { display: flex; align-items: center; gap: 0.75rem; margin: 0 0 0.25rem; color: var(--hx-ink); font-size: 1.25rem; line-height: 1.25; }
+.hx-terms__step h2 span { display: grid; flex: none; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--hx-accent); color: var(--hx-on-accent); font-size: 1rem; }
+.hx-terms__point { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: 0.75rem; }
+.hx-terms__point span:first-child { color: var(--hx-link); font-weight: 700; text-align: center; }
+.hx-terms__step > p:not(.hx-terms__point), .hx-terms__step ul { margin: 0; margin-inline-start: 3rem; }
+.hx-terms__step ul { display: grid; gap: 0.3rem; padding-inline-start: 1.1rem; list-style: disc; }
+.hx-terms__step li::marker { color: var(--hx-link); }
+@media (max-width: 749px) {
+  .hx-terms__card { border-radius: 18px; }
+  .hx-terms__step { padding-block: 1.35rem; }
+}
+
+/* Policies with real headings use the same card */
+.hx-terms__intro { display: grid; gap: 0.75rem; }
+.hx-terms__intro p { max-width: 90ch; }
+.hx-terms__steps--long { display: block; columns: 2 28rem; column-gap: clamp(1.5rem, 3vw, 3.5rem); }
+.hx-terms__steps--long .hx-terms__step { break-inside: avoid; }
+.hx-terms__body { display: grid; gap: 0.8rem; min-width: 0; margin-inline-start: 3rem; }
+.hx-terms__body :is(h3, h4) { margin: 0.5rem 0 0; color: var(--hx-ink); font-size: 1.0625rem; line-height: 1.3; }
+.hx-terms__body ul { gap: 0.6rem; margin-inline-start: 0; }
+.hx-terms__body :is(b, strong) { color: var(--hx-ink); }
+.hx-terms__body a { color: var(--hx-link); text-decoration: underline; text-underline-offset: 0.2em; }
+.hx-terms__body hr { display: none; }
+@media (max-width: 749px) {
+  .hx-terms__body { margin-inline-start: 0; }
+}
+.hx-terms__step { scroll-margin-top: 6rem; }
+.hx-terms__step:target h2 { color: var(--hx-link); }

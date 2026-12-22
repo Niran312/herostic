@@ -81,23 +81,23 @@
           "settings": {
             "icon": "tag",
             "title": "GST included",
-            "text": "Delivery shown at checkout"
+            "text": "No tax added at checkout"
           }
         },
         "size": {
           "type": "perk",
           "settings": {
-            "icon": "swap",
-            "title": "Wrong size?",
-            "text": "Exchange it for ₹100 each way"
+            "icon": "shield",
+            "title": "Check your size first",
+            "text": "No returns or exchanges"
           }
         },
         "pay": {
           "type": "perk",
           "settings": {
             "icon": "card",
-            "title": "Pay your way",
-            "text": "Cash on delivery, UPI or cards"
+            "title": "Free delivery if you prepay",
+            "text": "Cash on delivery adds ₹99"
           }
         }
       },

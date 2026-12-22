@@ -112,14 +112,14 @@
           "type": "link",
           "settings": {
             "label": "Shipping",
-            "link": "/policies/shipping-policy"
+            "link": "/pages/contact-information"
           }
         },
         "returns": {
           "type": "link",
           "settings": {
             "label": "Returns",
-            "link": "/policies/refund-policy"
+            "link": "/pages/terms-of-service#step-7"
           }
         },
         "contact": {

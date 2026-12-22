@@ -1,5 +1,5 @@
 {% doc %}
-  Tap-to-call, email, message and directions tiles. The details come from Theme settings > Herostic.
+  Tap-to-call, WhatsApp, email, message and directions tiles. The details come from Theme settings > Herostic.
 
   @param {boolean} [show_form_link] - Adds a tile that links to the contact page form
   @param {boolean} [show_address] - Adds a tile that opens the address in Google Maps
@@ -19,6 +19,22 @@
         <span class="hx-tile__text">
           <span>Call us</span>
           <b>{{ settings.hx_phone | escape }}</b>
+        </span>
+      </a>
+    </li>
+  {% endif %}
+  {% if settings.hx_whatsapp != blank %}
+    <li>
+      <a
+        class="hx-tile"
+        href="https://wa.me/{{ settings.hx_whatsapp | remove: ' ' | remove: '-' | remove: '+' | escape }}"
+        target="_blank"
+        rel="noopener"
+      >
+        <span class="hx-tile__icon">{% render 'hx-icon', name: 'message' %}</span>
+        <span class="hx-tile__text">
+          <span>WhatsApp us</span>
+          <b>{{ settings.hx_whatsapp | escape }}</b>
         </span>
       </a>
     </li>

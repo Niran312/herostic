@@ -124,7 +124,23 @@
       data-product-transition="{{ settings.transition_to_main_product }}"
       data-template="{{ template }}"
     >
-      {{ content_for_layout }}
+      {% liquid
+        assign card_policy = blank
+        if request.page_type == 'policy'
+          for shop_policy in shop.policies
+            if request.path contains shop_policy.url and shop_policy.url != blank
+              unless shop_policy.url contains 'contact-information'
+                assign card_policy = shop_policy
+              endunless
+            endif
+          endfor
+        endif
+      %}
+      {% if card_policy != blank and card_policy.body != blank %}
+        {% render 'hx-terms-card', content: card_policy.body, heading: card_policy.title %}
+      {% else %}
+        {{ content_for_layout }}
+      {% endif %}
       {% if request.page_type == 'policy' and request.path contains 'contact-information' %}
         <div class="hx hx-policy-contact">
           {% render 'hx-contact-tiles', show_form_link: true %}

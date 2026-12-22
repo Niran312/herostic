@@ -51,30 +51,36 @@
   {{ block.shopify_attributes }}
   data-product-id="{{ product.id }}"
 >
-  <span
-    class="product-inventory__status"
-  >
+  {% unless status == 'in_stock' and block_settings.show_in_stock == false %}
     <span
-      class="svg-wrapper product-inventory__icon product-inventory__icon-{{ status }}"
+      class="product-inventory__status"
     >
-      {{ 'icon-inventory.svg' | inline_asset_content }}
+      <span
+        class="svg-wrapper product-inventory__icon product-inventory__icon-{{ status }}"
+      >
+        {{ 'icon-inventory.svg' | inline_asset_content }}
+      </span>
+      <span
+        class="product-inventory__text"
+        id="Inventory-{{ section.id }}"
+        role="status"
+        aria-label="{{ 'accessibility.inventory_status' | t }}"
+      >
+        {%- if show_quantity -%}
+          {{ 'content.inventory_low_stock_show_count' | t: count: inventory_quantity }}
+        {%- else -%}
+          {{- translation_key | t -}}
+        {%- endif -%}
+      </span>
     </span>
-    <span
-      class="product-inventory__text"
-      id="Inventory-{{ section.id }}"
-      role="status"
-      aria-label="{{ 'accessibility.inventory_status' | t }}"
-    >
-      {%- if show_quantity -%}
-        {{ 'content.inventory_low_stock_show_count' | t: count: inventory_quantity }}
-      {%- else -%}
-        {{- translation_key | t -}}
-      {%- endif -%}
-    </span>
-  </span>
+  {% endunless %}
 </product-inventory>
 
 {% stylesheet %}
+  .product-inventory:not(:has(.product-inventory__status)) {
+    display: none;
+  }
+
   .product-inventory__status {
     display: flex;
     align-items: center;
@@ -128,6 +134,13 @@
       "type": "checkbox",
       "id": "show_inventory_quantity",
       "label": "t:settings.show_inventory_quantity",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_in_stock",
+      "label": "Show the in stock message",
+      "info": "When off, a message only appears for low or sold out stock.",
       "default": true
     },
     {

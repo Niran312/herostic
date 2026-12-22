@@ -264,6 +264,7 @@
               "settings": {
                 "inventory_threshold": 10,
                 "show_inventory_quantity": true,
+                "show_in_stock": false,
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
@@ -309,9 +310,9 @@
             "delivery_facts": {
               "type": "hx-delivery",
               "settings": {
-                "delivery": "<b>Delivered in 4 to 9 days</b>, all over India. The delivery fee is shown at checkout.",
-                "exchange": "<b>Wrong size?</b> Exchange it. A ₹100 charge applies each way.",
-                "returns": "<b>Damaged or defective?</b> Return it for a refund. Tell us within 48 hours."
+                "delivery": "<b>Delivered in 4 to 9 days</b>, all over India.",
+                "exchange": "",
+                "returns": "<b>No returns or exchanges.</b> Question about your order? <a href=\"/pages/contact\">Email or WhatsApp us</a>."
               },
               "blocks": {}
             },
