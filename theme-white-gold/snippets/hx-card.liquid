@@ -1,5 +1,5 @@
 {% doc %}
-  Herostic product card: front and back photo, discount or fit tag, fabric tag, wishlist heart, size quick add and price with percent off.
+  Herostic product card: front and back photo, sold out or fit tag, fabric tag, wishlist heart, size quick add and price with percent off.
 
   @param {object} product - The product to show
   @param {string} [sizes] - The sizes attribute for the photo
@@ -84,9 +84,7 @@
 
     {% if product.available == false %}
       <span class="hx-tag hx-tag--out">{{ 'content.product_badge_sold_out' | t }}</span>
-    {% elsif off > 0 %}
-      <span class="hx-tag" aria-hidden="true">{{ off }}% off</span>
-    {% elsif facts contains 'oversiz' %}
+    {% elsif off == 0 and facts contains 'oversiz' %}
       <span class="hx-tag">Oversized fit</span>
     {% endif %}
     {% if gsm != '' %}
