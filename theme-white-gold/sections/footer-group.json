@@ -24,7 +24,9 @@
         "instagram": "https://www.instagram.com/herostic_clothes/",
         "facebook": "",
         "youtube": "",
-        "payments": "UPI, Cards, Wallets, Cash on Delivery",
+        "social_label": "Follow Us On:",
+        "payment_label": "100% Secure Payment:",
+        "payments": "Visa, Mastercard, UPI, PhonePe",
         "closing": "Made in Tirupur."
       }
     }

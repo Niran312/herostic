@@ -91,6 +91,27 @@
   </ul>
 {% endcapture %}
 
+{% capture social_icons %}
+  {% assign networks = 'Facebook,Instagram,YouTube' | split: ',' %}
+  {% for network in networks %}
+    {% assign network_id = network | downcase %}
+    {% assign network_url = section.settings[network_id] %}
+    {% if network_url != blank %}
+      <li>
+        <a
+          href="{{ network_url | escape }}"
+          target="_blank"
+          rel="noopener"
+          aria-label="{{ network }}"
+        >
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">{% render 'icon', icon: network_id %}</svg>
+        </a>
+      </li>
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+{% assign social_icons = social_icons | strip %}
+
 <div class="hx hx-foot color-{{ section.settings.color_scheme }}">
   <div class="hx-wrap">
     <div class="hx-foot__top">
@@ -105,46 +126,6 @@
         {% endif %}
         {% if section.settings.tagline != blank %}
           <p>{{ section.settings.tagline | escape }}</p>
-        {% endif %}
-        {% if section.settings.instagram != blank or section.settings.facebook != blank or section.settings.youtube != blank %}
-          <ul class="hx-foot__social">
-            {% if section.settings.instagram != blank %}
-              <li>
-                <a
-                  href="{{ section.settings.instagram | escape }}"
-                  target="_blank"
-                  rel="noopener"
-                  aria-label="Instagram"
-                >
-                  <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">{% render 'icon', icon: 'instagram' %}</svg>
-                </a>
-              </li>
-            {% endif %}
-            {% if section.settings.facebook != blank %}
-              <li>
-                <a
-                  href="{{ section.settings.facebook | escape }}"
-                  target="_blank"
-                  rel="noopener"
-                  aria-label="Facebook"
-                >
-                  <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">{% render 'icon', icon: 'facebook' %}</svg>
-                </a>
-              </li>
-            {% endif %}
-            {% if section.settings.youtube != blank %}
-              <li>
-                <a
-                  href="{{ section.settings.youtube | escape }}"
-                  target="_blank"
-                  rel="noopener"
-                  aria-label="YouTube"
-                >
-                  <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">{% render 'icon', icon: 'youtube' %}</svg>
-                </a>
-              </li>
-            {% endif %}
-          </ul>
         {% endif %}
       </div>
 
@@ -187,22 +168,44 @@
       {% endfor %}
     </div>
 
-    <div class="hx-foot__end">
-      {% if payments.size > 0 %}
-        <div class="hx-foot__pay">
-          <span>We accept</span>
-          <ul>
-            {% for payment in payments %}
-              {% assign payment_name = payment | strip %}
-              {% if payment_name != blank %}
-                <li>{{ payment_name | escape }}</li>
-              {% endif %}
-            {% endfor %}
-          </ul>
-        </div>
-      {% endif %}
-      <p>&copy; {{ 'now' | date: '%Y' }} {{ shop.name | escape }}. {{ section.settings.closing | escape }}</p>
-    </div>
+    {% if payments.size > 0 or social_icons != blank %}
+      <div class="hx-foot__row">
+        {% if payments.size > 0 %}
+          <div class="hx-foot__pay">
+            <span>{{ section.settings.payment_label | escape }}</span>
+            <ul>
+              {% for payment in payments %}
+                {% liquid
+                  assign payment_name = payment | strip
+                  assign payment_type = payment_name | downcase | replace: ' ', '_'
+                  if payment_type == 'mastercard'
+                    assign payment_type = 'master'
+                  endif
+                  assign payment_logo = payment_type | payment_type_svg_tag
+                %}
+                {% comment %} Shopify draws a grey card for names it does not know, so those show as text {% endcomment %}
+                {% if payment_logo == blank or payment_logo contains 'pi-generic' %}
+                  <li class="hx-foot__pay-text">{{ payment_name | escape }}</li>
+                {% else %}
+                  <li>{{ payment_logo }}</li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+        {% if social_icons != blank %}
+          <div class="hx-foot__follow">
+            <span>{{ section.settings.social_label | escape }}</span>
+            <ul class="hx-foot__social">
+              {{ social_icons }}
+            </ul>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+    <p class="hx-foot__end">
+      &copy; {{ 'now' | date: '%Y' }} {{ shop.name | escape }}. {{ section.settings.closing | escape }}
+    </p>
   </div>
 </div>
 
@@ -221,11 +224,13 @@
     { "type": "text", "id": "contact_heading", "label": "Contact heading", "default": "Contact us" },
     { "type": "paragraph", "content": "Change the phone, WhatsApp, email and address in Theme settings > Herostic." },
     { "type": "header", "content": "Social pages" },
+    { "type": "text", "id": "social_label", "label": "Text", "default": "Follow Us On:" },
     { "type": "text", "id": "instagram", "label": "Instagram link", "info": "An icon shows only when its link is filled in." },
     { "type": "text", "id": "facebook", "label": "Facebook link" },
     { "type": "text", "id": "youtube", "label": "YouTube link" },
     { "type": "header", "content": "Bottom row" },
-    { "type": "text", "id": "payments", "label": "Payment types", "default": "UPI, Cards, Wallets, Cash on Delivery", "info": "Put a comma between each one. Leave empty to hide the row." },
+    { "type": "text", "id": "payment_label", "label": "Payment text", "default": "100% Secure Payment:" },
+    { "type": "text", "id": "payments", "label": "Payment types", "default": "Visa, Mastercard, UPI, PhonePe", "info": "Put a comma between each one. RuPay, Google Pay and Paytm also have logos. Other names show as text. Leave empty to hide." },
     { "type": "text", "id": "closing", "label": "Closing text", "default": "Made in Tirupur." }
   ],
   "presets": [{ "name": "Herostic footer" }]
