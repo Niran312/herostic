@@ -210,19 +210,6 @@
         "color_scheme": "scheme-1"
       }
     },
-    "cinematic": {
-      "type": "hx-feature",
-      "settings": {
-        "collection": "cinematic-collections",
-        "heading": "Cinematic collections",
-        "button_label": "Shop now",
-        "limit": 8,
-        "product": "black-natural-star-oversized",
-        "photo_number": 1,
-        "position": 46,
-        "color_scheme": "scheme-1"
-      }
-    },
     "fit": {
       "type": "hx-fit",
       "settings": {
@@ -254,7 +241,6 @@
     "perks",
     "tabs",
     "deals",
-    "cinematic",
     "fit",
     "reviews"
   ]
