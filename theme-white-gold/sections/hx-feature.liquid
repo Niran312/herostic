@@ -5,48 +5,17 @@
   <!-- Used twice in templates/index.json -->
 {% endcomment %}
 
-{% liquid
-  assign feature = section.settings.collection
-  assign photo_index = section.settings.photo_number | minus: 1
-  assign photo = section.settings.image | default: section.settings.product.images[photo_index] | default: section.settings.product.featured_image | default: feature.featured_image
-  assign title = section.settings.heading | default: feature.title | default: 'Collection'
-%}
-
 <div class="hx color-{{ section.settings.color_scheme }}">
-  <div
-    class="hx-feat"
-    style="--feat-pos: {{ section.settings.position }}%;"
-  >
-    {% if photo %}
-      {{ photo | image_url: width: 2400 | image_tag: loading: 'lazy', widths: '600, 900, 1200, 1600, 2000, 2400', sizes: '100vw', alt: '' }}
-    {% else %}
-      {{ 'lifestyle-1' | placeholder_svg_tag }}
-    {% endif %}
-    <div class="hx-wrap">
-      <h2>{{ title | escape }}</h2>
-      <a
-        class="hx-btn hx-btn--white"
-        href="{{ feature.url | default: routes.all_products_collection_url }}"
-      >
-        {{- section.settings.button_label | escape -}}
-        <span class="visually-hidden">&nbsp;{{ title | escape }}</span>
-      </a>
-    </div>
-  </div>
-  {% if feature.products.size > 0 %}
-    <div class="hx-wrap">
-      <div
-        class="hx-rail"
-        tabindex="0"
-        role="region"
-        aria-label="{{ title | escape }}"
-      >
-        {% for product in feature.products limit: section.settings.limit %}
-          {% render 'hx-card', product: product, sizes: '(min-width: 1100px) 25vw, 44vw' %}
-        {% endfor %}
-      </div>
-    </div>
-  {% endif %}
+  {% render 'hx-board',
+    collection: section.settings.collection,
+    heading: section.settings.heading,
+    button_label: section.settings.button_label,
+    image: section.settings.image,
+    product: section.settings.product,
+    photo_number: section.settings.photo_number,
+    position: section.settings.position,
+    limit: section.settings.limit
+  %}
 </div>
 
 {% schema %}

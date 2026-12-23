@@ -1,0 +1,57 @@
+{% doc %}
+  Wide collection photo with its name and a button, followed by a sideways row of that collection's products.
+
+  @param {object} [collection] - The collection to show
+  @param {string} [heading] - Heading. Defaults to the collection name
+  @param {string} [button_label] - Button text. Defaults to Shop now
+  @param {object} [image] - Uploaded photo
+  @param {object} [product] - Product whose photo is used when no photo is uploaded
+  @param {number} [photo_number] - Which of the product's photos to use. Defaults to 1
+  @param {number} [position] - Photo height position in percent. Defaults to 20
+  @param {number} [limit] - How many products to show. Defaults to 8
+
+  @example
+  {% render 'hx-board', collection: section.settings.collection, limit: 8 %}
+{% enddoc %}
+
+{% liquid
+  assign photo_index = photo_number | default: 1 | minus: 1
+  assign photo = image | default: product.images[photo_index] | default: product.featured_image | default: collection.featured_image | default: collection.products.first.featured_image
+  assign title = heading | default: collection.title | default: 'Collection'
+  assign limit = limit | default: 8
+%}
+
+<div
+  class="hx-feat"
+  style="--feat-pos: {{ position | default: 20 }}%;"
+>
+  {% if photo %}
+    {{ photo | image_url: width: 2400 | image_tag: loading: 'lazy', widths: '600, 900, 1200, 1600, 2000, 2400', sizes: '100vw', alt: '' }}
+  {% else %}
+    {{ 'lifestyle-1' | placeholder_svg_tag }}
+  {% endif %}
+  <div class="hx-wrap">
+    <h2>{{ title | escape }}</h2>
+    <a
+      class="hx-btn hx-btn--white"
+      href="{{ collection.url | default: routes.all_products_collection_url }}"
+    >
+      {{- button_label | default: 'Shop now' | escape -}}
+      <span class="visually-hidden">&nbsp;{{ title | escape }}</span>
+    </a>
+  </div>
+</div>
+{% if collection.products.size > 0 %}
+  <div class="hx-wrap">
+    <div
+      class="hx-rail"
+      tabindex="0"
+      role="region"
+      aria-label="{{ title | escape }}"
+    >
+      {% for item in collection.products limit: limit %}
+        {% render 'hx-card', product: item, sizes: '(min-width: 1100px) 25vw, 44vw' %}
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}

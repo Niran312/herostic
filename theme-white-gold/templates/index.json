@@ -109,73 +109,6 @@
       ],
       "settings": {}
     },
-    "themes": {
-      "type": "hx-themes",
-      "blocks": {
-        "jailer": {
-          "type": "tile",
-          "settings": {
-            "title": "Jailer",
-            "link": "/search?q=jailer&type=product",
-            "product": "white-jailer-2-tees"
-          }
-        },
-        "toxic": {
-          "type": "tile",
-          "settings": {
-            "title": "Toxic",
-            "link": "/search?q=toxic&type=product",
-            "product": "toxic-tees"
-          }
-        },
-        "jananayagan": {
-          "type": "tile",
-          "settings": {
-            "title": "Jananayagan",
-            "link": "/search?q=jananayagan&type=product",
-            "product": "jananayagan-tees"
-          }
-        },
-        "ganapathy": {
-          "type": "tile",
-          "settings": {
-            "title": "Ganapathy",
-            "link": "/search?q=ganapathy&type=product",
-            "product": "ganapathy-pappa-tees"
-          }
-        },
-        "doctor_sleeve": {
-          "type": "tile",
-          "settings": {
-            "title": "Doctor sleeves",
-            "link": "/search?q=doctor+sleeve&type=product",
-            "product": "black-butterfly-doctor-sleeve"
-          }
-        },
-        "racing": {
-          "type": "tile",
-          "settings": {
-            "title": "Racing",
-            "link": "/search?q=racing&type=product",
-            "product": "f1-racing-tees"
-          }
-        }
-      },
-      "block_order": [
-        "jailer",
-        "toxic",
-        "jananayagan",
-        "ganapathy",
-        "doctor_sleeve",
-        "racing"
-      ],
-      "settings": {
-        "heading": "Shop by theme",
-        "link_label": "View all",
-        "link": "shopify://collections",
-        "color_scheme": "scheme-1"
-      }
-    },
     "tabs": {
       "type": "hx-tabs",
       "blocks": {
@@ -183,28 +116,48 @@
           "type": "tab",
           "settings": {
             "collection": "new-arrivals",
-            "title": "New arrivals"
+            "title": "New arrivals",
+            "heading": "New arrivals",
+            "button_label": "Shop now",
+            "product": "urban-style-black-oversized-t-shirt",
+            "photo_number": 1,
+            "position": 40
           }
         },
         "cinematic": {
           "type": "tab",
           "settings": {
             "collection": "cinematic-collections",
-            "title": "Cinematic"
+            "title": "Cinematic",
+            "heading": "Cinematic collections",
+            "button_label": "Shop now",
+            "product": "black-natural-star-oversized",
+            "photo_number": 1,
+            "position": 46
           }
         },
         "casuals": {
           "type": "tab",
           "settings": {
             "collection": "mens-casuals-collections",
-            "title": "Mens casuals"
+            "title": "Mens casuals",
+            "heading": "Mens casuals",
+            "button_label": "Shop now",
+            "product": "raglan-hope-oversize-t-shirt",
+            "photo_number": 1,
+            "position": 40
           }
         },
         "sports": {
           "type": "tab",
           "settings": {
             "collection": "all",
-            "title": "All tees"
+            "title": "All tees",
+            "heading": "All tees",
+            "button_label": "Shop now",
+            "product": "f1-racing-tees",
+            "photo_number": 1,
+            "position": 40
           }
         }
       },
@@ -299,7 +252,6 @@
   "order": [
     "banner",
     "perks",
-    "themes",
     "tabs",
     "deals",
     "cinematic",
