@@ -12,7 +12,6 @@
     "head": {
       "type": "hx-collection-head",
       "settings": {
-        "show_sides": true,
         "show_description": true,
         "color_scheme": "scheme-1"
       }

@@ -1,6 +1,6 @@
 {% comment %}
   Section contract.
-  One tab per collection. Each tab shows a wide board and a sideways row of its products, with the front and back switch.
+  One tab per collection. Each tab shows a wide board and a sideways row of its products.
   @example
   <!-- Under the good to know strip in templates/index.json -->
 {% endcomment %}
@@ -30,9 +30,6 @@
           </button>
         {% endfor %}
       </div>
-      {% if section.settings.show_sides %}
-        {% render 'hx-sides' %}
-      {% endif %}
     </div>
     {% for block in section.blocks %}
       <div
@@ -64,7 +61,6 @@
   "max_blocks": 6,
   "settings": [
     { "type": "range", "id": "limit", "label": "Products per tab", "min": 4, "max": 16, "step": 4, "default": 8 },
-    { "type": "checkbox", "id": "show_sides", "label": "Show the front and back switch", "default": true },
     { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" }
   ],
   "blocks": [

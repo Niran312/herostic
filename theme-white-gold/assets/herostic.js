@@ -1,5 +1,5 @@
 /*
- * Herostic behaviour: banner, tabs, front/back switch, fit slider, quick size add and wishlist.
+ * Herostic behaviour: banner, tabs, fit slider, quick size add and wishlist.
  * Cart changes go through Shopify's cart API and the theme's own cart event.
  */
 import { CartAddEvent } from '@theme/events';
@@ -302,14 +302,11 @@ const toggleWish = (handle) => {
 document.addEventListener('click', (event) => {
   const button = event.target instanceof Element ? event.target.closest('button') : null;
   if (!button) return;
-  const { hxWish, hxAdd, hxSide } = button.dataset;
+  const { hxWish, hxAdd } = button.dataset;
   if (hxWish) toggleWish(hxWish);
   else if (hxAdd) addToCart(button, [hxAdd]);
   else if ('hxPairAdd' in button.dataset) addPair(button);
-  else if (hxSide) {
-    document.body.classList.toggle('hx-backs', hxSide === 'back');
-    for (const item of $$('[data-hx-side]')) item.setAttribute('aria-pressed', String(item.dataset.hxSide === hxSide));
-  } else if ('hxCart' in button.dataset) {
+  else if ('hxCart' in button.dataset) {
     const drawer = document.querySelector('cart-drawer-component');
     if (drawer?.open) drawer.open();
     else window.location.href = `${window.Shopify?.routes?.root ?? '/'}cart`;

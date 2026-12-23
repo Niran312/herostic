@@ -162,7 +162,6 @@
       ],
       "settings": {
         "limit": 8,
-        "show_sides": true,
         "color_scheme": "scheme-1"
       }
     },

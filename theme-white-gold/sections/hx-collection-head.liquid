@@ -1,6 +1,6 @@
 {% comment %}
   Section contract.
-  Breadcrumb, title, product count and the front and back switch above a product list.
+  Breadcrumb, title and product count above a product list.
   @example
   <!-- First section of templates/collection.json -->
 {% endcomment %}
@@ -23,9 +23,6 @@
           {{ collection.all_products_count | pluralize: 'product', 'products' -}}
         </span>
       </div>
-      {% if section.settings.show_sides %}
-        {% render 'hx-sides' %}
-      {% endif %}
     </div>
     {% if section.settings.show_description and collection.description != blank %}
       <div class="hx-title__desc rte">{{ collection.description }}</div>
@@ -38,7 +35,6 @@
   "name": "Herostic collection title",
   "enabled_on": { "templates": ["collection"] },
   "settings": [
-    { "type": "checkbox", "id": "show_sides", "label": "Show the front and back switch", "default": true },
     { "type": "checkbox", "id": "show_description", "label": "Show the description", "default": true },
     { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" }
   ],
