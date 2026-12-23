@@ -100,7 +100,6 @@ class HxBanner extends HTMLElement {
   connectedCallback() {
     this.track = this.querySelector('.hx-ban__track');
     this.dots = $$('.hx-ban__dot', this);
-    this.pause = this.querySelector('.hx-ban__pause');
     this.slides = [...this.track.children];
     this.at = 0;
     this.playing = !calm.matches && this.dataset.autoplay === 'true' && this.dots.length > 1;
@@ -127,7 +126,6 @@ class HxBanner extends HTMLElement {
     this.dots.forEach((dot, index) =>
       dot.addEventListener('click', () => { this.stop(); this.go(index); }, { signal })
     );
-    this.pause?.addEventListener('click', () => { this.playing = !this.playing; this.run(); }, { signal });
     /* Theme editor: show the slide being edited */
     this.addEventListener('shopify:block:select', (event) => {
       this.stop();
@@ -180,7 +178,6 @@ class HxBanner extends HTMLElement {
         if (!document.hidden) this.go((this.at + 1) % this.dots.length);
       }, Number(this.dataset.speed) * 1000);
     }
-    if (this.pause) this.pause.textContent = this.playing ? this.pause.dataset.pause : this.pause.dataset.play;
   }
 }
 

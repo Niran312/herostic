@@ -105,16 +105,6 @@
           <i></i>
         </button>
       {% endfor %}
-      {% if section.settings.autoplay %}
-        <button
-          type="button"
-          class="hx-ban__pause"
-          data-pause="Pause"
-          data-play="Play"
-        >
-          Pause
-        </button>
-      {% endif %}
     </div>
   {% endif %}
   {% if section.settings.full_screen and section.settings.more_label != blank %}

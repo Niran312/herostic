@@ -403,7 +403,6 @@ body,
 .hx-ban__dot { width: 34px; }
 .hx-ban__dot i { display: block; width: 100%; height: 4px; border-radius: 2px; background: rgb(255 255 255 / 0.42); box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.25); }
 .hx-ban__dot[aria-current='true'] i { background: #fff; }
-.hx-ban__nav .hx-ban__pause { margin-left: 0.4rem; padding: 0 0.75rem; border-radius: 99px; background: rgb(17 18 22 / 0.72); color: #fff; font: 700 0.9375rem/1 var(--font-body--family); }
 .hx-ban--dark .hx-ban__dot i { background: rgb(17 18 22 / 0.3); box-shadow: none; }
 .hx-ban--dark .hx-ban__dot[aria-current='true'] i { background: var(--hx-night); }
 
