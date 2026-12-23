@@ -68,7 +68,7 @@
               {% for order in customer.orders limit: 5 %}
                 {% assign order_url = order.customer_order_url | default: order.customer_url %}
                 {% assign first_item = order.line_items | first %}
-                {% comment %} Shopify does not give themes the delivery status, so it comes from a "Delivered" order tag {% endcomment %}
+                {% comment %} Shopify does not give themes the delivery status, so it comes from a "Delivered", "Returned" or "RTO" order tag {% endcomment %}
                 {% assign order_tags = order.tags | join: '|' | downcase | prepend: '|' | append: '|' %}
                 <li>
                   <a href="{{ order_url }}">
@@ -93,6 +93,8 @@
                       <span class="hx-account__status">
                         {%- if order.cancelled -%}
                           Cancelled
+                        {%- elsif order_tags contains '|returned|' or order_tags contains '|rto|' -%}
+                          Returned to us
                         {%- elsif order_tags contains '|delivered|' -%}
                           Delivered
                         {%- elsif order.fulfillment_status == 'fulfilled' or order.fulfillment_status == 'complete' -%}
