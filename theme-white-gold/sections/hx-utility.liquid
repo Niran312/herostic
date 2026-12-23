@@ -1,6 +1,6 @@
 {% comment %}
   Section contract.
-  Thin strip above the header. Short messages scroll from right to left, with help links on the right on computers.
+  Thin strip above the header. Short messages scroll from right to left. Links added in the theme editor show on the right on computers.
   @example
   <!-- Added to the header group in sections/header-group.json -->
 {% endcomment %}
@@ -48,15 +48,18 @@
         {% endfor %}
       </div>
     </div>
-    <ul class="hx-util__links">
-      {% for block in section.blocks %}
-        {% if block.type == 'link' and block.settings.label != blank %}
-          <li {{ block.shopify_attributes }}>
-            <a href="{{ block.settings.link | default: '#' }}">{{ block.settings.label | escape }}</a>
-          </li>
-        {% endif %}
-      {% endfor %}
-    </ul>
+    {% assign link_blocks = section.blocks | where: 'type', 'link' %}
+    {% if link_blocks.size > 0 %}
+      <ul class="hx-util__links">
+        {% for block in section.blocks %}
+          {% if block.type == 'link' and block.settings.label != blank %}
+            <li {{ block.shopify_attributes }}>
+              <a href="{{ block.settings.link | default: '#' }}">{{ block.settings.label | escape }}</a>
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    {% endif %}
   </div>
 </div>
 

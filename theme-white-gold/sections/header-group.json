@@ -108,27 +108,6 @@
             "text": "Prices include GST"
           }
         },
-        "shipping": {
-          "type": "link",
-          "settings": {
-            "label": "Shipping",
-            "link": "/pages/contact-information"
-          }
-        },
-        "returns": {
-          "type": "link",
-          "settings": {
-            "label": "Returns",
-            "link": "/pages/terms-of-service#step-7"
-          }
-        },
-        "contact": {
-          "type": "link",
-          "settings": {
-            "label": "Contact",
-            "link": "/pages/contact"
-          }
-        },
         "code": {
           "type": "code",
           "settings": {
@@ -142,10 +121,7 @@
         "offer",
         "code",
         "price",
-        "gst",
-        "shipping",
-        "returns",
-        "contact"
+        "gst"
       ],
       "settings": {}
     }
