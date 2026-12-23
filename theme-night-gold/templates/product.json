@@ -184,6 +184,7 @@
               "settings": {
                 "behavior": "default",
                 "heading": "Size chart",
+                "require_size_chart": true,
                 "type_preset": "",
                 "padding-block-start": 0,
                 "padding-block-end": 0,

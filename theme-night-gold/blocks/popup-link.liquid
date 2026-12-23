@@ -1,50 +1,59 @@
 
 
-{% assign block_settings = block.settings %}
+{% liquid
+  assign block_settings = block.settings
+  assign show_link = true
 
-<script
-  src="{{ 'dialog.js' | asset_url }}"
-  type="module"
-></script>
+  if block_settings.require_size_chart and closest.product.metafields.custom.sizechart.value == blank
+    assign show_link = false
+  endif
+%}
 
-<dialog-component
-  class="popup-link"
-  {{ block.shopify_attributes }}
->
-  <button
-    on:click="/showDialog"
-    class="button button-unstyled popup-link__button text-left spacing-style {{ block_settings.type_preset }}"
-    style="{% render 'spacing-style', settings: block_settings %}"
+{% if show_link %}
+  <script
+    src="{{ 'dialog.js' | asset_url }}"
+    type="module"
+  ></script>
+
+  <dialog-component
+    class="popup-link"
+    {{ block.shopify_attributes }}
   >
-    {{- block_settings.heading }}
-    {{- 'icon-external.svg' | inline_asset_content -}}
-  </button>
-
-  <dialog
-    ref="dialog"
-    class="popup-link__content dialog-modal color-{{ settings.popover_color_scheme }}{% if block_settings.behavior == 'drawer' %} popup-link__content--drawer dialog-drawer{% endif %}"
-    scroll-lock
-    aria-labelledby="popup-dialog-heading"
-  >
-    <h2
-      id="popup-dialog-heading"
-      class="visually-hidden"
-    >
-      {{ block_settings.heading }}
-    </h2>
-    <div class="popup-link__inner">
-      {% content_for 'blocks' %}
-    </div>
     <button
-      ref="closeButton"
-      on:click="/closeDialog"
-      class="button button-unstyled close-button popup-link__close"
-      aria-label="{{ 'accessibility.close_dialog' | t }}"
+      on:click="/showDialog"
+      class="button button-unstyled popup-link__button text-left spacing-style {{ block_settings.type_preset }}"
+      style="{% render 'spacing-style', settings: block_settings %}"
     >
-      {{- 'icon-close.svg' | inline_asset_content -}}
+      {{- block_settings.heading }}
+      {{- 'icon-external.svg' | inline_asset_content -}}
     </button>
-  </dialog>
-</dialog-component>
+
+    <dialog
+      ref="dialog"
+      class="popup-link__content dialog-modal color-{{ settings.popover_color_scheme }}{% if block_settings.behavior == 'drawer' %} popup-link__content--drawer dialog-drawer{% endif %}"
+      scroll-lock
+      aria-labelledby="popup-dialog-heading"
+    >
+      <h2
+        id="popup-dialog-heading"
+        class="visually-hidden"
+      >
+        {{ block_settings.heading }}
+      </h2>
+      <div class="popup-link__inner">
+        {% content_for 'blocks' %}
+      </div>
+      <button
+        ref="closeButton"
+        on:click="/closeDialog"
+        class="button button-unstyled close-button popup-link__close"
+        aria-label="{{ 'accessibility.close_dialog' | t }}"
+      >
+        {{- 'icon-close.svg' | inline_asset_content -}}
+      </button>
+    </dialog>
+  </dialog-component>
+{% endif %}
 
 {% stylesheet %}
   .popup-link__button svg {
@@ -139,6 +148,13 @@
       "id": "heading",
       "label": "t:settings.text",
       "default": "t:text_defaults.popup_link"
+    },
+    {
+      "type": "checkbox",
+      "id": "require_size_chart",
+      "label": "Hide when the product has no size chart",
+      "info": "Uses the product's size chart metafield.",
+      "default": false
     },
     {
       "type": "select",
