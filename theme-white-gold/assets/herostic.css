@@ -112,7 +112,20 @@ body,
 /* Top strip */
 .hx-util { background: var(--hx-night); color: #fff; font-size: 0.9375rem; }
 .hx-util__in { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 36px; }
-.hx-util ul { display: flex; gap: 1.75rem; margin: 0; padding: 0; list-style: none; }
+.hx-util ul { display: flex; flex: none; gap: 2.5rem; margin: 0; padding: 0; list-style: none; white-space: nowrap; }
+.hx-util__view { flex: 1; min-width: 0; overflow: hidden; }
+.hx-util__track { display: flex; width: max-content; animation: hx-scroll var(--hx-util-time, 40s) linear infinite; }
+.hx-util__track ul { padding-inline-end: 2.5rem; }
+.hx-util__view:hover .hx-util__track { animation-play-state: paused; }
+.hx-util .hx-util__links { gap: 1.75rem; }
+.hx-util__code { padding: 0.1rem 0.45rem; background: var(--hx-gold); color: var(--hx-night); letter-spacing: 0.04em; }
+@keyframes hx-scroll { to { transform: translateX(-50%); } }
+/* Without motion the messages stay still and can be swiped */
+@media (prefers-reduced-motion: reduce) {
+  .hx-util__view { overflow-x: auto; scrollbar-width: none; }
+  .hx-util__track { animation: none; }
+  .hx-util__copy.hx-util__copy { display: none; }
+}
 .hx-util a { color: inherit; text-decoration: none; }
 .hx-util a:hover { text-decoration: underline; }
 
@@ -624,9 +637,9 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
 }
 @media (max-width: 749px) {
   .hx-has-tabbar { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
-  .hx-util ul + ul, .hx-util li:nth-child(n + 3) { display: none; }
-  .hx-util__in { justify-content: center; }
-  .hx-util ul { gap: 1.1rem; font-size: 0.875rem; white-space: nowrap; }
+  .hx-util .hx-util__links { display: none; }
+  .hx-util__in { padding-inline: 0; }
+  .hx-util ul { font-size: 0.875rem; }
   .hx-header-heart { display: none; }
   .hx-tabbar {
     position: fixed;

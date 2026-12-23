@@ -1,22 +1,54 @@
 {% comment %}
   Section contract.
-  Thin strip above the header with short facts on the left and help links on the right.
+  Thin strip above the header. Short messages scroll from right to left, with help links on the right on computers.
   @example
   <!-- Added to the header group in sections/header-group.json -->
 {% endcomment %}
 
+{% liquid
+  # The messages are drawn once for real. The copies only fill the loop, so screen readers skip them
+  assign characters = 0
+%}
+{% capture messages %}
+  {% for block in section.blocks %}
+    {% if block.type == 'fact' and block.settings.text != blank %}
+      {% assign characters = characters | plus: block.settings.text.size | plus: 6 %}
+      <li>{{ block.settings.text | escape }}</li>
+    {% elsif block.type == 'offer' and settings.hx_offer != blank %}
+      {% assign characters = characters | plus: settings.hx_offer.size | plus: 6 %}
+      <li>{{ settings.hx_offer | escape }}</li>
+    {% elsif block.type == 'code' and block.settings.code != blank %}
+      {% assign characters = characters | plus: block.settings.text.size | plus: block.settings.code.size | plus: 8 %}
+      <li>{{ block.settings.text | escape }} <b class="hx-util__code">{{ block.settings.code | escape }}</b></li>
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+{% liquid
+  # Four copies in each half are wide enough for large screens. Longer text takes longer, so the pace stays the same
+  assign seconds = characters | times: 4 | times: 7.5 | divided_by: section.settings.speed | round | at_least: 10
+%}
+
 <div class="hx-util">
   <div class="hx-wrap hx-util__in">
-    <ul>
-      {% for block in section.blocks %}
-        {% if block.type == 'fact' and block.settings.text != blank %}
-          <li {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</li>
-        {% elsif block.type == 'offer' and settings.hx_offer != blank %}
-          <li {{ block.shopify_attributes }}>{{ settings.hx_offer | escape }}</li>
-        {% endif %}
-      {% endfor %}
-    </ul>
-    <ul>
+    <div class="hx-util__view">
+      <div
+        class="hx-util__track"
+        style="--hx-util-time: {{ seconds }}s;"
+      >
+        <ul>
+          {{ messages }}
+        </ul>
+        {% for copy in (1..7) %}
+          <ul
+            class="hx-util__copy"
+            aria-hidden="true"
+          >
+            {{ messages }}
+          </ul>
+        {% endfor %}
+      </div>
+    </div>
+    <ul class="hx-util__links">
       {% for block in section.blocks %}
         {% if block.type == 'link' and block.settings.label != blank %}
           <li {{ block.shopify_attributes }}>
@@ -32,8 +64,10 @@
 {
   "name": "Herostic top strip",
   "enabled_on": { "groups": ["header"] },
-  "max_blocks": 8,
-  "settings": [],
+  "max_blocks": 16,
+  "settings": [
+    { "type": "range", "id": "speed", "label": "Scrolling speed", "info": "A higher number scrolls faster.", "min": 20, "max": 100, "step": 10, "default": 50 }
+  ],
   "blocks": [
     {
       "type": "offer",
@@ -45,6 +79,14 @@
       "type": "fact",
       "name": "Fact",
       "settings": [{ "type": "text", "id": "text", "label": "Text", "default": "Ships all over India" }]
+    },
+    {
+      "type": "code",
+      "name": "Discount code",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Text", "default": "Use code" },
+        { "type": "text", "id": "code", "label": "Code", "info": "Create the code in Shopify under Discounts first. Nothing shows while this is empty." }
+      ]
     },
     {
       "type": "link",
