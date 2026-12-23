@@ -72,24 +72,8 @@
           "type": "perk",
           "settings": {
             "icon": "truck",
-            "title": "Ships all over India",
-            "text": "Delivered in 4 to 5 working days"
-          }
-        },
-        "gst": {
-          "type": "perk",
-          "settings": {
-            "icon": "tag",
-            "title": "GST included",
-            "text": "No tax added at checkout"
-          }
-        },
-        "size": {
-          "type": "perk",
-          "settings": {
-            "icon": "shield",
-            "title": "Check your size first",
-            "text": "No returns or exchanges"
+            "title": "Delivery in 4 to 5 working days",
+            "short": "4 to 5 working days"
           }
         },
         "pay": {
@@ -97,15 +81,22 @@
           "settings": {
             "icon": "card",
             "title": "Free delivery if you prepay",
-            "text": "Cash on delivery adds ₹99"
+            "short": ""
+          }
+        },
+        "size": {
+          "type": "perk",
+          "settings": {
+            "icon": "shield",
+            "title": "No returns or exchanges",
+            "short": ""
           }
         }
       },
       "block_order": [
         "ship",
-        "gst",
-        "size",
-        "pay"
+        "pay",
+        "size"
       ],
       "settings": {}
     },

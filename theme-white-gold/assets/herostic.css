@@ -409,10 +409,10 @@ body,
 
 /* Good to know strip */
 .hx-perks { background: var(--hx-soft); }
-.hx-perks ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 0; padding-block: 1.1rem; list-style: none; }
-.hx-perks li { display: flex; align-items: center; gap: 0.75rem; line-height: 1.25; }
-.hx-perks .hx-ic { width: 28px; height: 28px; color: var(--hx-link); }
-.hx-perks b { display: block; color: var(--hx-ink); }
+.hx-perks ul { display: flex; align-items: center; justify-content: space-around; gap: 1rem; margin: 0; padding-block: 0.9rem; list-style: none; }
+.hx-perks li { display: flex; align-items: center; gap: 0.65rem; color: var(--hx-ink); font-weight: 600; line-height: 1.25; }
+.hx-perks .hx-ic { flex: none; width: 26px; height: 26px; color: var(--hx-link); }
+.hx-perks__short { display: none; }
 
 /* Theme tiles */
 .hx-themes { display: grid; grid-template-columns: repeat(var(--hx-cols, 6), 1fr); gap: var(--hx-gap); }
@@ -635,7 +635,7 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
   .hx-grid { --hx-cols: 3; }
   .hx-themes { grid-template-columns: repeat(3, 1fr); }
   .hx-theme { aspect-ratio: 1; }
-  .hx-perks ul, .hx-spec { grid-template-columns: 1fr 1fr; }
+  .hx-spec { grid-template-columns: 1fr 1fr; }
   .hx-rail { grid-auto-columns: calc((100% - 2 * var(--hx-gap)) / 2.6); }
 }
 @media (max-width: 900px) {
@@ -684,9 +684,12 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
   .hx-slide__text { align-self: start; gap: 0.75rem; padding: 1.15rem var(--hx-pad) 4.25rem; }
   .hx-slide__text h2 { font-size: 10.5vw; }
   .hx-slide__text p { font-size: 1.0625rem; }
-  .hx-perks ul { gap: 0.8rem 0.6rem; padding-block: 1rem; }
-  .hx-perks li { align-items: start; gap: 0.5rem; font-size: 0.9375rem; }
-  .hx-perks .hx-ic { width: 22px; height: 22px; }
+  .hx-perks ul { justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.75rem; }
+  .hx-perks li { gap: 0.4rem; font-size: 0.75rem; line-height: 1.2; }
+  .hx-perks li > span { max-width: 5.75rem; text-wrap: balance; }
+  .hx-perks .hx-ic { width: 20px; height: 20px; }
+  .hx-perks__full { display: none; }
+  .hx-perks__short { display: block; }
   .hx-grid { --hx-cols: 2; gap: 1.25rem 0.625rem; }
   .hx-themes { gap: 0.5rem; }
   .hx-theme { aspect-ratio: 3 / 4; }
@@ -905,4 +908,11 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
   .hx-foot__row > .hx-foot__follow { gap: 0; }
   .hx-foot__pay ul { justify-content: center; }
   .hx-foot__social { margin-inline: 0; }
+}
+
+/* Facts strip on small phones: keeps each fact to two lines */
+@media (max-width: 380px) {
+  .hx-perks ul { gap: 0.35rem; padding-inline: 0.5rem; }
+  .hx-perks li { gap: 0.3rem; font-size: 0.6875rem; }
+  .hx-perks .hx-ic { width: 17px; height: 17px; }
 }

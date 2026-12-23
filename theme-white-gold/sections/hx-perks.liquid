@@ -1,6 +1,6 @@
 {% comment %}
   Section contract.
-  Strip of short delivery and payment facts.
+  Slim strip of short delivery and payment facts, in one row at every size.
   @example
   <!-- Sits under the banner in templates/index.json -->
 {% endcomment %}
@@ -14,7 +14,12 @@
     {% for block in section.blocks %}
       <li {{ block.shopify_attributes }}>
         {% render 'hx-icon', name: block.settings.icon %}
-        <span><b>{{ block.settings.title | escape }}</b>{{ block.settings.text | escape }}</span>
+        {% if block.settings.short != blank %}
+          <span class="hx-perks__full">{{ block.settings.title | escape }}</span>
+          <span class="hx-perks__short">{{ block.settings.short | escape }}</span>
+        {% else %}
+          <span>{{ block.settings.title | escape }}</span>
+        {% endif %}
       </li>
     {% endfor %}
   </ul>
@@ -23,7 +28,7 @@
 {% schema %}
 {
   "name": "Herostic facts strip",
-  "max_blocks": 4,
+  "max_blocks": 3,
   "settings": [],
   "blocks": [
     {
@@ -43,15 +48,15 @@
           ],
           "default": "truck"
         },
-        { "type": "text", "id": "title", "label": "Title", "default": "Ships all over India" },
-        { "type": "text", "id": "text", "label": "Text", "default": "Delivered in 4 to 5 working days" }
+        { "type": "text", "id": "title", "label": "Text", "default": "Ships all over India", "info": "Keep it short, so the strip stays slim." },
+        { "type": "text", "id": "short", "label": "Shorter text for phones", "info": "Leave empty to use the same text." }
       ]
     }
   ],
   "presets": [
     {
       "name": "Herostic facts strip",
-      "blocks": [{ "type": "perk" }, { "type": "perk" }, { "type": "perk" }, { "type": "perk" }]
+      "blocks": [{ "type": "perk" }, { "type": "perk" }, { "type": "perk" }]
     }
   ]
 }
