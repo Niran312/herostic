@@ -62,7 +62,9 @@
       ],
       "settings": {
         "autoplay": true,
-        "speed": 3
+        "speed": 3,
+        "full_screen": true,
+        "more_label": "See tees"
       }
     },
     "perks": {

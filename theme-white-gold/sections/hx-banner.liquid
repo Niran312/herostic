@@ -6,7 +6,7 @@
 {% endcomment %}
 
 <hx-banner
-  class="hx hx-ban"
+  class="hx hx-ban{% if section.settings.full_screen %} hx-ban--full{% endif %}"
   data-autoplay="{{ section.settings.autoplay }}"
   data-speed="{{ section.settings.speed }}"
   role="region"
@@ -117,6 +117,15 @@
       {% endif %}
     </div>
   {% endif %}
+  {% if section.settings.full_screen and section.settings.more_label != blank %}
+    <a
+      class="hx-ban__more"
+      href="#hx-shop"
+    >
+      {{ section.settings.more_label | escape }}
+      <span>{{ 'icon-caret.svg' | inline_asset_content }}</span>
+    </a>
+  {% endif %}
 </hx-banner>
 
 {% schema %}
@@ -125,6 +134,8 @@
   "max_blocks": 6,
   "disabled_on": { "groups": ["header", "footer"] },
   "settings": [
+    { "type": "checkbox", "id": "full_screen", "label": "Fill the first screen", "info": "The banner and the facts strip under it fill the screen. The rest shows on scrolling.", "default": true },
+    { "type": "text", "id": "more_label", "label": "Scroll button", "info": "Shows that there is more below. Leave empty to hide it.", "default": "See tees" },
     { "type": "checkbox", "id": "autoplay", "label": "Move automatically", "default": true },
     { "type": "range", "id": "speed", "label": "Seconds per slide", "min": 3, "max": 12, "step": 1, "unit": "s", "default": 6 }
   ],

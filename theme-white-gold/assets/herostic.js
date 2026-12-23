@@ -133,6 +133,12 @@ class HxBanner extends HTMLElement {
       this.stop();
       this.go(this.slides.indexOf(event.target));
     }, { signal });
+    this.querySelector('.hx-ban__more')?.addEventListener('click', (event) => {
+      const next = document.getElementById('hx-shop');
+      if (!next) return;
+      event.preventDefault();
+      next.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
+    }, { signal });
     this.mark();
     this.run();
   }
