@@ -818,3 +818,7 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
 .header__column .cart-bubble .cart-bubble__background { background-color: var(--hx-gold); }
 .header-actions .cart-bubble__text,
 .header__column .cart-bubble__text { color: var(--hx-night); }
+
+/* Phone menu: roomy tap targets in the More group */
+.hx-drawer-more .menu-drawer__menu-item { min-height: 44px; padding-inline-start: 1rem; font-size: 1.125rem; }
+.menu-drawer__menu-item[aria-current='page'] { font-weight: 700; }

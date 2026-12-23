@@ -379,6 +379,7 @@
     "hx_cards": true,
     "hx_back_position": 2,
     "hx_tabbar": true,
+    "hx_drawer_menu": true,
     "hx_offer": "Buy 2, get 10% off",
     "hx_payment": "Free delivery when you pay by UPI or card. Cash on delivery adds ₹99.",
     "hx_choose_size": true,

@@ -98,7 +98,9 @@
           {%- comment -%}
             Handle menus with fewer than 3 levels of links
           {%- endcomment -%}
-          {% if linklist.levels < 3 %}
+          {% if settings.hx_drawer_menu %}
+            {% render 'hx-drawer-menu' %}
+          {% elsif linklist.levels < 3 %}
             {% assign first_accordion_open = false %}
             {% assign animation_index = 0 %}
             {%- for link in linklist.links -%}
@@ -759,7 +761,7 @@
           endfor
         endif
       -%}
-      {% if top_level_featured_collections.size > 0 or top_level_featured_products_collection.products_count > 0 %}
+      {% if settings.hx_drawer_menu != true and top_level_featured_collections.size > 0 or settings.hx_drawer_menu != true and top_level_featured_products_collection.products_count > 0 %}
         <div
           class="menu-drawer__featured-content"
           style="--menu-drawer-animation-index: {{ linklist.links.size | plus: 1 }};"

@@ -1,0 +1,116 @@
+{%- doc -%}
+  Links for the phone menu drawer: New Arrivals, Cinematic, Oversized, Regular and a More group with Tracking, Contact Us and About.
+  Oversized and Regular open the collections with those handles. Until they exist, they open a search instead.
+
+  @example
+  {% render 'hx-drawer-menu' %}
+{%- enddoc -%}
+
+{% liquid
+  assign titles = 'New Arrivals|Cinematic|Oversized|Regular' | split: '|'
+  assign handles = 'new-arrivals|cinematic-collections|oversized|regular' | split: '|'
+  assign searches = '||oversized|"slim fit"' | split: '|'
+
+  assign contact_url = pages.contact.url | default: '/pages/contact'
+  assign about_url = pages.about.url | default: nil
+  if about_url == blank
+    assign about_url = contact_url | append: '?view=about'
+  endif
+
+  # Order status is on the account page
+  assign tracking_url = routes.account_url
+  if settings.hx_account_page
+    assign tracking_url = routes.search_url | append: '?view=account'
+  endif
+%}
+
+{%- for title in titles -%}
+  {% liquid
+    assign handle = handles[forloop.index0]
+    assign search_words = searches[forloop.index0]
+    assign link_collection = collections[handle]
+    assign url = routes.all_products_collection_url
+    if search_words != blank
+      assign url = search_words | url_encode | prepend: '?type=product&q=' | prepend: routes.search_url
+    endif
+    # A collection that does not exist has no handle, and its product count cannot be compared
+    if link_collection.handle != blank
+      if link_collection.products_count > 0
+        assign url = link_collection.url
+      endif
+    endif
+  %}
+  <li
+    class="menu-drawer__list-item--deep"
+    style="--menu-drawer-animation-index: {{ forloop.index }};"
+  >
+    <a
+      id="HeaderDrawer-hx-{{ handle }}"
+      href="{{ url | escape }}"
+      class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element focus-inset"
+      {% if collection and collection.handle == handle %}
+        aria-current="page"
+      {% endif %}
+    >
+      <span class="menu-drawer__menu-item-text wrap-text">{{ title }}</span>
+    </a>
+  </li>
+{%- endfor -%}
+
+<li
+  class="menu-drawer__list-item--deep"
+  style="--menu-drawer-animation-index: 5;"
+>
+  {% capture more_group %}
+    <details id="Details-menu-drawer-hx-more">
+      <summary
+        id="HeaderDrawer-hx-more"
+        class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element focus-inset"
+      >
+        <span class="menu-drawer__menu-item-text wrap-text">More</span>
+        <span class="svg-wrapper icon-plus">
+          {{- 'icon-plus.svg' | inline_asset_content -}}
+        </span>
+      </summary>
+      <ul
+        class="menu-drawer__menu menu-drawer__menu--childlist details-content hx-drawer-more"
+        role="list"
+      >
+        <li class="menu-drawer__list-item">
+          <a
+            href="{{ tracking_url }}"
+            class="menu-drawer__menu-item menu-drawer__menu-item--child focus-inset"
+            {% if template.suffix == 'account' %}
+              aria-current="page"
+            {% endif %}
+          >
+            <span class="menu-drawer__menu-item-text wrap-text">Tracking</span>
+          </a>
+        </li>
+        <li class="menu-drawer__list-item">
+          <a
+            href="{{ contact_url }}"
+            class="menu-drawer__menu-item menu-drawer__menu-item--child focus-inset"
+            {% if page.handle == 'contact' and template.suffix != 'about' %}
+              aria-current="page"
+            {% endif %}
+          >
+            <span class="menu-drawer__menu-item-text wrap-text">Contact Us</span>
+          </a>
+        </li>
+        <li class="menu-drawer__list-item">
+          <a
+            href="{{ about_url }}"
+            class="menu-drawer__menu-item menu-drawer__menu-item--child focus-inset"
+            {% if template.suffix == 'about' %}
+              aria-current="page"
+            {% endif %}
+          >
+            <span class="menu-drawer__menu-item-text wrap-text">About</span>
+          </a>
+        </li>
+      </ul>
+    </details>
+  {% endcapture %}
+  {% render 'accordion-custom-component', children: more_group %}
+</li>

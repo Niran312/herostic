@@ -38,6 +38,13 @@
       },
       {
         "type": "checkbox",
+        "id": "hx_drawer_menu",
+        "label": "Use the Herostic phone menu",
+        "info": "Shows New Arrivals, Cinematic, Oversized, Regular and More, without products. When off, the drawer uses your store menu.",
+        "default": true
+      },
+      {
+        "type": "checkbox",
         "id": "hx_account_page",
         "label": "Use the Herostic account page",
         "info": "When off, the account icon opens Shopify's own login pop-up.",
