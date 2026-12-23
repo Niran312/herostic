@@ -384,6 +384,7 @@ export default class VariantPicker extends Component {
     for (const input of fieldset.querySelectorAll('input')) {
       input.removeAttribute('checked');
       input.dataset.currentChecked = 'false';
+      input.toggleAttribute('disabled', input.dataset.optionAvailable === 'false');
     }
   }
 

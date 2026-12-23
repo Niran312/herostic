@@ -318,7 +318,7 @@ window.addEventListener(
     event.stopImmediatePropagation();
     sizes.classList.add('hx-choose-now');
     sizes.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
-    sizes.querySelector('input')?.focus({ preventScroll: true });
+    sizes.querySelector('input:enabled')?.focus({ preventScroll: true });
     toast(text.chooseSize);
   },
   { capture: true }

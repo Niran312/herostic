@@ -493,6 +493,10 @@ body,
 .hx-ship .hx-ic { color: var(--hx-link); }
 .hx-ship b { color: var(--hx-ink); }
 
+/* Sold-out sizes cannot be picked */
+.variant-option--buttons .variant-option__button-label:has(input:disabled),
+.variant-option--buttons .variant-option__button-label:has(input:disabled) input { cursor: not-allowed; }
+
 /* Product page: quick facts, sold-out size request and pair offer */
 .hx-facts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
 .hx-facts li { padding: 0.3rem 0.7rem; border-radius: var(--hx-radius); background: var(--hx-soft); color: var(--hx-ink); font-size: 0.9375rem; font-weight: 600; line-height: 1.35; }

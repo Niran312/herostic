@@ -111,6 +111,10 @@
                   aria-label="{{ product_option_value.name | escape }}{% if product_option_value.available == false %} - {{ 'products.product.sold_out' | t }}{% endif %}"
                   {% if product_option_value.available == false %}
                     aria-disabled="true"
+                    {% # Sold-out sizes cannot be picked. One opened from a link stays selected, so the page can say it is sold out %}
+                    {% if product_option_value.selected == false or choose_first %}
+                      disabled
+                    {% endif %}
                   {% endif %}
                   data-previous-checked="false"
                   data-fieldset-index="{{ fieldset_index }}"
