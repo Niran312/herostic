@@ -128,11 +128,19 @@
             "label": "Contact",
             "link": "/pages/contact"
           }
+        },
+        "code": {
+          "type": "code",
+          "settings": {
+            "text": "Use code",
+            "code": "HERO10"
+          }
         }
       },
       "block_order": [
         "ships",
         "offer",
+        "code",
         "price",
         "gst",
         "shipping",
