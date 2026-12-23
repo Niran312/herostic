@@ -111,9 +111,9 @@
     <a
       class="hx-ban__more"
       href="#hx-shop"
+      aria-label="{{ section.settings.more_label | escape }}"
     >
-      {{ section.settings.more_label | escape }}
-      <span>{{ 'icon-caret.svg' | inline_asset_content }}</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14m-6-6 6 6 6-6"/></svg>
     </a>
   {% endif %}
 </hx-banner>
@@ -125,7 +125,7 @@
   "disabled_on": { "groups": ["header", "footer"] },
   "settings": [
     { "type": "checkbox", "id": "full_screen", "label": "Fill the first screen", "info": "The banner and the facts strip under it fill the screen. The rest shows on scrolling.", "default": true },
-    { "type": "text", "id": "more_label", "label": "Scroll button", "info": "Shows that there is more below. Leave empty to hide it.", "default": "See tees" },
+    { "type": "text", "id": "more_label", "label": "Down arrow name", "info": "Read aloud by screen readers. Leave empty to hide the arrow.", "default": "See tees" },
     { "type": "checkbox", "id": "autoplay", "label": "Move automatically", "default": true },
     { "type": "range", "id": "speed", "label": "Seconds per slide", "min": 3, "max": 12, "step": 1, "unit": "s", "default": 6 }
   ],
