@@ -24,9 +24,18 @@
       value="{{ form_id }}"
     >
 
-    {%- if form.errors and form.id == form_id -%}
+    {%- liquid
+      # Shopify leaves form.id empty after a message is sent, so an empty id counts as this form
+      assign is_this_form = false
+      if form.id == blank or form.id == form_id
+        assign is_this_form = true
+      endif
+    -%}
+
+    {%- if form.errors and is_this_form -%}
       <div
         class="contact-form__error"
+        role="alert"
         tabindex="-1"
         autofocus
       >
@@ -37,14 +46,15 @@
       </div>
     {%- endif -%}
 
-    {%- if form.posted_successfully? and form.id == form_id -%}
+    {%- if form.posted_successfully? and is_this_form -%}
       <div
         class="contact-form__success"
+        role="status"
         tabindex="-1"
         autofocus
       >
         {{- 'icon-checkmark.svg' | inline_asset_content -}}
-        {{- 'blocks.contact_form.post_success' | t -}}
+        <span>{{ 'blocks.contact_form.post_success' | t }}</span>
       </div>
     {%- endif -%}
 

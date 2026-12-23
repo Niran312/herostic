@@ -446,3 +446,14 @@ window.addEventListener('submit', (event) => {
   if ((event.defaultPrevented && !isMessage) || form.target === '_blank') return;
   leave(event.submitter);
 });
+
+/* The page reloads after a message is sent. Bring the answer into view */
+const formAnswer = document.querySelector('.contact-form__success, .contact-form__error');
+if (formAnswer) {
+  const showAnswer = () => {
+    formAnswer.focus({ preventScroll: true });
+    formAnswer.scrollIntoView({ block: 'start' });
+  };
+  if (document.readyState === 'complete') showAnswer();
+  else window.addEventListener('load', () => requestAnimationFrame(showAnswer), { once: true });
+}
