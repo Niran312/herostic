@@ -272,6 +272,11 @@
               },
               "blocks": {}
             },
+            "payment_message": {
+              "type": "hx-payment",
+              "settings": {},
+              "blocks": {}
+            },
             "buy_buttons_eYQEYi": {
               "type": "buy-buttons",
               "settings": {
@@ -384,6 +389,7 @@
             "popup_link_B4YwbC",
             "variant_picker_R3rGDr",
             "product_inventory_zaaJae",
+            "payment_message",
             "buy_buttons_eYQEYi",
             "delivery_facts",
             "details_accordion"

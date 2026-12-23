@@ -1,0 +1,27 @@
+{% doc %}
+  Payment message above the buy buttons. The text comes from Theme settings > Herostic.
+
+  @example
+  {% content_for 'block', type: 'hx-payment', id: 'payment' %}
+{% enddoc %}
+
+{% if settings.hx_payment != blank %}
+  <p
+    class="hx-cart-pay"
+    {{ block.shopify_attributes }}
+  >
+    {% render 'hx-icon', name: 'truck' %}
+    <span>{{ settings.hx_payment | escape }}</span>
+  </p>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Payment message",
+  "tag": null,
+  "settings": [
+    { "type": "paragraph", "content": "The text comes from Theme settings > Herostic." }
+  ],
+  "presets": [{ "name": "Payment message" }]
+}
+{% endschema %}
