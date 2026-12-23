@@ -970,3 +970,4 @@ button[aria-busy='true']::after { position: absolute; inset: 0; width: 18px; hei
 .contact-form :is(.contact-form__success, .contact-form__error) { gap: 0.75rem; padding: 1rem 1.15rem; border: 2px solid #1d7a3e; background: #eaf6ee; color: #14532b; font-size: 1.0625rem; font-weight: 700; line-height: 1.4; scroll-margin-top: calc(var(--header-height, 60px) + 1.5rem); }
 .contact-form .contact-form__error { border-color: var(--hx-alert); background: #fdeeed; color: #8c1d18; }
 .contact-form :is(.contact-form__success, .contact-form__error) svg { flex: none; width: 22px; height: 22px; }
+.hx .contact-form :is(.contact-form__success, .contact-form__error):is(:focus, :focus-visible) { outline: none; }
