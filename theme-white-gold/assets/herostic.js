@@ -1,5 +1,5 @@
 /*
- * Herostic behaviour: banner, tabs, fit slider, quick size add and wishlist.
+ * Herostic behaviour: banner, tabs, fit slider, quick size add, wishlist and loading signs.
  * Cart changes go through Shopify's cart API and the theme's own cart event.
  */
 import { CartAddEvent } from '@theme/events';
@@ -348,3 +348,101 @@ window.addEventListener(
   },
   { capture: true }
 );
+
+/*
+ * Loading signs: a thin line at the top of the page, and a spinner in the button that was pressed.
+ * They follow what the shopper did, so background requests stay silent. Quick answers show nothing.
+ */
+const page = document.documentElement;
+const line = document.createElement('div');
+line.className = 'hx-load';
+line.setAttribute('role', 'progressbar');
+line.setAttribute('aria-label', text.loading ?? 'Loading');
+/* A popover sits above the open bag and search, which are in the browser's top layer */
+if ('popover' in line) line.popover = 'manual';
+else line.hidden = true;
+document.body.append(line);
+
+let waiting = 0;
+let lineTimer;
+const showLine = (on) => {
+  if (!('popover' in line)) line.hidden = !on;
+  else if (line.matches(':popover-open') !== on) line.togglePopover(on);
+};
+const startWait = () => {
+  waiting += 1;
+  if (waiting === 1) lineTimer = setTimeout(() => showLine(true), 180);
+  let open = true;
+  return () => {
+    if (!open) return;
+    open = false;
+    waiting -= 1;
+    if (waiting) return;
+    clearTimeout(lineTimer);
+    showLine(false);
+    page.classList.remove('hx-list-wait');
+  };
+};
+
+let acted = { at: -Infinity, target: null };
+const note = ({ target }) => {
+  acted = { at: performance.now(), target: target instanceof Element ? target : null };
+};
+for (const type of ['click', 'change', 'input', 'submit']) window.addEventListener(type, note, { capture: true, passive: true });
+
+const isWatched = (request) => {
+  if (performance.now() - acted.at > 2000) return false;
+  try {
+    const url = new URL(request instanceof Request ? request.url : request, window.location.href);
+    if (url.origin !== window.location.origin) return false;
+    if (/\/cart\/(add|change|update)/.test(url.pathname)) return true;
+    const section = url.searchParams.get('section_id');
+    return Boolean(section) && !section.includes('header');
+  } catch {
+    return false;
+  }
+};
+const plainFetch = window.fetch;
+window.fetch = function (...args) {
+  const answer = plainFetch.apply(this, args);
+  if (isWatched(args[0])) {
+    const done = startWait();
+    if (acted.target?.closest('facets-form-component, sorting-filter-component, facet-remove-component, facet-clear-component')) {
+      page.classList.add('hx-list-wait');
+    }
+    answer.then(done, done);
+  }
+  return answer;
+};
+
+/* Opening another page. The signs clear if the shopper comes back or the page never opens */
+let leaving = [];
+const stay = () => {
+  for (const undo of leaving) undo();
+  leaving = [];
+};
+const leave = (button) => {
+  leaving.push(startWait());
+  if (button) {
+    button.setAttribute('aria-busy', 'true');
+    leaving.push(() => button.removeAttribute('aria-busy'));
+  }
+  setTimeout(stay, 12000);
+};
+window.addEventListener('pageshow', (event) => event.persisted && stay());
+window.addEventListener('click', (event) => {
+  const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+  if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if ((link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+  const url = new URL(link.href, window.location.href);
+  if (!url.protocol.startsWith('http')) return;
+  if (url.hash && url.href.split('#')[0] === window.location.href.split('#')[0]) return;
+  leave();
+});
+window.addEventListener('submit', (event) => {
+  const form = event.target;
+  /* Shopify's spam check holds the contact form back for a moment, then sends it */
+  const isMessage = form instanceof HTMLFormElement && (form.getAttribute('action') ?? '').includes('/contact');
+  if ((event.defaultPrevented && !isMessage) || form.target === '_blank') return;
+  leave(event.submitter);
+});

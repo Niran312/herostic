@@ -86,7 +86,9 @@ class FacetsFormComponent extends Component {
     const viewTransition = !this.closest('dialog');
 
     if (viewTransition) {
-      startViewTransition(() => sectionRenderer.renderSection(this.sectionId), ['product-grid']);
+      // Load first. The page is frozen during a view transition, so the loading line could not move
+      const show = () => startViewTransition(() => sectionRenderer.renderSection(this.sectionId), ['product-grid']);
+      sectionRenderer.getSectionHTML(this.sectionId).then(show, show);
     } else {
       sectionRenderer.renderSection(this.sectionId);
     }

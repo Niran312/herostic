@@ -284,7 +284,6 @@ body,
 }
 .hx-quick button:hover:not(:disabled) { background: var(--hx-accent); color: var(--hx-on-accent); box-shadow: none; }
 .hx-quick button:disabled { color: #767676; text-decoration: line-through; cursor: not-allowed; }
-.hx-quick button[aria-busy='true'] { opacity: 0.5; }
 @media (hover: hover) {
   .hx-card:hover .hx-card__back { opacity: 1; }
   .hx-card:hover .hx-quick__bar { translate: 0; }
@@ -522,7 +521,6 @@ body,
 .hx-pair__text a:hover { text-decoration: underline; }
 .hx-pair select { min-height: 44px; max-width: 8.5rem; padding: 0.4rem 0.6rem; border: 1px solid var(--hx-grey); border-radius: var(--hx-radius); background: var(--hx-bg); color: var(--hx-ink); font: inherit; }
 .hx-pair__add { width: 100%; }
-.hx-pair__add[aria-busy='true'] { opacity: 0.5; }
 
 /* About page */
 .hx-split { display: grid; grid-template-columns: 1fr 1fr; min-height: min(70vh, 640px); background: var(--split-bg); color: var(--split-text); }
@@ -950,4 +948,20 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
 @media (max-width: 340px) {
   .hx-ban--full .hx-ban__dot { width: 24px; }
   .hx-ban--full .hx-ban__more { padding-inline: 0.7rem; }
+}
+
+/* ---------- Loading signs ---------- */
+.hx-load { position: fixed; z-index: 9999; inset: 0 0 auto; width: 100%; height: 3px; margin: 0; padding: 0; overflow: hidden; border: 0; background: rgb(226 176 74 / 0.3); pointer-events: none; }
+.hx-load::after { position: absolute; inset: 0; width: 40%; background: var(--hx-gold); content: ''; animation: hx-load 1.1s ease-in-out infinite; }
+@keyframes hx-load { from { translate: -100% 0; } to { translate: 250% 0; } }
+button[aria-busy='true'] { position: relative; color: transparent !important; cursor: progress; pointer-events: none; }
+button[aria-busy='true'] > * { visibility: hidden; }
+.hx-quick button { --hx-spin: var(--hx-night); }
+button[aria-busy='true']::after { position: absolute; inset: 0; width: 18px; height: 18px; margin: auto; border: 2.5px solid var(--hx-spin, var(--hx-gold)); border-right-color: transparent; border-radius: 50%; content: ''; opacity: 1; animation: hx-spin 700ms linear infinite; }
+@keyframes hx-spin { to { rotate: 1turn; } }
+/* The list and the bag rows fade while they update */
+.hx-list-wait .product-grid, .cart-items-disabled .cart-items__table { opacity: 0.45; transition: opacity var(--hx-fast) 180ms; }
+@media (prefers-reduced-motion: reduce) {
+  .hx-load::after { width: 100%; animation: none; }
+  button[aria-busy='true']::after { animation-duration: 2.4s; }
 }
