@@ -131,19 +131,33 @@ class HxBanner extends HTMLElement {
       this.stop();
       this.go(this.slides.indexOf(event.target));
     }, { signal });
-    this.querySelector('.hx-ban__more')?.addEventListener('click', (event) => {
-      const next = document.getElementById('hx-shop');
-      if (!next) return;
-      event.preventDefault();
-      next.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
-    }, { signal });
+    this.scrollLater(signal);
     this.mark();
     this.run();
   }
 
   disconnectedCallback() {
     clearInterval(this.timer);
+    clearInterval(this.scrollTimer);
     this.abort?.abort();
+  }
+
+  /* Moves to the products once. Anything the shopper does first cancels it, so the page never moves under their hand */
+  scrollLater(signal) {
+    let left = Number(this.dataset.scrollAfter);
+    if (!left || calm.matches || window.Shopify?.designMode) return;
+    const cancel = () => clearInterval(this.scrollTimer);
+    for (const type of ['pointerdown', 'touchstart', 'wheel', 'keydown']) {
+      window.addEventListener(type, cancel, { passive: true, once: true, signal });
+    }
+    this.scrollTimer = setInterval(() => {
+      if (window.scrollY > 10) return cancel();
+      if (document.hidden) return;
+      left -= 0.25;
+      if (left > 0) return;
+      cancel();
+      document.getElementById('hx-shop')?.scrollIntoView({ behavior: 'smooth' });
+    }, 250);
   }
 
   mark() {
