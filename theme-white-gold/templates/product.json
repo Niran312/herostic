@@ -342,7 +342,7 @@
             "delivery_facts": {
               "type": "hx-delivery",
               "settings": {
-                "delivery": "<b>Delivered in 4 to 9 days</b>, all over India.",
+                "delivery": "<b>Delivered in 4 to 5 working days</b>, all over India.",
                 "exchange": "",
                 "returns": "<b>No returns or exchanges.</b> Question about your order? <a href=\"/pages/contact\">Email or WhatsApp us</a>."
               },
