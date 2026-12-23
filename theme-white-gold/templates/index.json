@@ -1,0 +1,309 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "banner": {
+      "type": "hx-banner",
+      "blocks": {
+        "every": {
+          "type": "slide",
+          "settings": {
+            "heading": "Every tee under ₹500",
+            "text": "Oversized fits, front and back prints.",
+            "button_label": "Shop all tees",
+            "button_link": "shopify://collections/all",
+            "button_style": "accent",
+            "background": "#d3d3d7",
+            "text_color": "#121212",
+            "product_1": "black-moriya-tees",
+            "product_2": "black-natural-star-oversized"
+          }
+        },
+        "first": {
+          "type": "slide",
+          "settings": {
+            "heading": "First day, first show",
+            "text": "Tees for the films you queue up for.",
+            "button_label": "Shop Cinematic",
+            "button_link": "shopify://collections/cinematic-collections",
+            "button_style": "accent",
+            "background": "#e2b04a",
+            "text_color": "#121212",
+            "product_1": "toxic-tees",
+            "product_2": "toxic-tees-1"
+          }
+        },
+        "good": {
+          "type": "slide",
+          "settings": {
+            "heading": "Good things are coming",
+            "text": "The Raglan Hope tee, in cream and brown.",
+            "button_label": "Shop this tee",
+            "button_link": "shopify://products/raglan-hope-oversize-t-shirt",
+            "button_style": "accent",
+            "background": "#efe5d6",
+            "text_color": "#121212",
+            "product_1": "raglan-hope-oversize-t-shirt",
+            "product_2": "oversized-t-shirt-estd-1978-invisible"
+          }
+        }
+      },
+      "block_order": [
+        "every",
+        "first",
+        "good"
+      ],
+      "settings": {
+        "autoplay": true,
+        "speed": 6
+      }
+    },
+    "perks": {
+      "type": "hx-perks",
+      "blocks": {
+        "ship": {
+          "type": "perk",
+          "settings": {
+            "icon": "truck",
+            "title": "Ships all over India",
+            "text": "Delivered in 4 to 9 days"
+          }
+        },
+        "gst": {
+          "type": "perk",
+          "settings": {
+            "icon": "tag",
+            "title": "GST included",
+            "text": "No tax added at checkout"
+          }
+        },
+        "size": {
+          "type": "perk",
+          "settings": {
+            "icon": "shield",
+            "title": "Check your size first",
+            "text": "No returns or exchanges"
+          }
+        },
+        "pay": {
+          "type": "perk",
+          "settings": {
+            "icon": "card",
+            "title": "Free delivery if you prepay",
+            "text": "Cash on delivery adds ₹99"
+          }
+        }
+      },
+      "block_order": [
+        "ship",
+        "gst",
+        "size",
+        "pay"
+      ],
+      "settings": {}
+    },
+    "themes": {
+      "type": "hx-themes",
+      "blocks": {
+        "jailer": {
+          "type": "tile",
+          "settings": {
+            "title": "Jailer",
+            "link": "/search?q=jailer&type=product",
+            "product": "white-jailer-2-tees"
+          }
+        },
+        "toxic": {
+          "type": "tile",
+          "settings": {
+            "title": "Toxic",
+            "link": "/search?q=toxic&type=product",
+            "product": "toxic-tees"
+          }
+        },
+        "jananayagan": {
+          "type": "tile",
+          "settings": {
+            "title": "Jananayagan",
+            "link": "/search?q=jananayagan&type=product",
+            "product": "jananayagan-tees"
+          }
+        },
+        "ganapathy": {
+          "type": "tile",
+          "settings": {
+            "title": "Ganapathy",
+            "link": "/search?q=ganapathy&type=product",
+            "product": "ganapathy-pappa-tees"
+          }
+        },
+        "doctor_sleeve": {
+          "type": "tile",
+          "settings": {
+            "title": "Doctor sleeves",
+            "link": "/search?q=doctor+sleeve&type=product",
+            "product": "black-butterfly-doctor-sleeve"
+          }
+        },
+        "racing": {
+          "type": "tile",
+          "settings": {
+            "title": "Racing",
+            "link": "/search?q=racing&type=product",
+            "product": "f1-racing-tees"
+          }
+        }
+      },
+      "block_order": [
+        "jailer",
+        "toxic",
+        "jananayagan",
+        "ganapathy",
+        "doctor_sleeve",
+        "racing"
+      ],
+      "settings": {
+        "heading": "Shop by theme",
+        "link_label": "View all",
+        "link": "shopify://collections",
+        "color_scheme": "scheme-1"
+      }
+    },
+    "tabs": {
+      "type": "hx-tabs",
+      "blocks": {
+        "new": {
+          "type": "tab",
+          "settings": {
+            "collection": "new-arrivals",
+            "title": "New arrivals"
+          }
+        },
+        "cinematic": {
+          "type": "tab",
+          "settings": {
+            "collection": "cinematic-collections",
+            "title": "Cinematic"
+          }
+        },
+        "casuals": {
+          "type": "tab",
+          "settings": {
+            "collection": "mens-casuals-collections",
+            "title": "Mens casuals"
+          }
+        },
+        "sports": {
+          "type": "tab",
+          "settings": {
+            "collection": "all",
+            "title": "All tees"
+          }
+        }
+      },
+      "block_order": [
+        "new",
+        "cinematic",
+        "casuals",
+        "sports"
+      ],
+      "settings": {
+        "limit": 8,
+        "show_sides": true,
+        "color_scheme": "scheme-1"
+      }
+    },
+    "deals": {
+      "type": "hx-deals",
+      "blocks": {
+        "under": {
+          "type": "deal",
+          "settings": {
+            "lead": "Tees under",
+            "big": "₹400",
+            "small": "[under] styles",
+            "link": "/collections/all?filter.v.price.lte=399&sort_by=price-ascending",
+            "product": "black-natural-star-oversized",
+            "background": "#e2b04a",
+            "text_color": "#121212"
+          }
+        },
+        "sale": {
+          "type": "deal",
+          "settings": {
+            "lead": "Save up to",
+            "big": "[discount]",
+            "small": "[on_sale] styles on sale",
+            "link": "shopify://collections/all",
+            "product": "black-wasted-doctor-sleeve",
+            "background": "#121212",
+            "text_color": "#ffffff"
+          }
+        }
+      },
+      "block_order": [
+        "under",
+        "sale"
+      ],
+      "settings": {
+        "price_limit": 400,
+        "color_scheme": "scheme-1"
+      }
+    },
+    "cinematic": {
+      "type": "hx-feature",
+      "settings": {
+        "collection": "cinematic-collections",
+        "heading": "Cinematic collections",
+        "button_label": "Shop now",
+        "limit": 8,
+        "product": "black-natural-star-oversized",
+        "photo_number": 1,
+        "position": 46,
+        "color_scheme": "scheme-1"
+      }
+    },
+    "fit": {
+      "type": "hx-fit",
+      "settings": {
+        "heading": "Find your perfect fit",
+        "text": "Discover the best of both worlds",
+        "button_1": "Shop now",
+        "link_1": "shopify://collections/mens-casuals-collections",
+        "button_2": "View all",
+        "link_2": "shopify://collections/all",
+        "image_1": "shopify://shop_images/upscalemedia-transformed.png",
+        "image_2": "shopify://shop_images/OversizedInvisibleLosAngelesTeePortrait.png",
+        "background": "#f5f5f4",
+        "text_color": "#121212",
+        "color_scheme": "scheme-1"
+      }
+    },
+    "reviews": {
+      "type": "hx-reviews",
+      "settings": {
+        "heading": "What customers say",
+        "show_average": true,
+        "limit": 6,
+        "color_scheme": "scheme-1"
+      }
+    }
+  },
+  "order": [
+    "banner",
+    "perks",
+    "themes",
+    "tabs",
+    "deals",
+    "cinematic",
+    "fit",
+    "reviews"
+  ]
+}

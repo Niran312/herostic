@@ -1,0 +1,257 @@
+{% comment %}
+  Section contract.
+  Login card for visitors, and a profile with recent orders and the saved address for signed-in customers.
+  Shopify hosts the login itself and the pages where customers edit their details.
+  @example
+  <!-- Main section of templates/search.account.json, opened at /search?view=account -->
+{% endcomment %}
+
+{% liquid
+  assign return_path = routes.search_url | append: '?view=account' | url_encode
+  assign login_url = '/customer_authentication/login?return_to=' | append: return_path
+%}
+
+<div class="hx color-{{ section.settings.color_scheme }}">
+  <div class="hx-wrap hx-account">
+    <nav
+      class="hx-crumb"
+      aria-label="Breadcrumb"
+    >
+      <a href="{{ routes.root_url }}">Home</a>
+      <span aria-hidden="true">/</span>
+      <b>Account</b>
+    </nav>
+
+    {% if customer %}
+      {% liquid
+        assign first_name = customer.first_name | default: customer.name | strip
+        assign address = customer.default_address
+        assign whatsapp_number = settings.hx_whatsapp | remove: ' ' | remove: '-' | remove: '+'
+      %}
+      <div class="hx-account__head">
+        <div>
+          <h1 class="hx-h1">
+            {%- if first_name != blank -%}
+              Hi, {{ first_name | escape }}
+            {%- else -%}
+              My account
+            {%- endif -%}
+          </h1>
+          <p class="hx-muted">Your orders and details in one place.</p>
+        </div>
+        <a
+          class="hx-btn hx-btn--line"
+          href="{{ routes.account_logout_url }}"
+        >
+          Log out
+        </a>
+      </div>
+
+      <div class="hx-account__grid">
+        <section
+          class="hx-account__card hx-account__card--orders"
+          aria-labelledby="AccountOrders"
+        >
+          <div class="hx-account__title">
+            <h2 id="AccountOrders">{% render 'hx-icon', name: 'bag' %}Recent orders</h2>
+            {% if customer.orders_count > 0 %}
+              <a
+                class="hx-link"
+                href="{{ routes.account_url }}"
+              >
+                View all
+              </a>
+            {% endif %}
+          </div>
+          {% if customer.orders_count > 0 %}
+            <ul class="hx-account__orders">
+              {% for order in customer.orders limit: 5 %}
+                {% assign order_url = order.customer_order_url | default: order.customer_url %}
+                {% assign first_item = order.line_items | first %}
+                {% comment %} Shopify does not give themes the delivery status, so it comes from a "Delivered", "Returned" or "RTO" order tag {% endcomment %}
+                {% assign order_tags = order.tags | join: '|' | downcase | prepend: '|' | append: '|' %}
+                <li>
+                  <a href="{{ order_url }}">
+                    <span class="hx-account__thumb">
+                      {% if first_item.image %}
+                        {{
+                          first_item.image
+                          | image_url: width: 160
+                          | image_tag: loading: 'lazy', widths: '80, 160', sizes: '64px', alt: ''
+                        }}
+                      {% endif %}
+                    </span>
+                    <span class="hx-account__order">
+                      <b>{{ order.name }}</b>
+                      <span>
+                        {{- order.created_at | date: '%-d %b %Y' }}, {{ order.item_count }}
+                        {{ order.item_count | pluralize: 'item', 'items' -}}
+                      </span>
+                    </span>
+                    <span class="hx-account__order hx-account__order--end">
+                      <b>{{ order.total_price | money }}</b>
+                      <span class="hx-account__status">
+                        {%- if order.cancelled -%}
+                          Cancelled
+                        {%- elsif order_tags contains '|returned|' or order_tags contains '|rto|' -%}
+                          Returned to us
+                        {%- elsif order_tags contains '|delivered|' -%}
+                          Delivered
+                        {%- elsif order.fulfillment_status == 'fulfilled' or order.fulfillment_status == 'complete' -%}
+                          Shipped
+                        {%- elsif order.fulfillment_status == 'partial' -%}
+                          Partly shipped
+                        {%- else -%}
+                          Being prepared
+                        {%- endif -%}
+                      </span>
+                    </span>
+                  </a>
+                  {% if whatsapp_number != blank %}
+                    {% capture whatsapp_text %}Hi {{ shop.name }}, I have a question about my order {{ order.name }}.{% endcapture %}
+                    <a
+                      class="hx-account__ask"
+                      href="https://wa.me/{{ whatsapp_number | escape }}?text={{ whatsapp_text | url_param_escape }}"
+                      target="_blank"
+                      rel="noopener"
+                      aria-label="Ask about order {{ order.name | escape }} on WhatsApp, opens in a new tab"
+                    >
+                      {% render 'hx-icon', name: 'message' %}Ask on WhatsApp
+                    </a>
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <div class="hx-account__none">
+              <p>You have not ordered anything yet.</p>
+              <a
+                class="hx-btn"
+                href="{{ routes.all_products_collection_url }}"
+              >
+                Shop all tees
+              </a>
+            </div>
+          {% endif %}
+        </section>
+
+        <section
+          class="hx-account__card"
+          aria-labelledby="AccountDetails"
+        >
+          <div class="hx-account__title">
+            <h2 id="AccountDetails">{% render 'hx-icon', name: 'user' %}My details</h2>
+            <a
+              class="hx-link"
+              href="{{ routes.account_profile_url }}"
+              aria-label="Edit my details"
+            >
+              Edit
+            </a>
+          </div>
+          <dl class="hx-account__details">
+            {% if customer.name != blank %}
+              <div>
+                <dt>Name</dt>
+                <dd>{{ customer.name | escape }}</dd>
+              </div>
+            {% endif %}
+            {% if customer.email != blank %}
+              <div>
+                <dt>Email</dt>
+                <dd>{{ customer.email | escape }}</dd>
+              </div>
+            {% endif %}
+            {% if customer.phone != blank %}
+              <div>
+                <dt>Phone</dt>
+                <dd>{{ customer.phone | escape }}</dd>
+              </div>
+            {% endif %}
+          </dl>
+        </section>
+
+        <section
+          class="hx-account__card"
+          aria-labelledby="AccountAddress"
+        >
+          <div class="hx-account__title">
+            <h2 id="AccountAddress">{% render 'hx-icon', name: 'pin' %}Delivery address</h2>
+            <a
+              class="hx-link"
+              href="{{ routes.account_profile_url }}"
+              aria-label="{% if address %}Edit delivery address{% else %}Add delivery address{% endif %}"
+            >
+              {% if address %}Edit{% else %}Add{% endif %}
+            </a>
+          </div>
+          {% if address %}
+            <div class="hx-account__address">{{ address | format_address }}</div>
+          {% else %}
+            <p class="hx-muted">Save an address to check out faster.</p>
+          {% endif %}
+        </section>
+
+        <section
+          class="hx-account__card hx-account__card--links"
+          aria-label="More"
+        >
+          <a href="{{ routes.search_url }}?view=wishlist">{% render 'hx-icon', name: 'heart' %}My wishlist</a>
+          <a href="{{ pages.contact.url | default: '/pages/contact' }}">
+            {%- render 'hx-icon', name: 'message' %}Help with an order
+          </a>
+        </section>
+      </div>
+    {% else %}
+      <div class="hx-account__login">
+        <ul class="hx-account__perks">
+          <li>
+            {% render 'hx-icon', name: 'truck' %}
+            <span><b>Follow your orders</b>See what you ordered and where it is.</span>
+          </li>
+          <li>
+            {% render 'hx-icon', name: 'pin' %}
+            <span><b>Check out faster</b>Save your delivery address once.</span>
+          </li>
+          <li>
+            {% render 'hx-icon', name: 'shield' %}
+            <span><b>No password to remember</b>We email you a code each time.</span>
+          </li>
+        </ul>
+        <div class="hx-account__card hx-account__card--login">
+          <span class="hx-account__badge">{% render 'hx-icon', name: 'user' %}</span>
+          <h1 class="hx-h1">{{ section.settings.heading | escape }}</h1>
+          <p>{{ section.settings.text | escape }}</p>
+          <a
+            class="hx-btn"
+            href="{{ login_url }}"
+            rel="nofollow"
+          >
+            {{ section.settings.button_label | escape }}
+          </a>
+          <p class="hx-muted">New here? Use the same button. Your account is created for you.</p>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Herostic account",
+  "enabled_on": { "templates": ["search", "page"] },
+  "settings": [
+    { "type": "header", "content": "Login card" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Log in or sign up" },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Enter your email and we'll send you a login code."
+    },
+    { "type": "text", "id": "button_label", "label": "Button", "default": "Continue with email" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" }
+  ],
+  "presets": [{ "name": "Herostic account" }]
+}
+{% endschema %}

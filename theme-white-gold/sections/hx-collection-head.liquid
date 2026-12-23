@@ -1,0 +1,47 @@
+{% comment %}
+  Section contract.
+  Breadcrumb, title, product count and the front and back switch above a product list.
+  @example
+  <!-- First section of templates/collection.json -->
+{% endcomment %}
+
+<div class="hx color-{{ section.settings.color_scheme }}">
+  <div class="hx-wrap">
+    <nav
+      class="hx-crumb"
+      aria-label="Breadcrumb"
+    >
+      <a href="{{ routes.root_url }}">Home</a>
+      <span aria-hidden="true">/</span>
+      <b>{{ collection.title | escape }}</b>
+    </nav>
+    <div class="hx-title">
+      <div class="hx-title__text">
+        <h1 class="hx-h1">{{ collection.title | escape }}</h1>
+        <span class="hx-muted">
+          {{- collection.all_products_count }}
+          {{ collection.all_products_count | pluralize: 'product', 'products' -}}
+        </span>
+      </div>
+      {% if section.settings.show_sides %}
+        {% render 'hx-sides' %}
+      {% endif %}
+    </div>
+    {% if section.settings.show_description and collection.description != blank %}
+      <div class="hx-title__desc rte">{{ collection.description }}</div>
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Herostic collection title",
+  "enabled_on": { "templates": ["collection"] },
+  "settings": [
+    { "type": "checkbox", "id": "show_sides", "label": "Show the front and back switch", "default": true },
+    { "type": "checkbox", "id": "show_description", "label": "Show the description", "default": true },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" }
+  ],
+  "presets": [{ "name": "Herostic collection title" }]
+}
+{% endschema %}

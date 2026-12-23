@@ -1,0 +1,16 @@
+{
+  "sections": {
+    "main": {
+      "type": "hx-account",
+      "settings": {
+        "heading": "Log in or sign up",
+        "text": "Enter your email and we'll send you a login code.",
+        "button_label": "Continue with email",
+        "color_scheme": "scheme-1"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

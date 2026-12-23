@@ -1,0 +1,200 @@
+{% comment %}
+  Section contract.
+  Latest customer reviews, read from the store data that Judge.me saves (shop.metafields.judgeme.reviews_grid).
+  New reviews appear by themselves. Shoppers see nothing here until there is a review.
+  @example
+  <!-- Last section in templates/index.json -->
+{% endcomment %}
+
+{% liquid
+  # reviews_grid is the list Judge.me keeps up to date. Its older all_reviews_* data can miss recent reviews.
+  assign judgeme = shop.metafields.judgeme.reviews_grid.value
+  assign rating = judgeme.average_rating | times: 1.0
+  assign count = judgeme.all_reviews.total_count | plus: 0
+  assign reviews = judgeme.all_reviews.reviews
+%}
+
+{% if reviews.size > 0 %}
+  <div class="hx color-{{ section.settings.color_scheme }}">
+    <div class="hx-wrap hx-sec hx-reviews">
+      <div class="hx-reviews__intro">
+        <h2 class="hx-h2">{{ section.settings.heading | escape }}</h2>
+        {% if section.settings.show_average and count > 0 %}
+          <p class="hx-reviews__average">
+            <b>{{ rating | round: 1 }}</b>
+            <span>out of 5, from {{ count }} {% if count == 1 %}review{% else %}reviews{% endif %}</span>
+          </p>
+        {% endif %}
+      </div>
+      <ul class="hx-reviews__list">
+        {% for review in reviews limit: section.settings.limit %}
+          {% liquid
+            assign score = review.rating | plus: 0
+            assign author = review.reviewer_name | strip
+            assign title = review.title | strip_html | strip
+            assign body = review.body | strip_html | strip
+            assign reviewed = null
+            if review.product_url contains '/products/'
+              assign handle = review.product_url | split: '/products/' | last | split: '?' | first
+              assign reviewed = all_products[handle]
+            endif
+          %}
+          <li class="hx-review">
+            <p class="hx-review__stars">
+              <span aria-hidden="true">
+                {%- for star in (1..5) -%}
+                  <span{% if star > score %} class="hx-review__off"{% endif %}>★</span>
+                {%- endfor -%}
+              </span>
+              <span class="visually-hidden">{{ score }} out of 5 stars</span>
+            </p>
+            {% if title != blank %}
+              <h3 class="hx-review__title">{{ title | escape }}</h3>
+            {% endif %}
+            {% if body != blank %}
+              <blockquote class="hx-review__body">{{ body | truncatewords: 45 | escape }}</blockquote>
+            {% endif %}
+            <p class="hx-review__author">{{ author | escape }}</p>
+            {% if reviewed.id %}
+              <a
+                class="hx-review__product"
+                href="{{ reviewed.url }}"
+              >
+                {% if reviewed.featured_image %}
+                  {{ reviewed.featured_image | image_url: width: 168 | image_tag: loading: 'lazy', widths: '56, 112, 168', sizes: '56px', alt: '' }}
+                {% endif %}
+                <span>{{ reviewed.title | escape }}</span>
+              </a>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+{% elsif request.design_mode %}
+  <div class="hx color-{{ section.settings.color_scheme }}">
+    <p class="hx-wrap hx-sec hx-muted">Your Judge.me reviews will show here. Shoppers won't see this section until you have one.</p>
+  </div>
+{% endif %}
+
+{% stylesheet %}
+  .hx-reviews {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: 1.5rem clamp(1.5rem, 4vw, 4rem);
+    align-items: start;
+  }
+
+  .hx-reviews__intro > * {
+    margin: 0;
+  }
+
+  .hx-reviews__average {
+    display: grid;
+    gap: 0.25rem;
+    margin-block-start: 0.75rem;
+    color: var(--hx-grey);
+  }
+
+  .hx-reviews__average b {
+    color: var(--hx-accent);
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    line-height: 1;
+  }
+
+  .hx-reviews__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: var(--hx-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hx-review {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: clamp(1rem, 2vw, 1.5rem);
+    border: 1px solid var(--hx-line);
+    border-radius: var(--hx-radius);
+    background: var(--hx-soft);
+    overflow-wrap: anywhere;
+  }
+
+  .hx-review > * {
+    margin: 0;
+  }
+
+  .hx-review__stars {
+    color: var(--hx-accent);
+    font-size: 1.25rem;
+    line-height: 1;
+    letter-spacing: 0.1em;
+  }
+
+  .hx-review__off {
+    opacity: 0.3;
+  }
+
+  .hx-review__title {
+    font-size: 1.125rem;
+  }
+
+  .hx-review__body {
+    padding: 0;
+    border: 0;
+    color: var(--hx-ink);
+    font-size: 1.125rem;
+    line-height: 1.5;
+  }
+
+  .hx-review__author {
+    color: var(--hx-grey);
+  }
+
+  .hx-review__product {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    margin-block-start: auto;
+    padding-block-start: 0.75rem;
+    border-block-start: 1px solid var(--hx-line);
+    color: var(--hx-ink);
+    text-decoration: none;
+  }
+
+  .hx-review__product:hover span {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .hx-review__product img {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--hx-radius);
+    object-fit: cover;
+  }
+
+  @media (max-width: 900px) {
+    .hx-reviews {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Herostic reviews",
+  "settings": [
+    { "type": "paragraph", "content": "Shows your newest Judge.me reviews. New reviews appear by themselves." },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "What customers say" },
+    { "type": "checkbox", "id": "show_average", "label": "Show the average rating", "default": true },
+    { "type": "range", "id": "limit", "label": "Most reviews to show", "min": 2, "max": 9, "step": 1, "default": 6 },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" }
+  ],
+  "presets": [{ "name": "Herostic reviews" }]
+}
+{% endschema %}

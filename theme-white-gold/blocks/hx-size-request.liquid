@@ -1,0 +1,80 @@
+{% doc %}
+  WhatsApp links for sold-out sizes. The message already names the tee and size. The number comes from Theme settings > Herostic.
+
+  @example
+  {% content_for 'block', type: 'hx-size-request', id: 'size-request' %}
+{% enddoc %}
+
+{% liquid
+  assign product = closest.product
+  assign number = settings.hx_whatsapp | remove: ' ' | remove: '-' | remove: '+'
+%}
+
+{% capture links %}
+  {% if number != blank and product.has_only_default_variant == false %}
+    {% for variant in product.variants limit: 50 %}
+      {% if variant.available %}
+        {% continue %}
+      {% endif %}
+      {% liquid
+        # Leave out options that are the same on every variant, such as Cotton
+        assign label = ''
+        for option in product.options_with_values
+          if option.values.size > 1
+            assign value = variant.options[forloop.index0]
+            if label == ''
+              assign label = value
+            else
+              assign label = label | append: ' / ' | append: value
+            endif
+          endif
+        endfor
+        if label == ''
+          assign label = variant.title
+        endif
+        assign page = shop.url | append: variant.url
+        assign message = 'herostic.size_request_message' | t: shop: shop.name, product: product.title, size: label, url: page
+      %}
+      <li>
+        <a
+          href="https://wa.me/{{ number | escape }}?text={{ message | url_param_escape }}"
+          target="_blank"
+          rel="noopener"
+          aria-label="{{ 'herostic.size_request_link' | t: size: label }}"
+        >
+          {{- label | escape -}}
+        </a>
+      </li>
+    {% endfor %}
+  {% endif %}
+{% endcapture %}
+
+{% if links contains '<li>' %}
+  <div
+    class="hx-ask"
+    {{ block.shopify_attributes }}
+  >
+    {% render 'hx-icon', name: 'message' %}
+    <p>{{ block.settings.text | escape }}</p>
+    <ul>
+      {{ links }}
+    </ul>
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Sold-out size request",
+  "tag": null,
+  "settings": [
+    { "type": "paragraph", "content": "Shown only when a size is sold out. The WhatsApp number comes from Theme settings > Herostic." },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Text",
+      "default": "Size sold out? Ask us on WhatsApp:"
+    }
+  ],
+  "presets": [{ "name": "Sold-out size request" }]
+}
+{% endschema %}

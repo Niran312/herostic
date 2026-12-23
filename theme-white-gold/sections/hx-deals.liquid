@@ -1,0 +1,105 @@
+{% comment %}
+  Section contract.
+  Two large price tiles. [discount], [on_sale] and [under] are worked out from live product prices.
+  @example
+  <!-- Under the product tabs in templates/index.json -->
+{% endcomment %}
+
+{% liquid
+  assign max_off = 0
+  assign on_sale = 0
+  assign under = 0
+  assign price_limit = section.settings.price_limit | times: 100
+%}
+{% paginate collections.all.products by 100 %}
+  {% for product in collections.all.products %}
+    {% liquid
+      assign variant = product.selected_or_first_available_variant
+      if variant.price < price_limit
+        assign under = under | plus: 1
+      endif
+      if variant.compare_at_price > variant.price
+        assign on_sale = on_sale | plus: 1
+        assign off = variant.compare_at_price | minus: variant.price | times: 100.0 | divided_by: variant.compare_at_price | floor
+        if off > max_off
+          assign max_off = off
+        endif
+      endif
+    %}
+  {% endfor %}
+{% endpaginate %}
+
+<div class="hx color-{{ section.settings.color_scheme }}">
+  <div class="hx-wrap hx-sec--tight">
+    <div class="hx-deals">
+      {% for block in section.blocks %}
+        {% liquid
+          assign deal = block.settings
+          assign photo = deal.image | default: deal.product.featured_image
+          assign discount_text = max_off | append: '%'
+          assign big = deal.big | replace: '[discount]', discount_text
+          assign small = deal.small | replace: '[on_sale]', on_sale | replace: '[under]', under
+
+          # A tile about a discount has nothing to say when nothing is on sale
+          if max_off == 0 and deal.big contains '[discount]'
+            continue
+          endif
+        %}
+        <a
+          class="hx-deal"
+          href="{{ deal.link | default: routes.all_products_collection_url }}"
+          style="--deal-bg: {{ deal.background }}; --deal-text: {{ deal.text_color }};"
+          {{ block.shopify_attributes }}
+        >
+          <span>
+            {{- deal.lead | escape -}}
+            <strong>{{ big | escape }}</strong>
+            {% if small != blank %}
+              <small>{{ small | escape }}</small>
+            {% endif %}
+          </span>
+          {% if photo %}
+            {{ photo | image_url: width: 1000 | image_tag: loading: 'lazy', widths: '300, 500, 750, 1000', sizes: '(min-width: 750px) 25vw, 50vw', alt: '' }}
+          {% else %}
+            {{ 'product-apparel-2' | placeholder_svg_tag }}
+          {% endif %}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Herostic price tiles",
+  "max_blocks": 4,
+  "settings": [
+    {
+      "type": "number",
+      "id": "price_limit",
+      "label": "Price limit for [under]",
+      "info": "Counts products that cost less than this.",
+      "default": 400
+    },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" }
+  ],
+  "blocks": [
+    {
+      "type": "deal",
+      "name": "Tile",
+      "settings": [
+        { "type": "paragraph", "content": "Type [discount], [on_sale] or [under] and the live number is filled in." },
+        { "type": "text", "id": "lead", "label": "First line", "default": "Save up to" },
+        { "type": "text", "id": "big", "label": "Large text", "default": "[discount]" },
+        { "type": "text", "id": "small", "label": "Small text", "default": "[on_sale] styles on sale" },
+        { "type": "url", "id": "link", "label": "Link" },
+        { "type": "image_picker", "id": "image", "label": "Photo" },
+        { "type": "product", "id": "product", "label": "Product", "info": "Its photo is used when no photo is uploaded." },
+        { "type": "color", "id": "background", "label": "Background", "default": "#1f2229" },
+        { "type": "color", "id": "text_color", "label": "Text colour", "default": "#ffffff" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Herostic price tiles", "blocks": [{ "type": "deal" }, { "type": "deal" }] }]
+}
+{% endschema %}

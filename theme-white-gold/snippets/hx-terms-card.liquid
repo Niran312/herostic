@@ -1,0 +1,90 @@
+{% doc %}
+  Turns numbered terms text into one card with a numbered step for each part.
+  "1. TITLE" starts a step, "1.1 text" is a numbered point, and short lines after a colon become a list.
+  Lines before the first step are shown as business details at the top.
+  Text with real headings is passed on to hx-policy-card.
+
+  @param {string} content - The terms as HTML, with lines split by br or p tags
+  @param {string} heading - The page heading
+
+  @example
+  {% render 'hx-terms-card', content: shop.terms_of_service.body, heading: 'Terms & Conditions' %}
+{% enddoc %}
+
+{% if content contains '</h2>' or content contains '</h3>' %}
+  {% render 'hx-policy-card', content: content, heading: heading %}
+{% else %}
+{%- liquid
+  assign flat = content | strip_newlines | replace: '<br/>', '<br>' | replace: '<br />', '<br>' | replace: '</p>', '<br>' | replace: '</h2>', '<br>' | replace: '</h3>', '<br>' | replace: '</li>', '<br>'
+  assign lines = flat | split: '<br>'
+  assign step_break = '[hx-step]'
+  assign after_colon = false
+  assign in_step = false
+  assign html = ''
+
+  for raw_line in lines
+    assign line = raw_line | strip_html | replace: '&nbsp;', ' ' | strip
+    if line == blank
+      continue
+    endif
+
+    assign mark = line | split: ' ' | first
+    assign mark_parts = mark | split: '.'
+    assign mark_number = mark_parts[0] | plus: 0 | append: ''
+    assign mark_end = mark | slice: -1
+    assign line_end = line | slice: -1
+    assign kind = 'text'
+
+    if mark contains '.' and mark_number == mark_parts[0]
+      if mark_parts.size == 1 and mark_end == '.'
+        assign kind = 'step'
+      elsif mark_parts.size == 2
+        assign kind = 'point'
+      endif
+    elsif in_step and after_colon and line_end != '.'
+      assign kind = 'item'
+    endif
+
+    case kind
+      when 'step'
+        assign in_step = true
+        assign title = line | remove_first: mark | strip | downcase | capitalize
+        assign html = html | append: step_break | append: '<h2><span>' | append: mark_number | append: '</span>' | append: title | append: '</h2>'
+      when 'point'
+        assign text = line | remove_first: mark | strip
+        assign html = html | append: '<p class="hx-terms__point"><span>' | append: mark | append: '</span><span>' | append: text | append: '</span></p>'
+      when 'item'
+        assign html = html | append: '<ul><li>' | append: line | append: '</li></ul>'
+      else
+        assign html = html | append: '<p>' | append: line | append: '</p>'
+    endcase
+
+    if kind != 'item'
+      assign after_colon = false
+      if line_end == ':'
+        assign after_colon = true
+      endif
+    endif
+  endfor
+
+  # Neighbouring list items belong to one list
+  assign html = html | replace: '</ul><ul>', ''
+  assign steps = html | split: step_break
+-%}
+
+<div class="hx hx-terms">
+  <div class="hx-terms__card">
+    <h1>{{ heading | escape }}</h1>
+    {% if steps[0] != blank %}
+      <div class="hx-terms__intro">{{ steps[0] }}</div>
+    {% endif %}
+    {% if steps.size > 1 %}
+      <div class="hx-terms__steps">
+        {% for step in steps offset: 1 %}
+          <section class="hx-terms__step" id="step-{{ forloop.index }}">{{ step }}</section>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}

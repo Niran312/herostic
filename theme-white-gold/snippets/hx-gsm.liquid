@@ -1,0 +1,23 @@
+{%- doc -%}
+  Outputs the fabric weight found in a product's title, description and tags, such as 220. Outputs nothing when there is none.
+  Reads "220 GSM", "220GSM" and "Gsm: 220".
+
+  @param {string} facts - Lowercase product text without HTML
+
+  @example
+  {% render 'hx-gsm', facts: facts %}
+{%- enddoc -%}
+
+{%- liquid
+  assign facts = facts | replace: 'gsm:', 'gsm' | replace: 'gsm  ', 'gsm '
+  assign weights = '160,180,190,200,210,220,240,260,280,300' | split: ','
+  for weight in weights
+    assign spaced = weight | append: ' gsm'
+    assign joined = weight | append: 'gsm'
+    assign after = 'gsm ' | append: weight
+    if facts contains spaced or facts contains joined or facts contains after
+      echo weight
+      break
+    endif
+  endfor
+-%}

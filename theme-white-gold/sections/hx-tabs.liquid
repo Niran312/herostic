@@ -1,0 +1,87 @@
+{% comment %}
+  Section contract.
+  Tabbed product grid, one tab per collection, with the front and back switch.
+  @example
+  <!-- Under the theme tiles in templates/index.json -->
+{% endcomment %}
+
+<div class="hx color-{{ section.settings.color_scheme }}">
+  <hx-tabs class="hx-wrap hx-sec--tight" style="display: block;">
+    <div class="hx-head">
+      <div
+        class="hx-tabs"
+        role="tablist"
+        aria-label="Collections"
+      >
+        {% for block in section.blocks %}
+          <button
+            type="button"
+            role="tab"
+            id="hx-tab-{{ block.id }}"
+            aria-controls="hx-panel-{{ block.id }}"
+            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+            tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+            {{ block.shopify_attributes }}
+          >
+            {{- block.settings.title | default: block.settings.collection.title | default: 'Collection' | escape -}}
+          </button>
+        {% endfor %}
+      </div>
+      {% if section.settings.show_sides %}
+        {% render 'hx-sides' %}
+      {% endif %}
+    </div>
+    {% for block in section.blocks %}
+      {% assign tab_collection = block.settings.collection %}
+      <div
+        role="tabpanel"
+        id="hx-panel-{{ block.id }}"
+        aria-labelledby="hx-tab-{{ block.id }}"
+        {% unless forloop.first %}
+          hidden
+        {% endunless %}
+      >
+        {% if tab_collection.products.size > 0 %}
+          <div class="hx-grid">
+            {% for product in tab_collection.products limit: section.settings.limit %}
+              {% render 'hx-card', product: product %}
+            {% endfor %}
+          </div>
+          <p class="hx-more">
+            <a
+              class="hx-btn hx-btn--line"
+              href="{{ tab_collection.url }}"
+            >
+              View all<span class="visually-hidden"> {{ tab_collection.title | escape }}</span>
+            </a>
+          </p>
+        {% else %}
+          <p class="hx-muted">New tees are on the way.</p>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </hx-tabs>
+</div>
+
+{% schema %}
+{
+  "name": "Herostic product tabs",
+  "max_blocks": 6,
+  "settings": [
+    { "type": "range", "id": "limit", "label": "Products per tab", "min": 4, "max": 16, "step": 4, "default": 8 },
+    { "type": "checkbox", "id": "show_sides", "label": "Show the front and back switch", "default": true },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" }
+  ],
+  "blocks": [
+    {
+      "type": "tab",
+      "name": "Tab",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "text", "id": "title", "label": "Tab name", "info": "Leave empty to use the collection name." }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Herostic product tabs", "blocks": [{ "type": "tab" }, { "type": "tab" }] }]
+}
+{% endschema %}

@@ -1,0 +1,56 @@
+{% doc %}
+  Loads the Herostic styles, font and behaviour. Rendered in the document head after the colour schemes.
+
+  @example
+  {% render 'hx-head' %}
+{% enddoc %}
+
+{{ 'herostic.css' | asset_url | stylesheet_tag }}
+
+{% if settings.hx_font %}
+  {% style %}
+    @font-face {
+      font-family: 'Herostic Anek';
+      src: url('{{ 'herostic-anek.woff2' | asset_url }}') format('woff2');
+      font-weight: 400 800;
+      font-stretch: 75% 125%;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Herostic Anek';
+      src: url('{{ 'herostic-anek-ext.woff2' | asset_url }}') format('woff2');
+      font-weight: 400 800;
+      font-stretch: 75% 125%;
+      font-display: swap;
+      unicode-range: U+0100-02BA, U+20A0-20C0;
+    }
+    :root {
+      --font-body--family: 'Herostic Anek', system-ui, sans-serif;
+      --font-subheading--family: 'Herostic Anek', system-ui, sans-serif;
+      --font-heading--family: 'Herostic Anek', system-ui, sans-serif;
+      --font-accent--family: 'Herostic Anek', system-ui, sans-serif;
+      --font-body--weight: 400;
+      --font-subheading--weight: 600;
+      --font-heading--weight: 800;
+      --font-accent--weight: 600;
+    }
+  {% endstyle %}
+{% endif %}
+
+<script>
+  window.HerosticText = {
+    saved: 'Saved to wishlist',
+    removed: 'Removed from wishlist',
+    added: 'Added to bag',
+    error: 'Something went wrong. Please try again.',
+    chooseSize: 'Please choose a size first.',
+    pairSize: {{ 'herostic.pair_choose_size' | t | json }},
+    pairSoldOut: {{ 'herostic.pair_sold_out' | t | json }},
+    pairAdded: {{ 'herostic.pair_added' | t | json }},
+  };
+</script>
+<script
+  src="{{ 'herostic.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>

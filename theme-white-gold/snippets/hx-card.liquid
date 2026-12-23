@@ -1,0 +1,157 @@
+{% doc %}
+  Herostic product card: front and back photo, discount or fit tag, fabric tag, wishlist heart, size quick add and price with percent off.
+
+  @param {object} product - The product to show
+  @param {string} [sizes] - The sizes attribute for the photo
+  @param {string} [heading] - Heading tag for the title. Defaults to h3
+
+  @example
+  {% render 'hx-card', product: product %}
+{% enddoc %}
+
+{% liquid
+  assign sizes = sizes | default: '(min-width: 1100px) 25vw, (min-width: 750px) 33vw, 50vw'
+  assign heading = heading | default: 'h3'
+  assign variant = product.selected_or_first_available_variant
+  assign front = product.featured_image
+
+  # The back photo is the one with "back" in its alt text, otherwise the position chosen in theme settings
+  assign back = null
+  for image in product.images
+    assign alt = image.alt | downcase
+    if alt contains 'back' and image.id != front.id
+      assign back = image
+      break
+    endif
+  endfor
+  if back == null
+    assign back_index = settings.hx_back_position | default: 2 | minus: 1
+    assign back = product.images[back_index]
+    if back == null and product.images.size > 1
+      assign back = product.images[1]
+    endif
+  endif
+
+  # Tags come from the product's own title, description and tags
+  assign product_tags = product.tags | join: ' '
+  assign facts = product.title | append: ' ' | append: product.description | append: ' ' | append: product_tags | strip_html | replace: '&nbsp;', ' ' | downcase
+
+  assign off = 0
+  if variant.compare_at_price > variant.price
+    assign off = variant.compare_at_price | minus: variant.price | times: 100.0 | divided_by: variant.compare_at_price | round
+  endif
+
+  # Quick add works when only one option, usually size, has a choice
+  assign choice_count = 0
+  assign choice_index = 0
+  for option in product.options_with_values
+    if option.values.size > 1
+      assign choice_count = choice_count | plus: 1
+      assign choice_index = forloop.index0
+    endif
+  endfor
+  assign quick = false
+  if product.available and choice_count < 2 and product.variants.size <= 10 and product.requires_selling_plan == false
+    assign quick = true
+  endif
+%}
+{% capture gsm %}{% render 'hx-gsm', facts: facts %}{% endcapture %}
+{% assign gsm = gsm | strip %}
+
+<article class="hx-card">
+  <div class="hx-card__media">
+    {% if front %}
+      {{
+        front
+        | image_url: width: 1000
+        | image_tag: loading: 'lazy', widths: '240, 360, 480, 640, 800, 1000', sizes: sizes, alt: front.alt
+      }}
+      {% if back and back.id != front.id %}
+        {{
+          back
+          | image_url: width: 1000
+          | image_tag:
+            loading: 'lazy',
+            widths: '240, 360, 480, 640, 800, 1000',
+            sizes: sizes,
+            alt: '',
+            class: 'hx-card__back'
+        }}
+      {% endif %}
+    {% else %}
+      {{ 'product-apparel-2' | placeholder_svg_tag: 'placeholder-svg' }}
+    {% endif %}
+
+    {% if product.available == false %}
+      <span class="hx-tag hx-tag--out">{{ 'content.product_badge_sold_out' | t }}</span>
+    {% elsif off > 0 %}
+      <span class="hx-tag" aria-hidden="true">{{ off }}% off</span>
+    {% elsif facts contains 'oversiz' %}
+      <span class="hx-tag">Oversized fit</span>
+    {% endif %}
+    {% if gsm != '' %}
+      <span class="hx-tag hx-tag--fabric">{{ gsm }} GSM{% if facts contains 'cotton' %} cotton{% endif %}</span>
+    {% endif %}
+  </div>
+
+  <div class="hx-card__text">
+    <{{ heading }} class="hx-card__title">
+      <a href="{{ product.url }}">{{ product.title | escape }}</a>
+    </{{ heading }}>
+    {% if product.type != blank %}
+      <p class="hx-card__kind">{{ product.type | escape }}</p>
+    {% endif %}
+    <div class="hx-price">
+      {% if off > 0 %}
+        <span class="visually-hidden">{{ 'content.price_sale' | t }}</span>
+      {% endif %}
+      <span>{{ variant.price | money }}</span>
+      {% if off > 0 %}
+        <span class="visually-hidden">{{ 'content.price_regular' | t }}</span>
+        <s>{{ variant.compare_at_price | money }}</s>
+        <span class="hx-off">{{ off }}% off</span>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if quick %}
+    <div class="hx-quick">
+      <div class="hx-quick__bar">
+        {% if choice_count == 0 %}
+          <button
+            type="button"
+            data-hx-add="{{ variant.id }}"
+            aria-label="Add {{ product.title | escape }} to bag"
+          >
+            Add to bag
+          </button>
+        {% else %}
+          {% for item in product.variants %}
+            <button
+              type="button"
+              data-hx-add="{{ item.id }}"
+              aria-label="Add {{ product.title | escape }}, {{ item.options[choice_index] | escape }}, to bag"
+              {% unless item.available %}
+                disabled
+              {% endunless %}
+            >
+              {{ item.options[choice_index] | escape }}
+            </button>
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+
+  {% if product.handle != blank %}
+    <button
+      type="button"
+      class="hx-heart"
+      data-hx-wish="{{ product.handle }}"
+      aria-pressed="false"
+      aria-label="Save {{ product.title | escape }} to wishlist"
+    >
+      {% render 'hx-icon', name: 'heart' %}
+    </button>
+  {% endif %}
+</article>

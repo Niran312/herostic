@@ -1,0 +1,162 @@
+{% comment %}
+  Section contract.
+  Homepage banner carousel. Each slide shows up to three photos, uploaded or taken from the chosen products.
+  @example
+  <!-- First section of templates/index.json -->
+{% endcomment %}
+
+<hx-banner
+  class="hx hx-ban"
+  data-autoplay="{{ section.settings.autoplay }}"
+  data-speed="{{ section.settings.speed }}"
+  role="region"
+  aria-roledescription="carousel"
+  aria-label="Offers"
+>
+  <div
+    class="hx-ban__track"
+    tabindex="0"
+  >
+    {% for block in section.blocks %}
+      {% liquid
+        assign slide = block.settings
+        assign photos = ''
+        assign photo_count = 0
+        assign loading = 'lazy'
+        assign priority = 'auto'
+        if forloop.first and section.index == 1
+          assign loading = 'eager'
+          assign priority = 'high'
+        endif
+        assign photo_sizes = '(min-width: 750px) 26vw, 66vw'
+        assign light = slide.background | color_brightness
+      %}
+      {% capture photos %}
+        {% for number in (1..3) %}
+          {% assign key = 'image_' | append: number %}
+          {% if slide[key] %}
+            {% assign photo_count = photo_count | plus: 1 %}
+            <div>
+              {{ slide[key] | image_url: width: 1200 | image_tag: loading: loading, fetchpriority: priority, widths: '400, 600, 800, 1000, 1200', sizes: photo_sizes, alt: slide[key].alt }}
+            </div>
+          {% endif %}
+        {% endfor %}
+        {% if photo_count == 0 %}
+          {% for image in slide.product_1.images limit: 2 %}
+            {% assign photo_count = photo_count | plus: 1 %}
+            <div>
+              {{ image | image_url: width: 1200 | image_tag: loading: loading, fetchpriority: priority, widths: '400, 600, 800, 1000, 1200', sizes: photo_sizes, alt: image.alt }}
+            </div>
+          {% endfor %}
+          {% if slide.product_2.featured_image %}
+            {% assign photo_count = photo_count | plus: 1 %}
+            <div>
+              {{ slide.product_2.featured_image | image_url: width: 1200 | image_tag: loading: loading, fetchpriority: priority, widths: '400, 600, 800, 1000, 1200', sizes: photo_sizes, alt: slide.product_2.featured_image.alt }}
+            </div>
+          {% endif %}
+        {% endif %}
+        {% if photo_count == 0 %}
+          {% for number in (1..3) %}
+            <div>{{ 'product-apparel-2' | placeholder_svg_tag }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endcapture %}
+
+      <div
+        class="hx-slide"
+        style="--slide-bg: {{ slide.background }}; --slide-text: {{ slide.text_color }};"
+        data-light="{% if light > 140 %}true{% else %}false{% endif %}"
+        role="group"
+        aria-label="{{ forloop.index }} of {{ forloop.length }}"
+        {{ block.shopify_attributes }}
+      >
+        <div class="hx-slide__text">
+          {% if slide.heading != blank %}
+            <h2>{{ slide.heading | escape }}</h2>
+          {% endif %}
+          {% if slide.text != blank %}
+            <p>{{ slide.text | escape }}</p>
+          {% endif %}
+          {% if slide.button_label != blank %}
+            <a
+              class="hx-btn{% if slide.button_style == 'white' %} hx-btn--white{% endif %}"
+              href="{{ slide.button_link | default: routes.all_products_collection_url }}"
+            >
+              {{- slide.button_label | escape -}}
+            </a>
+          {% endif %}
+        </div>
+        <div class="hx-slide__pics">{{ photos }}</div>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if section.blocks.size > 1 %}
+    <div class="hx-ban__nav">
+      {% for block in section.blocks %}
+        <button
+          type="button"
+          class="hx-ban__dot"
+          aria-label="Slide {{ forloop.index }}"
+          aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+        >
+          <i></i>
+        </button>
+      {% endfor %}
+      {% if section.settings.autoplay %}
+        <button
+          type="button"
+          class="hx-ban__pause"
+          data-pause="Pause"
+          data-play="Play"
+        >
+          Pause
+        </button>
+      {% endif %}
+    </div>
+  {% endif %}
+</hx-banner>
+
+{% schema %}
+{
+  "name": "Herostic banner",
+  "max_blocks": 6,
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "checkbox", "id": "autoplay", "label": "Move automatically", "default": true },
+    { "type": "range", "id": "speed", "label": "Seconds per slide", "min": 3, "max": 12, "step": 1, "unit": "s", "default": 6 }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Every tee under ₹500" },
+        { "type": "text", "id": "text", "label": "Text" },
+        { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop now" },
+        { "type": "url", "id": "button_link", "label": "Button link" },
+        {
+          "type": "select",
+          "id": "button_style",
+          "label": "Button style",
+          "options": [
+            { "value": "accent", "label": "Accent" },
+            { "value": "white", "label": "White" }
+          ],
+          "default": "accent"
+        },
+        { "type": "color", "id": "background", "label": "Background", "default": "#1b1813" },
+        { "type": "color", "id": "text_color", "label": "Text colour", "default": "#eec06a" },
+        { "type": "header", "content": "Photos" },
+        { "type": "paragraph", "content": "Upload up to three photos, or leave them empty to use photos from the products below." },
+        { "type": "image_picker", "id": "image_1", "label": "Photo 1" },
+        { "type": "image_picker", "id": "image_2", "label": "Photo 2" },
+        { "type": "image_picker", "id": "image_3", "label": "Photo 3" },
+        { "type": "product", "id": "product_1", "label": "First product (two photos)" },
+        { "type": "product", "id": "product_2", "label": "Second product (one photo)" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Herostic banner", "blocks": [{ "type": "slide" }, { "type": "slide" }] }]
+}
+{% endschema %}

@@ -1,0 +1,52 @@
+{% doc %}
+  Offer, delivery, exchange and return facts for the product page.
+
+  @example
+  {% content_for 'block', type: 'hx-delivery', id: 'delivery' %}
+{% enddoc %}
+
+<ul
+  class="hx-ship"
+  {{ block.shopify_attributes }}
+>
+  {% if settings.hx_offer != blank %}
+    <li>{% render 'hx-icon', name: 'tag' %}<span><b>{{ settings.hx_offer | escape }}</b></span></li>
+  {% endif %}
+  {% if block.settings.delivery != blank %}
+    <li>{% render 'hx-icon', name: 'truck' %}<span>{{ block.settings.delivery }}</span></li>
+  {% endif %}
+  {% if block.settings.exchange != blank %}
+    <li>{% render 'hx-icon', name: 'swap' %}<span>{{ block.settings.exchange }}</span></li>
+  {% endif %}
+  {% if block.settings.returns != blank %}
+    <li>{% render 'hx-icon', name: 'shield' %}<span>{{ block.settings.returns }}</span></li>
+  {% endif %}
+</ul>
+
+{% schema %}
+{
+  "name": "Delivery facts",
+  "tag": null,
+  "settings": [
+    { "type": "paragraph", "content": "The offer line comes from Theme settings > Herostic." },
+    {
+      "type": "inline_richtext",
+      "id": "delivery",
+      "label": "Delivery",
+      "default": "<b>Delivered in 4 to 9 days</b>, all over India."
+    },
+    {
+      "type": "inline_richtext",
+      "id": "exchange",
+      "label": "Exchange"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "returns",
+      "label": "Returns",
+      "default": "<b>No returns or exchanges.</b> Question about your order? <a href=\"/pages/contact\">Email or WhatsApp us</a>."
+    }
+  ],
+  "presets": [{ "name": "Delivery facts" }]
+}
+{% endschema %}

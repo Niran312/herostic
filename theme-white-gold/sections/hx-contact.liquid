@@ -1,0 +1,114 @@
+{% comment %}
+  Section contract.
+  Contact page: ways to reach the shop and business details beside the contact form block.
+  Phone, email, address and business details come from Theme settings > Herostic.
+  @example
+  <!-- Main section in templates/page.contact.json -->
+{% endcomment %}
+
+<div class="hx color-{{ section.settings.color_scheme }}">
+  <div class="hx-wrap hx-sec hx-contact">
+    <div class="hx-contact__info">
+      <div class="hx-contact__intro">
+        <h1 class="hx-h1">{{ section.settings.heading | default: page.title | escape }}</h1>
+        {% if section.settings.text != blank %}
+          <p>{{ section.settings.text | escape }}</p>
+        {% endif %}
+      </div>
+      {% render 'hx-contact-tiles', show_address: true %}
+      {% if settings.hx_business_name != blank or settings.hx_gstin != blank %}
+        <dl class="hx-contact__business">
+          {% if settings.hx_business_name != blank %}
+            <div>
+              <dt>Business name</dt>
+              <dd>{{ settings.hx_business_name | escape }}</dd>
+            </div>
+          {% endif %}
+          {% if settings.hx_gstin != blank %}
+            <div>
+              <dt>GSTIN</dt>
+              <dd>{{ settings.hx_gstin | escape }}</dd>
+            </div>
+          {% endif %}
+        </dl>
+      {% endif %}
+    </div>
+    <div class="hx-contact__form">
+      {% if section.settings.form_heading != blank %}
+        <h2 class="hx-h2">{{ section.settings.form_heading | escape }}</h2>
+      {% endif %}
+      {% content_for 'blocks' %}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .hx-contact {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 2rem clamp(2rem, 5vw, 5rem);
+    align-items: start;
+    max-width: 80rem;
+  }
+
+  .hx-contact__info {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .hx-contact__intro > p {
+    margin: 0.75rem 0 0;
+    color: var(--hx-grey);
+    font-size: 1.125rem;
+  }
+
+  .hx-contact__business {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.5rem;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .hx-contact__business dt {
+    color: var(--hx-grey);
+    font-size: 0.9375rem;
+  }
+
+  .hx-contact__business dd {
+    margin: 0;
+    color: var(--hx-ink);
+    font-weight: 700;
+  }
+
+  .hx-contact__form {
+    display: grid;
+    gap: 1.25rem;
+    min-width: 0;
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+    border: 1px solid var(--hx-line);
+    border-radius: var(--hx-radius);
+    background: var(--hx-soft);
+  }
+
+  @media (max-width: 900px) {
+    .hx-contact {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Herostic contact",
+  "settings": [
+    { "type": "paragraph", "content": "Change the phone, email, address and business details in Theme settings > Herostic." },
+    { "type": "text", "id": "heading", "label": "Heading", "info": "Leave empty to use the page title." },
+    { "type": "textarea", "id": "text", "label": "Text" },
+    { "type": "text", "id": "form_heading", "label": "Form heading", "default": "Send us a message" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" }
+  ],
+  "blocks": [{ "type": "contact-form" }, { "type": "@app" }],
+  "presets": [{ "name": "Herostic contact", "blocks": [{ "type": "contact-form" }] }]
+}
+{% endschema %}
