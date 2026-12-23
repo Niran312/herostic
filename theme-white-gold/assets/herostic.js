@@ -101,12 +101,29 @@ class HxBanner extends HTMLElement {
     this.track = this.querySelector('.hx-ban__track');
     this.dots = $$('.hx-ban__dot', this);
     this.pause = this.querySelector('.hx-ban__pause');
+    this.slides = [...this.track.children];
     this.at = 0;
     this.playing = !calm.matches && this.dataset.autoplay === 'true' && this.dots.length > 1;
     this.abort = new AbortController();
     const { signal } = this.abort;
-    this.track.addEventListener('scroll', () => this.mark(), { passive: true, signal });
-    for (const type of ['pointerdown', 'keydown']) this.track.addEventListener(type, () => this.stop(), { signal });
+    /* Swipe on touch screens, arrow keys on a keyboard */
+    let start = null;
+    this.track.addEventListener('touchstart', ({ touches }) => {
+      start = touches.length === 1 ? { x: touches[0].clientX, y: touches[0].clientY } : null;
+    }, { passive: true, signal });
+    this.track.addEventListener('touchend', ({ changedTouches: [end] }) => {
+      if (!start) return;
+      const x = end.clientX - start.x;
+      const sideways = Math.abs(x) > 40 && Math.abs(x) > Math.abs(end.clientY - start.y) * 1.5;
+      start = null;
+      if (sideways) this.step(x < 0 ? 1 : -1);
+    }, { passive: true, signal });
+    this.track.addEventListener('keydown', (event) => {
+      const way = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (!way) return;
+      event.preventDefault();
+      this.step(way);
+    }, { signal });
     this.dots.forEach((dot, index) =>
       dot.addEventListener('click', () => { this.stop(); this.go(index); }, { signal })
     );
@@ -114,7 +131,7 @@ class HxBanner extends HTMLElement {
     /* Theme editor: show the slide being edited */
     this.addEventListener('shopify:block:select', (event) => {
       this.stop();
-      this.go([...this.track.children].indexOf(event.target));
+      this.go(this.slides.indexOf(event.target));
     }, { signal });
     this.mark();
     this.run();
@@ -126,14 +143,22 @@ class HxBanner extends HTMLElement {
   }
 
   mark() {
-    this.at = Math.round(this.track.scrollLeft / (this.track.clientWidth || 1));
+    this.slides.forEach((slide, index) => slide.classList.toggle('is-on', index === this.at));
     this.dots.forEach((dot, index) => dot.setAttribute('aria-current', String(index === this.at)));
-    this.classList.toggle('hx-ban--dark', this.track.children[this.at]?.dataset.light === 'true');
+    this.classList.toggle('hx-ban--dark', this.slides[this.at]?.dataset.light === 'true');
   }
 
   go(index) {
-    if (index < 0) return;
-    this.track.scrollTo({ left: index * this.track.clientWidth, behavior: calm.matches ? 'auto' : 'smooth' });
+    if (index < 0 || index === this.at) return;
+    /* The zoom starts with the first change, so the page itself loads without it */
+    this.classList.add('hx-ban--moving');
+    this.at = index;
+    this.mark();
+  }
+
+  step(way) {
+    this.stop();
+    this.go((this.at + way + this.slides.length) % this.slides.length);
   }
 
   stop() {

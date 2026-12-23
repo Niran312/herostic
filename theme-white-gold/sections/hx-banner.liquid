@@ -1,6 +1,6 @@
 {% comment %}
   Section contract.
-  Homepage banner carousel. Each slide shows up to three photos, uploaded or taken from the chosen products.
+  Homepage banner. The next slide fades in and zooms out. Each slide shows up to three photos, uploaded or taken from the chosen products.
   @example
   <!-- First section of templates/index.json -->
 {% endcomment %}
@@ -63,7 +63,7 @@
       {% endcapture %}
 
       <div
-        class="hx-slide"
+        class="hx-slide{% if forloop.first %} is-on{% endif %}"
         style="--slide-bg: {{ slide.background }}; --slide-text: {{ slide.text_color }};"
         data-light="{% if light > 140 %}true{% else %}false{% endif %}"
         role="group"
