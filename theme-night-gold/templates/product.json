@@ -162,6 +162,11 @@
                 "price_tVjtKg"
               ]
             },
+            "quick_facts": {
+              "type": "hx-facts",
+              "settings": {},
+              "blocks": {}
+            },
             "divider_VJhene": {
               "type": "_divider",
               "name": "t:names.divider",
@@ -273,6 +278,13 @@
               },
               "blocks": {}
             },
+            "size_request": {
+              "type": "hx-size-request",
+              "settings": {
+                "text": "Size sold out? Ask us on WhatsApp:"
+              },
+              "blocks": {}
+            },
             "payment_message": {
               "type": "hx-payment",
               "settings": {},
@@ -312,6 +324,20 @@
                 }
               },
               "block_order": []
+            },
+            "pair_offer": {
+              "type": "hx-pair",
+              "settings": {
+                "heading": "Complete your pair",
+                "products": [
+                  "raglan-hope-oversize-t-shirt",
+                  "black-wasted-doctor-sleeve",
+                  "oversized-t-shirt-estd-1978-invisible",
+                  "night-watcher-owl-oversized-t-shirt-for-men",
+                  "herostic-oversized-graphic-t-shirt-for-men-tribal-print"
+                ]
+              },
+              "blocks": {}
             },
             "delivery_facts": {
               "type": "hx-delivery",
@@ -385,13 +411,16 @@
           },
           "block_order": [
             "group_icgrde",
+            "quick_facts",
             "divider_VJhene",
             "judge_me_reviews_preview_badge_yTEiRA",
             "popup_link_B4YwbC",
             "variant_picker_R3rGDr",
             "product_inventory_zaaJae",
+            "size_request",
             "payment_message",
             "buy_buttons_eYQEYi",
+            "pair_offer",
             "delivery_facts",
             "details_accordion"
           ]

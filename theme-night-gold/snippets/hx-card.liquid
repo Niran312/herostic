@@ -34,17 +34,7 @@
 
   # Tags come from the product's own title, description and tags
   assign product_tags = product.tags | join: ' '
-  assign facts = product.title | append: ' ' | append: product.description | append: ' ' | append: product_tags | downcase
-  assign gsm = ''
-  assign weights = '160,180,190,200,210,220,240,260,280,300' | split: ','
-  for weight in weights
-    assign spaced = weight | append: ' gsm'
-    assign joined = weight | append: 'gsm'
-    if facts contains spaced or facts contains joined
-      assign gsm = weight
-      break
-    endif
-  endfor
+  assign facts = product.title | append: ' ' | append: product.description | append: ' ' | append: product_tags | strip_html | replace: '&nbsp;', ' ' | downcase
 
   assign off = 0
   if variant.compare_at_price > variant.price
@@ -65,6 +55,8 @@
     assign quick = true
   endif
 %}
+{% capture gsm %}{% render 'hx-gsm', facts: facts %}{% endcapture %}
+{% assign gsm = gsm | strip %}
 
 <article class="hx-card">
   <div class="hx-card__media">

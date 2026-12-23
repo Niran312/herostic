@@ -201,8 +201,8 @@ for (const [name, type] of [
   if (!customElements.get(name)) customElements.define(name, type);
 }
 
-/* Quick add from a size button */
-const addToCart = async (button) => {
+/* Adds variants in one request. The button shows as busy meanwhile */
+const addToCart = async (button, ids, done = text.added) => {
   if (button.getAttribute('aria-busy') === 'true') return;
   button.setAttribute('aria-busy', 'true');
   try {
@@ -211,7 +211,7 @@ const addToCart = async (button) => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
-        items: [{ id: Number(button.dataset.hxAdd), quantity: 1 }],
+        items: ids.map((id) => ({ id: Number(id), quantity: 1 })),
         sections: sections.length ? sections.join(',') : undefined,
       }),
     });
@@ -222,7 +222,7 @@ const addToCart = async (button) => {
     }
     const cart = await (await fetch(`${window.Shopify?.routes?.root ?? '/'}cart.js`)).json();
     document.dispatchEvent(
-      new CartAddEvent(cart, button.dataset.hxAdd, {
+      new CartAddEvent(cart, String(ids[0]), {
         source: 'hx-quick-add',
         itemCount: cart.item_count,
         sections: result.sections,
@@ -230,13 +230,33 @@ const addToCart = async (button) => {
     );
     const drawer = document.querySelector('cart-drawer-component');
     if (drawer?.open) drawer.open();
-    else toast(text.added);
+    else toast(done);
   } catch (error) {
     console.error(error);
     toast(text.error);
   } finally {
     button.removeAttribute('aria-busy');
   }
+};
+
+/* Complete your pair: the tee being viewed plus the suggested one */
+const addPair = (button) => {
+  const choice = button.closest('[data-hx-pair]')?.querySelector('[data-hx-pair-variant]');
+  const form = button.closest('.shopify-section, dialog')?.querySelector('product-form-component');
+  if (!choice || !form) return;
+  /* The address has the newest choice while the form is still updating */
+  const current =
+    new URL(window.location.href).searchParams.get('variant') || form.querySelector('input[name="id"]')?.value;
+  if (!current || form.querySelector('button[type="submit"]')?.disabled) {
+    toast(text.pairSoldOut);
+    return;
+  }
+  if (!choice.value) {
+    choice.focus();
+    toast(text.pairSize);
+    return;
+  }
+  addToCart(button, [current, choice.value], text.pairAdded);
 };
 
 const toggleWish = (handle) => {
@@ -256,7 +276,8 @@ document.addEventListener('click', (event) => {
   if (!button) return;
   const { hxWish, hxAdd, hxSide } = button.dataset;
   if (hxWish) toggleWish(hxWish);
-  else if (hxAdd) addToCart(button);
+  else if (hxAdd) addToCart(button, [hxAdd]);
+  else if ('hxPairAdd' in button.dataset) addPair(button);
   else if (hxSide) {
     document.body.classList.toggle('hx-backs', hxSide === 'back');
     for (const item of $$('[data-hx-side]')) item.setAttribute('aria-pressed', String(item.dataset.hxSide === hxSide));
@@ -288,7 +309,7 @@ window.addEventListener(
   (event) => {
     const target = event.target instanceof Element ? event.target : null;
     const control = target?.closest(
-      'product-form-component button[type="submit"], .accelerated-checkout-block, .sticky-add-to-cart__button'
+      'product-form-component button[type="submit"], .accelerated-checkout-block, .sticky-add-to-cart__button, [data-hx-pair-add]'
     );
     const scope = control?.closest('.shopify-section, dialog');
     const sizes = scope?.querySelector('fieldset[data-hx-choose]:not(:has(input:checked))');

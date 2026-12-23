@@ -8,6 +8,21 @@
  * ------------------------------------------------------------
  */
 {
+  "herostic": {
+    "cotton": "Cotton",
+    "cotton_full": "100% cotton",
+    "facts_label": "Quick facts",
+    "fit_oversized": "Oversized fit",
+    "fit_slim": "Slim fit",
+    "pair_add": "Add both to bag",
+    "pair_added": "Both tees added to bag",
+    "pair_choose_size": "Please choose a size for the second tee.",
+    "pair_size": "Size",
+    "pair_size_label": "Size for {{ product }}",
+    "pair_sold_out": "This size is sold out. Please choose another size.",
+    "size_request_link": "Ask about size {{ size }} on WhatsApp, opens in a new tab",
+    "size_request_message": "Hi {{ shop }}, is {{ product }} coming back in {{ size }}? {{ url }}"
+  },
   "accessibility": {
     "account": "Account",
     "active_filters": "Active filters:",

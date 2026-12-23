@@ -1,0 +1,57 @@
+{% doc %}
+  Quick facts about the tee: fit, fabric weight and cotton. They are read from the product's title, description and tags.
+
+  @example
+  {% content_for 'block', type: 'hx-facts', id: 'facts' %}
+{% enddoc %}
+
+{% liquid
+  assign product = closest.product
+  assign product_tags = product.tags | join: ' '
+  assign facts = product.title | append: ' ' | append: product.description | append: ' ' | append: product_tags | strip_html | replace: '&nbsp;', ' ' | downcase
+
+  assign fit = ''
+  if facts contains 'oversiz'
+    assign fit = 'herostic.fit_oversized' | t
+  elsif facts contains 'slim fit'
+    assign fit = 'herostic.fit_slim' | t
+  endif
+
+  assign cotton = ''
+  if facts contains '100% cotton' or facts contains '100% combed cotton'
+    assign cotton = 'herostic.cotton_full' | t
+  elsif facts contains 'cotton'
+    assign cotton = 'herostic.cotton' | t
+  endif
+%}
+{% capture gsm %}{% render 'hx-gsm', facts: facts %}{% endcapture %}
+{% assign gsm = gsm | strip %}
+
+{% if fit != '' or gsm != '' or cotton != '' %}
+  <ul
+    class="hx-facts"
+    aria-label="{{ 'herostic.facts_label' | t }}"
+    {{ block.shopify_attributes }}
+  >
+    {% if fit != '' %}
+      <li>{{ fit }}</li>
+    {% endif %}
+    {% if gsm != '' %}
+      <li>{{ gsm }} GSM</li>
+    {% endif %}
+    {% if cotton != '' %}
+      <li>{{ cotton }}</li>
+    {% endif %}
+  </ul>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Quick facts",
+  "tag": null,
+  "settings": [
+    { "type": "paragraph", "content": "Fit, fabric weight and cotton come from the product description. Facts that are not in the description are left out." }
+  ],
+  "presets": [{ "name": "Quick facts" }]
+}
+{% endschema %}

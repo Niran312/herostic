@@ -1,0 +1,122 @@
+{% doc %}
+  Suggests a second tee and adds it together with the one being viewed. The offer text comes from Theme settings > Herostic,
+  so the block disappears when the offer is cleared.
+
+  @example
+  {% content_for 'block', type: 'hx-pair', id: 'pair' %}
+{% enddoc %}
+
+{% liquid
+  assign product = closest.product
+  assign pair = null
+
+  # The first tee that can be bought, is not this one, and has at most one choice to make
+  if settings.hx_offer != blank and product.available
+    for candidate in block.settings.products
+      if candidate.id == product.id or candidate.available == false
+        continue
+      endif
+      assign choices = 0
+      for option in candidate.options_with_values
+        if option.values.size > 1
+          assign choices = choices | plus: 1
+          assign choice_index = forloop.index0
+        endif
+      endfor
+      if choices < 2 and candidate.requires_selling_plan == false
+        assign pair = candidate
+        assign pair_choices = choices
+        break
+      endif
+    endfor
+  endif
+%}
+
+{% if pair %}
+  {% assign select_id = 'HxPair-' | append: section.id | append: '-' | append: block.id %}
+  <div
+    class="hx-pair"
+    data-hx-pair
+    {{ block.shopify_attributes }}
+  >
+    <p class="hx-pair__head">
+      <b>{{ block.settings.heading | escape }}</b>
+      <span>{{ settings.hx_offer | escape }}</span>
+    </p>
+    <div class="hx-pair__tee">
+      {% if pair.featured_image %}
+        {{
+          pair.featured_image
+          | image_url: width: 240
+          | image_tag: loading: 'lazy', widths: '80, 160, 240', sizes: '80px', alt: ''
+        }}
+      {% endif %}
+      <div class="hx-pair__text">
+        <a href="{{ pair.url }}">{{ pair.title | escape }}</a>
+        <span>{{ pair.selected_or_first_available_variant.price | money }}</span>
+      </div>
+      {% if pair_choices == 0 %}
+        <input
+          type="hidden"
+          data-hx-pair-variant
+          value="{{ pair.selected_or_first_available_variant.id }}"
+        >
+      {% else %}
+        <label
+          class="visually-hidden"
+          for="{{ select_id }}"
+        >
+          {{- 'herostic.pair_size_label' | t: product: pair.title -}}
+        </label>
+        <select
+          id="{{ select_id }}"
+          data-hx-pair-variant
+          autocomplete="off"
+        >
+          <option value="">{{ 'herostic.pair_size' | t }}</option>
+          {% for variant in pair.variants %}
+            <option
+              value="{{ variant.id }}"
+              {% unless variant.available %}
+                disabled
+              {% endunless %}
+            >
+              {{- variant.options[choice_index] | escape -}}
+              {%- unless variant.available %} - {{ 'content.product_badge_sold_out' | t }}{% endunless -%}
+            </option>
+          {% endfor %}
+        </select>
+      {% endif %}
+    </div>
+    <button
+      type="button"
+      class="hx-btn hx-btn--line hx-pair__add"
+      data-hx-pair-add
+    >
+      {{- 'herostic.pair_add' | t -}}
+    </button>
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Complete your pair",
+  "tag": null,
+  "settings": [
+    { "type": "paragraph", "content": "Shows the first tee in the list that is in stock and is not the one being viewed. The offer text comes from Theme settings > Herostic. Clear it there and this block is hidden." },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Complete your pair"
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "Tees to suggest",
+      "limit": 10
+    }
+  ],
+  "presets": [{ "name": "Complete your pair" }]
+}
+{% endschema %}
