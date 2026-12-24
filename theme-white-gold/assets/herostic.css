@@ -162,6 +162,7 @@ body,
   scroll-snap-type: x proximity;
   scrollbar-width: none;
 }
+.hx-rail--two { grid-template-rows: auto auto; row-gap: clamp(1.25rem, 2.2vw, 2rem); }
 .hx-rail::-webkit-scrollbar { display: none; }
 .hx-rail > * { scroll-snap-align: start; }
 .hx-card { position: relative; width: 100%; min-width: 0; }

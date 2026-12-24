@@ -1,6 +1,6 @@
 {% comment %}
   Section contract.
-  One tab per collection. Each tab shows a wide board and a sideways row of its products.
+  One tab per collection. Each tab shows a wide board and one or two sideways rows of its products.
   @example
   <!-- Under the good to know strip in templates/index.json -->
 {% endcomment %}
@@ -48,7 +48,8 @@
           product: block.settings.product,
           photo_number: block.settings.photo_number,
           position: block.settings.position,
-          limit: section.settings.limit
+          limit: section.settings.limit,
+          two_rows: section.settings.two_rows
         %}
       </div>
     {% endfor %}
@@ -60,7 +61,8 @@
   "name": "Herostic product tabs",
   "max_blocks": 6,
   "settings": [
-    { "type": "range", "id": "limit", "label": "Products per tab", "min": 4, "max": 16, "step": 4, "default": 8 },
+    { "type": "range", "id": "limit", "label": "Products per tab", "min": 4, "max": 16, "step": 4, "default": 16 },
+    { "type": "checkbox", "id": "two_rows", "label": "Two rows of products", "default": true, "info": "Both rows scroll together. A tab with 4 products or fewer keeps one row." },
     { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" }
   ],
   "blocks": [

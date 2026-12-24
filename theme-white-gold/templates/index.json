@@ -161,7 +161,8 @@
         "sports"
       ],
       "settings": {
-        "limit": 8,
+        "limit": 16,
+        "two_rows": true,
         "color_scheme": "scheme-1"
       }
     },

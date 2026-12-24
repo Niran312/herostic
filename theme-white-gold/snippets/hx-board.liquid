@@ -9,6 +9,7 @@
   @param {number} [photo_number] - Which of the product's photos to use. Defaults to 1
   @param {number} [position] - Photo height position in percent. Defaults to 20
   @param {number} [limit] - How many products to show. Defaults to 8
+  @param {boolean} [two_rows] - Stacks the products in two rows that scroll together
 
   @example
   {% render 'hx-board', collection: section.settings.collection, limit: 8 %}
@@ -44,7 +45,7 @@
 {% if collection.products.size > 0 %}
   <div class="hx-wrap">
     <div
-      class="hx-rail"
+      class="hx-rail{% if two_rows and collection.products.size > 4 %} hx-rail--two{% endif %}"
       tabindex="0"
       role="region"
       aria-label="{{ title | escape }}"
