@@ -281,7 +281,7 @@ class HxSizeChart extends HTMLElement {
   }
 }
 
-/* Product description rows: they slide open from top to bottom, one at a time */
+/* Product description rows: they slide open from top to bottom and closed from bottom to top, one at a time */
 const slideRow = (row, opening) => {
   const body = row.querySelector('.hx-info__body');
   // Part way when a row is tapped again before it has finished. A closed row still reports its full height
@@ -290,8 +290,8 @@ const slideRow = (row, opening) => {
   delete row.dataset.closing;
   if (opening) row.open = true;
   else row.dataset.closing = '';
-  const shut = { height: `${opening ? height : 0}px`, paddingBlock: '0px', opacity: 0, translate: '0 -16px', overflow: 'hidden' };
   const { paddingTop, paddingBottom } = getComputedStyle(body);
+  const shut = { height: `${opening ? height : 0}px`, paddingBlock: '0px', opacity: 0, translate: '0 -16px', overflow: 'hidden' };
   const full = {
     height: `${opening ? body.offsetHeight : height}px`,
     paddingBlock: `${paddingTop} ${paddingBottom}`,
@@ -299,9 +299,11 @@ const slideRow = (row, opening) => {
     translate: '0 0',
     overflow: 'hidden',
   };
-  const slide = body.animate(opening ? [shut, full] : [full, shut], {
+  // Closing plays the opening backwards
+  const slide = body.animate([shut, full], {
     duration: calm.matches ? 0 : 450,
     easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+    direction: opening ? 'normal' : 'reverse',
     fill: opening ? 'none' : 'forwards',
   });
   if (opening) return;
@@ -319,14 +321,16 @@ document.addEventListener('click', (event) => {
   const row = summary.parentElement;
   const isOpen = (item) => item.open && !('closing' in item.dataset);
   const others = $$('details', row.parentElement).filter((item) => item !== row && isOpen(item));
-  const top = summary.getBoundingClientRect().top;
+  const header = parseFloat(getComputedStyle(document.body).getPropertyValue('--header-height')) || 60;
+  const highest = Math.min(summary.getBoundingClientRect().top, header + 16);
   slideRow(row, !isOpen(row));
   for (const other of others) slideRow(other, false);
   if (!others.length) return;
-  // The tapped row stays in place while a row above it closes
+  // The tapped row moves up as a row above it closes, but never under the header
   const end = performance.now() + 550;
   const hold = () => {
-    scrollBy({ top: summary.getBoundingClientRect().top - top, behavior: 'instant' });
+    const { top } = summary.getBoundingClientRect();
+    if (top < highest) scrollBy({ top: top - highest, behavior: 'instant' });
     if (performance.now() < end) requestAnimationFrame(hold);
   };
   requestAnimationFrame(hold);
