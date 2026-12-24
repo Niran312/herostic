@@ -27,6 +27,16 @@
 {%- liquid
   assign selected_product = closest.product
   assign selected_variant_media = selected_product.selected_or_first_available_variant.featured_media
+  assign gallery_size = selected_product.media.size
+  for media in selected_product.media
+    capture is_chart
+      render 'hx-is-chart', media: media
+    endcapture
+    assign is_chart = is_chart | strip
+    if is_chart == 'yes'
+      assign gallery_size = gallery_size | minus: 1
+    endif
+  endfor
   assign first_3d_model = selected_product.media | where: 'media_type', 'model' | first
 
   if block_settings.hide_variants
@@ -69,7 +79,7 @@
 
   assign render_slideshow_arrows = false
 
-  if selected_product.media.size <= 1
+  if gallery_size <= 1
     assign slideshow_class = 'product-media-gallery__slideshow--single-media slideshow--single-media'
   else
     assign slideshow_class = ''
@@ -117,6 +127,22 @@
     endfor
   else
     assign sorted_media = selected_product.media
+  endif
+
+  # Herostic: size chart pictures show only in the size chart, not with the photos
+  assign photos_only = '' | split: ','
+  for media in sorted_media
+    capture is_chart
+      render 'hx-is-chart', media: media
+    endcapture
+    assign is_chart = is_chart | strip
+    if is_chart != 'yes'
+      assign found_media = sorted_media | where: 'id', media.id
+      assign photos_only = photos_only | concat: found_media
+    endif
+  endfor
+  if photos_only.size > 0
+    assign sorted_media = photos_only
   endif
   assign has_image_drop = sorted_media | has: 'media_type', 'image'
 

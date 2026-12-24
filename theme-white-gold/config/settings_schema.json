@@ -109,6 +109,12 @@
         "label": "Payment message, small line"
       },
       {
+        "type": "textarea",
+        "id": "hx_chart_photos",
+        "label": "Size chart pictures to hide",
+        "info": "One file name per line. These pictures are left out of the product photos. A photo whose description says size chart is hidden too."
+      },
+      {
         "type": "checkbox",
         "id": "hx_choose_size",
         "label": "Ask shoppers to choose a size",

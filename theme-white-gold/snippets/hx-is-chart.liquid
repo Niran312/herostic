@@ -1,0 +1,27 @@
+{%- doc -%}
+  Outputs "yes" when a product photo is a size chart picture, so it can be left out of the photos.
+  A photo counts when its file name is listed in Theme settings > Herostic, or its description (alt text) says "size chart".
+
+  @param {object} media - Product media
+
+  @example
+  {% render 'hx-is-chart', media: media %}
+{%- enddoc -%}
+
+{%- liquid
+  assign alt = media.alt | downcase
+  if alt contains 'size chart'
+    echo 'yes'
+  elsif media.preview_image
+    assign path = media.preview_image | image_url | split: '?' | first
+    assign file = path | split: '/' | last | downcase
+    assign names = settings.hx_chart_photos | downcase | newline_to_br | strip_newlines | split: '<br />'
+    for name in names
+      assign wanted = name | strip
+      if wanted != '' and wanted == file
+        echo 'yes'
+        break
+      endif
+    endfor
+  endif
+-%}
