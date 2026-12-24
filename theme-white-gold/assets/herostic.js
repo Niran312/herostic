@@ -244,6 +244,10 @@ class HxSizeChart extends HTMLElement {
       if (event.target.closest('[data-hx-chart-pick]')) this.pick();
     }, { signal });
     this.addEventListener('change', () => this.paint(), { signal });
+    // The link beside the word "Size" belongs to the size picker, and opens this panel
+    this.root.addEventListener('click', (event) => {
+      if (event.target.closest('[data-hx-size-link]')) this.querySelector('[data-hx-chart-open]').click();
+    }, { signal });
   }
 
   disconnectedCallback() {
@@ -254,9 +258,12 @@ class HxSizeChart extends HTMLElement {
     return $$('tbody input[type="radio"]', this);
   }
 
+  get root() {
+    return this.closest('.quick-add-modal, .shopify-section') ?? document;
+  }
+
   get pageSizes() {
-    const root = this.closest('.quick-add-modal, .shopify-section') ?? document;
-    return $$('variant-picker input[type="radio"]', root);
+    return $$('variant-picker input[type="radio"]', this.root);
   }
 
   sync() {

@@ -79,8 +79,7 @@
       aria-haspopup="dialog"
       data-hx-chart-open
     >
-      {{- block.settings.label | escape -}}
-      {{- 'icon-external.svg' | inline_asset_content -}}
+      Size chart
     </button>
 
     <dialog
@@ -324,7 +323,6 @@
   "name": "Size chart",
   "tag": null,
   "settings": [
-    { "type": "text", "id": "label", "label": "Button text", "default": "Size chart" },
     { "type": "header", "content": "Measurements in inches" },
     { "type": "paragraph", "content": "One size per line: size, garment chest all round, length, sleeve. Example: S, 40, 26, 9. Centimetres are worked out for you. An empty chart shows an Ask on WhatsApp button instead." },
     { "type": "textarea", "id": "oversized", "label": "Oversized tees", "default": "S, 40, 26, 9\nM, 42, 27, 9.5\nL, 44, 28, 10\nXL, 46, 29, 10.5" },

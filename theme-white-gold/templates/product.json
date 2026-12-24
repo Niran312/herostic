@@ -186,7 +186,6 @@
             "size_chart": {
               "type": "hx-size-chart",
               "settings": {
-                "label": "Size chart",
                 "oversized": "S, 40, 26, 9\nM, 42, 27, 9.5\nL, 44, 28, 10\nXL, 46, 29, 10.5",
                 "full_sleeve": "",
                 "slim": "",

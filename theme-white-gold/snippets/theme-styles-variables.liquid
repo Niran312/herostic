@@ -47,6 +47,12 @@
       assign rendered_fonts = rendered_fonts | append: primary_font_face_id
     endunless
 
+    # Medium weight, for product names and labels that should not look bold
+    assign primary_font_medium = primary_font | font_modify: 'weight', '500'
+    if primary_font_medium
+      echo primary_font_medium | font_face: font_display: 'swap'
+    endif
+
     unless rendered_fonts contains primary_font_bold_face_id
       echo primary_font_bold | font_face: font_display: 'swap'
       assign rendered_fonts = rendered_fonts | append: primary_font_bold_face_id

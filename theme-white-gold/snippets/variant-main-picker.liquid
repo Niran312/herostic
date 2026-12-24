@@ -97,6 +97,17 @@
                 <span class="variant-option__swatch-value">{{ product_option.selected_value }}</span>
               {%- endif %}
             </legend>
+            {% if option_key == 'size' %}
+              {% # Shown only on pages that have the size chart block, whose panel it opens %}
+              <button
+                type="button"
+                class="hx-size-link"
+                aria-haspopup="dialog"
+                data-hx-size-link
+              >
+                Size chart
+              </button>
+            {% endif %}
             {%- for product_option_value in product_option.values -%}
               {% if product_option_value.size > longest_value and option_id_attribute %}
                 {% assign longest_value = product_option_value.size %}
