@@ -89,7 +89,7 @@
                       </span>
                     </span>
                     <span class="hx-account__order hx-account__order--end">
-                      <b>{{ order.total_price | money }}</b>
+                      <b>{{ order.total_price | money_without_trailing_zeros | replace: 'Rs. ', '₹' }}</b>
                       <span class="hx-account__status">
                         {%- if order.cancelled -%}
                           Cancelled

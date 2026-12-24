@@ -15,7 +15,7 @@
           class="cart-totals__original-value cart-secondary-typography"
           data-testid="cart-subtotal-value"
         >
-          {{- cart.items_subtotal_price | money -}}
+          {{- cart.items_subtotal_price | money_without_trailing_zeros | replace: 'Rs. ', '₹' -}}
         </span>
       </span>
       <ul
@@ -30,7 +30,7 @@
               {{ discount.title | escape }}
             </span>
             <span class="cart-discounts__value cart-secondary-typography"
-              >-{{ discount.total_allocated_amount | money -}}
+              >-{{ discount.total_allocated_amount | money_without_trailing_zeros | replace: 'Rs. ', '₹' -}}
             </span>
           </li>
         {%- endfor -%}
@@ -221,9 +221,9 @@
 
   {%- liquid
     if settings.currency_code_enabled_cart_total
-      assign total_price = cart.total_price | money_with_currency
+      assign total_price = cart.total_price | money_with_currency | replace: 'Rs. ', '₹'
     else
-      assign total_price = cart.total_price | money
+      assign total_price = cart.total_price | money_without_trailing_zeros | replace: 'Rs. ', '₹'
     endif
   -%}
 

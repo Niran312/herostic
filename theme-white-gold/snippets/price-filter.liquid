@@ -35,7 +35,9 @@
     >
       <span class="facets__label">{{ filter.label }}</span>
       <facet-status-component class="facets__status">
-        <template ref="moneyFormat">{{ shop.money_format }}</template>
+        {% # Whole rupees with the ₹ sign, the same as every other price %}
+        {% assign money_format = shop.money_format | replace: 'Rs. ', '₹' | replace: 'amount}', 'amount_no_decimals}' %}
+        <template ref="moneyFormat">{{ money_format }}</template>
 
         <span
           class="hide-when-empty"
@@ -45,16 +47,16 @@
         >
           {%- if filter.min_value.value != null or filter.max_value.value != null %}
             {%- if filter.min_value.value != null and filter.max_value.value != null %}
-              {{- filter.min_value.value | money | strip_html -}}
+              {{- filter.min_value.value | money_without_trailing_zeros | replace: 'Rs. ', '₹' | strip_html -}}
               –
-              {{- filter.max_value.value | money | strip_html -}}
+              {{- filter.max_value.value | money_without_trailing_zeros | replace: 'Rs. ', '₹' | strip_html -}}
             {%- elsif filter.min_value.value != null -%}
-              {{ filter.min_value.value | money | strip_html }}–{{ filter.range_max | money | strip_html }}
+              {{ filter.min_value.value | money_without_trailing_zeros | replace: 'Rs. ', '₹' | strip_html }}–{{ filter.range_max | money_without_trailing_zeros | replace: 'Rs. ', '₹' | strip_html }}
 
             {%- elsif filter.max_value.value != null -%}
-              {{- 0 | money | strip_html -}}
+              {{- 0 | money_without_trailing_zeros | replace: 'Rs. ', '₹' | strip_html -}}
               –
-              {{- filter.max_value.value | money | strip_html -}}
+              {{- filter.max_value.value | money_without_trailing_zeros | replace: 'Rs. ', '₹' | strip_html -}}
             {%- endif -%}
           {%- endif -%}
         </span>
@@ -80,7 +82,7 @@
           {%- endif %}
         "
         id="facet-inputs-{{ filter.param_name | escape | replace: '.', '-' }}"
-        data-money-format="{{ shop.money_format | strip_html }}"
+        data-money-format="{{ money_format | strip_html }}"
         data-currency="{{ localization.country.currency.iso_code }}"
         on:change="/updatePriceFilterAndResults"
       >
@@ -94,7 +96,7 @@
                 name="{{ filter.min_value.param_name }}"
                 id="{{ filter.label | escape }}-GTE-{{ id_prefix }}"
                 {%- if filter.min_value.value -%}
-                  value="{{ filter.min_value.value | money_without_currency }}"
+                  value="{{ filter.min_value.value | money_without_currency | remove: '.00' }}"
                 {%- endif -%}
                 type="text"
                 inputmode="decimal"
@@ -122,11 +124,11 @@
                 name="{{ filter.max_value.param_name }}"
                 id="{{ filter.label | escape }}-LTE-{{ id_prefix }}"
                 {%- if filter.max_value.value -%}
-                  value="{{ filter.max_value.value | money_without_currency }}"
+                  value="{{ filter.max_value.value | money_without_currency | remove: '.00' }}"
                 {%- endif -%}
                 type="text"
                 inputmode="decimal"
-                placeholder="{{ filter.range_max | money_without_currency }}"
+                placeholder="{{ filter.range_max | money_without_currency | remove: '.00' }}"
                 data-min="{{ max_input_min_value | money_without_currency }}"
                 data-max="{{ filter.range_max | money_without_currency }}"
                 ref="maxInput"
@@ -151,7 +153,7 @@
             {%- endif %}
           "
         >
-          {%- assign formatted_highest_price = filter.range_max | money -%}
+          {%- assign formatted_highest_price = filter.range_max | money_without_trailing_zeros | replace: 'Rs. ', '₹' -%}
           {{ 'content.price_filter_html' | t: price: formatted_highest_price }}
         </div>
 

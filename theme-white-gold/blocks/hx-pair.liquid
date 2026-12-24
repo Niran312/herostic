@@ -53,7 +53,7 @@
       {% endif %}
       <div class="hx-pair__text">
         <a href="{{ pair.url }}">{{ pair.title | escape }}</a>
-        <span>{{ pair.selected_or_first_available_variant.price | money }}</span>
+        <span>{{ pair.selected_or_first_available_variant.price | money_without_trailing_zeros | replace: 'Rs. ', '₹' }}</span>
       </div>
       {% if pair_choices == 0 %}
         <input
