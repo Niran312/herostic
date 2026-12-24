@@ -5,15 +5,7 @@
   {% content_for 'block', type: 'hx-payment', id: 'payment' %}
 {% enddoc %}
 
-{% if settings.hx_payment != blank %}
-  <p
-    class="hx-cart-pay"
-    {{ block.shopify_attributes }}
-  >
-    {% render 'hx-icon', name: 'truck' %}
-    <span>{{ settings.hx_payment | escape }}</span>
-  </p>
-{% endif %}
+{% render 'hx-pay-message', attributes: block.shopify_attributes %}
 
 {% schema %}
 {

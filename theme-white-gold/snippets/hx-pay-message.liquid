@@ -1,0 +1,23 @@
+{% doc %}
+  Payment message for the product page and the cart. The text comes from Theme settings > Herostic.
+
+  @param {string} [attributes] - Theme editor attributes of the block that shows it
+
+  @example
+  {% render 'hx-pay-message' %}
+{% enddoc %}
+
+{% if settings.hx_payment != blank %}
+  <p
+    class="hx-cart-pay"
+    {{ attributes }}
+  >
+    {% render 'hx-icon', name: 'card' %}
+    <span>
+      <b>{{ settings.hx_payment | escape }}</b>
+      {% if settings.hx_payment_note != blank %}
+        <small>{{ settings.hx_payment_note | escape }}</small>
+      {% endif %}
+    </span>
+  </p>
+{% endif %}

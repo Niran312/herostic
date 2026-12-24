@@ -257,14 +257,15 @@
   </div>
 </div>
 
-{% if settings.hx_offer != blank and cart.item_count == 1 %}
-  <p class="hx-cart-note"><b>{{ settings.hx_offer | escape }}</b></p>
-{% endif %}
-{% if settings.hx_payment != blank and cart.item_count > 0 %}
-  <p class="hx-cart-pay">
-    {% render 'hx-icon', name: 'truck' %}
-    <span>{{ settings.hx_payment | escape }}</span>
+{% if settings.hx_offer != blank and settings.hx_offer_nudge != blank and cart.item_count == 1 %}
+  <p class="hx-cart-nudge">
+    {% render 'hx-icon', name: 'tag' %}
+    <b>{{ settings.hx_offer_nudge | escape }}</b>
+    <a href="{{ routes.all_products_collection_url }}">Add a tee</a>
   </p>
+{% endif %}
+{% if cart.item_count > 0 %}
+  {% render 'hx-pay-message' %}
 {% endif %}
 
 <div class="cart__ctas">

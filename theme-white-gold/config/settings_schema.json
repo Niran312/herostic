@@ -89,13 +89,24 @@
         "type": "text",
         "id": "hx_offer",
         "label": "Offer",
-        "info": "Shown in the top strip, on product pages and in the cart. Clear it when the discount ends in Shopify."
+        "info": "Shown in the top strip and on product pages. Clear it when the discount ends in Shopify. That also hides the cart message below."
+      },
+      {
+        "type": "text",
+        "id": "hx_offer_nudge",
+        "label": "Cart message with 1 tee",
+        "info": "Shown in the cart when it holds one item. Must match the discount in Shopify."
       },
       {
         "type": "text",
         "id": "hx_payment",
         "label": "Payment message",
-        "info": "Shown on product pages and in the cart."
+        "info": "Shown on product pages and in the cart. Only promise what checkout really charges."
+      },
+      {
+        "type": "text",
+        "id": "hx_payment_note",
+        "label": "Payment message, small line"
       },
       {
         "type": "checkbox",

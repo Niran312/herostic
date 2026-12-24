@@ -702,7 +702,6 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
   outline: 2px solid var(--color-primary);
   outline-offset: 8px;
 }
-.hx-cart-note { margin: 0; text-align: center; }
 
 /* The "selected" fill only slides away once a size is checked, so hide it while none is */
 .variant-option--buttons[data-hx-choose]:not(:has(:checked)) .variant-option__button-label__pill { display: none; }
@@ -807,6 +806,12 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
 
 /* Payment message above the checkout button */
 .hx-cart-pay { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.75rem; margin: 0; padding: 0.8rem 1rem; border: 1px solid var(--hx-accent); border-radius: var(--hx-radius); color: var(--hx-ink); font-weight: 700; line-height: 1.4; }
+.hx-cart-pay b, .hx-cart-pay small { display: block; }
+.hx-cart-pay b, .hx-cart-nudge b { text-wrap: balance; }
+.hx-cart-pay small { font-size: 0.875rem; font-weight: 400; }
+.hx-cart-nudge { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; margin: 0; padding: 0.5rem 1rem; border-radius: var(--hx-radius); background: var(--hx-gold); color: var(--hx-night); line-height: 1.4; }
+.hx-cart-nudge svg { width: 24px; height: 24px; fill: none; stroke: currentcolor; stroke-width: 1.7; }
+.hx-cart-nudge a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .hx-cart-pay svg { width: 24px; height: 24px; fill: none; stroke: currentcolor; stroke-width: 1.7; color: var(--hx-link); }
 
 /* Judge.me's review form is a white pop-up, so its boxes need dark text instead of the theme's light text */
