@@ -48,6 +48,16 @@
   endfor
 
   assign rows = chart | strip | newline_to_br | strip_newlines | split: '<br />'
+
+  # A tee with its own line in "Tees with their own chart" uses that instead
+  assign own_charts = block.settings.own | strip | newline_to_br | strip_newlines | split: '<br />'
+  for own_chart in own_charts
+    assign parts = own_chart | split: ':'
+    assign handle = parts[0] | strip
+    if handle == product.handle
+      assign rows = parts[1] | strip | split: '|'
+    endif
+  endfor
   assign uid = block.id | append: '-' | append: product.id
   assign fits = 'oversized,regular,slim' | split: ','
   assign number = settings.hx_whatsapp | remove: ' ' | remove: '-' | remove: '+'
@@ -320,7 +330,8 @@
     { "type": "textarea", "id": "oversized", "label": "Oversized tees", "default": "S, 40, 26, 9\nM, 42, 27, 9.5\nL, 44, 28, 10\nXL, 46, 29, 10.5" },
     { "type": "textarea", "id": "full_sleeve", "label": "Full sleeve and doctor sleeve tees", "info": "Used when the product type has the words full sleeve." },
     { "type": "textarea", "id": "slim", "label": "Slim fit tees", "info": "Used when the description says slim fit." },
-    { "type": "textarea", "id": "other", "label": "All other tees" }
+    { "type": "textarea", "id": "other", "label": "All other tees" },
+    { "type": "textarea", "id": "own", "label": "Tees with their own chart", "info": "One tee per line: the last part of its web address, a colon, then its sizes with | between them. Example: my-tee: S, 40, 26, 9 | M, 42, 27, 9.5" }
   ],
   "presets": [{ "name": "Size chart" }]
 }
