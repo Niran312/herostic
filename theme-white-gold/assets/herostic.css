@@ -506,10 +506,11 @@ body,
 .hx-facts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
 .hx-facts li { padding: 0.3rem 0.7rem; border-radius: var(--hx-radius); background: var(--hx-soft); color: var(--hx-ink); font-size: 0.9375rem; font-weight: 600; line-height: 1.35; }
 .hx-notify { display: block; width: 100%; }
-.hx-notify__line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; margin: 0; color: var(--hx-ink); }
+.hx-notify__line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.4rem; margin: 0; font-size: clamp(0.8125rem, 3.5vw, 1rem); color: var(--hx-ink); }
 .hx-notify__line .hx-ic { flex: none; }
 .hx-notify__line button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--hx-link); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.hx-notify__box.dialog-modal { width: min(92vw, 420px); height: fit-content; max-height: 90dvh; margin: auto; padding: 0; border-radius: var(--hx-radius); background: var(--hx-bg); color: var(--hx-text); }
+.hx-notify__box.dialog-modal { inset: 0; width: min(92vw, 420px); height: fit-content; max-height: 90dvh; margin: auto; padding: 0; border-radius: var(--hx-radius); background: var(--hx-bg); color: var(--hx-text); }
+.hx-notify__box.dialog-modal[open]:not(.dialog-closing) { animation-name: modalSlideInTop; } /* the default one moves the box to the top */
 .hx-notify__close { position: absolute; top: 0.4rem; right: 0.4rem; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--hx-grey); cursor: pointer; }
 .hx-notify__close svg { width: 22px; height: 22px; fill: none; stroke: currentcolor; stroke-width: 2.4; }
 .hx-notify fieldset { min-width: 0; margin: 0; padding: 1.1rem 1.25rem 1.5rem; border: 0; background: var(--hx-soft); }
