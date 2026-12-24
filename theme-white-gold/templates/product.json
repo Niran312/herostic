@@ -224,7 +224,7 @@
               "type": "hx-size-request",
               "settings": {
                 "text": "Size not available?",
-                "link": "Notify Me When Available"
+                "link": "Notify us when available"
               },
               "blocks": {}
             },
