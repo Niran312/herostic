@@ -1187,3 +1187,82 @@ button[aria-busy='true']::after { position: absolute; inset: 0; width: 18px; hei
   [class*='page-width-'] .product-details .text-block h1 { font-size: 1.375rem; }
   [class*='page-width-'] .product-details :is(.price, .price-item--sale) { font-size: 1.25rem; }
 }
+
+/*
+ * One text scale for every page. Change a size here and it changes everywhere.
+ * Only the banners and the price tiles on the home page stay extra bold.
+ */
+:root {
+  --t-page: clamp(1.5rem, 2.4vw, 2rem);         /* page title */
+  --t-section: clamp(1.25rem, 1.8vw, 1.625rem); /* section heading */
+  --t-sub: 1.125rem;                            /* heading inside a card or step */
+  --t-card: 0.875rem;                           /* tee name in a grid */
+}
+@media screen and (min-width: 990px) {
+  :root { --t-card: 0.9375rem; }
+}
+
+/* Page titles */
+[class*='page-width-'] :is(.hx-h1, .hx-terms h1, .cart-title h1, .search-results__title, main .text-block h1),
+[class*='page-width-'] main .section:has(search-page-input-component) .text-block :is(h1, h2, h3) { color: var(--hx-ink); font-size: var(--t-page); font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+
+/* Section headings */
+[class*='page-width-'] :is(.hx-h2, .hx-fit__text h2, .main-collection-grid__empty-title, .main-collection-grid__title, .facets--filters-title, .facets-drawer__title, .cart-drawer__heading),
+[class*='page-width-'] main .text-block:not(.product-details *) :is(h2, h3, h4),
+[class*='page-width-'] main .text-block.h4:not(.product-details *) p { color: var(--hx-ink); font-size: var(--t-section); font-weight: 700; line-height: 1.25; letter-spacing: -0.005em; }
+
+/* Headings inside cards, steps and the footer */
+[class*='page-width-'] :is(.hx-terms__step h2, .hx-spec dt, .hx-account__title h2, .hx-foot__group summary) { font-size: var(--t-sub); font-weight: 700; line-height: 1.3; }
+[class*='page-width-'] .hx-account__perks b { font-size: 1rem; }
+.hx-terms__step h2 span { font-weight: 700; }
+
+/* Tee grids match the product page: medium name, bold price */
+.hx-card .hx-card__title { font-size: var(--t-card); font-weight: 500; }
+.hx-card .hx-card__kind { overflow: hidden; font-size: 0.8125rem; text-overflow: ellipsis; white-space: nowrap; }
+.hx-card .hx-price { gap: 0 0.4rem; margin-top: 0.15rem; font-size: 1rem; font-weight: 700; }
+.hx-card .hx-price :is(s, .hx-off) { font-size: 0.8125rem; }
+.hx-card .hx-tag { font-size: 0.75rem; font-weight: 500; }
+
+/* Buttons and intro text are one size */
+.hx-btn { min-height: 48px; font-size: 1rem; }
+[class*='page-width-'] .hx-contact__intro > p, .hx-split p, .hx-review .hx-review__body { font-size: 1rem; }
+[class*='page-width-'] main .button:not(.product-details *, .sticky-add-to-cart *) { min-height: 48px; padding-block: 0.75rem; }
+
+/* Reviews on the home page */
+[class*='page-width-'] .hx-reviews__average b { font-size: 2.25rem; }
+.hx-review .hx-review__stars { font-size: 1.0625rem; }
+.hx-review :is(.hx-review__author, .hx-review__product) { font-size: 0.875rem; }
+
+/* Phone menu, search box and filters */
+.menu-drawer .menu-drawer__menu-item--mainlist { color: var(--hx-ink); font-size: 1.125rem; font-weight: 500; }
+.menu-drawer .menu-drawer__menu-item--child { font-size: 1rem; }
+[class*='page-width-'] .predictive-search-results__card--product .resource-card__content { color: var(--hx-ink); font-size: var(--t-card); font-weight: 500; line-height: 1.35; }
+.predictive-search-results__card--product .price__sale:not(.price__hidden) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.4rem; }
+.predictive-search-results__card--product .price-item__group:has(.price-item--sale) { order: -1; }
+[class*='page-width-'] .predictive-search-results__card--product :is(.price, .price-item--sale) { color: var(--hx-ink); font-size: 1rem; font-weight: 700; }
+.predictive-search-results__card--product :is(.compare-at-price, .hx-price-off) { margin: 0; font-size: 0.8125rem; font-weight: 400; }
+.predictive-search-results__card--product .hx-price-off { font-weight: 700; }
+[class*='page-width-'] :is(.facets, .facets-block-wrapper) { --color-foreground-muted: rgb(var(--color-foreground-rgb) / 0.8); }
+[class*='page-width-'] :is(.checkbox__label-text, .products-count-wrapper, .price-facet__highest-price, .price-facet__separator) { color: rgb(var(--color-foreground-rgb) / 0.8); opacity: 1; }
+
+/* Cart */
+[class*='page-width-'] .cart-totals__total :is(.cart-totals__total-label, .cart-totals__total-value) { color: var(--hx-ink); font-weight: 700; }
+.hx-cart-pay { width: 100%; border-color: var(--hx-line); font-size: 0.875rem; }
+.hx-cart-pay b { font-weight: 500; }
+.hx-cart-pay small { color: var(--hx-grey); font-size: 0.8125rem; }
+
+/* Judge.me reviews on the product page: black and square, not the app's green */
+:root { --jdgm-primary-color: #121212 !important; --jdgm-star-color: #c08a1e !important; --jdgm-reviewer-name-color: #121212 !important; --jdgm-paginate-color: #121212 !important; }
+.jdgm-widget .jdgm-star.jdgm-star { color: #c08a1e; }
+.jdgm-widget :is(.jm-review-widget, .jm-review-item) { --jm-review-widget-star-and-histogram-color: #c08a1e !important; --jm-review-widget-button-color: #121212 !important; --jm-widget-primary-color: #121212 !important; --jm-widget-border-radius: 0px !important; --jm-review-widget-lighter-text-color: #666 !important; }
+.jdgm-widget .jm-review-widget :is(button, select, [class*='select'], [class*='dropdown']) { border-radius: 0; }
+.jdgm-widget .jm-review-widget-header__title { --text-size: 1.25rem !important; --text-weight: 700 !important; font-size: 1.25rem; font-weight: 700; }
+.jdgm-preview-badge { font-size: 0.875rem; }
+
+/* Bold text pasted inside a heading stays as bold as the heading */
+[class*='page-width-'] main :is(h1, h2, h3, h4) :is(b, strong) { font-weight: inherit; }
+[class*='page-width-'] main .main-collection-grid__title { margin-inline: 0; }
+
+/* All collections: photos share one shape so the names line up */
+.collection-card .collection-card__image { aspect-ratio: 4 / 5; overflow: hidden; }
+.collection-card .collection-card__image > * { width: 100%; height: 100%; object-fit: cover; }
