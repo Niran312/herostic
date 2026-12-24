@@ -1016,10 +1016,10 @@ button[aria-busy='true']::after { position: absolute; inset: 0; width: 18px; hei
 .hx-chart__fits { display: grid; grid-template-columns: 1fr 1fr; }
 .hx-chart__fits > * + * { border-left: 1px solid var(--hx-line); }
 .hx-figure { width: 100%; max-width: 230px; height: auto; }
-.hx-figure__body { fill: #c9c9c9; }
-.hx-figure__limb { fill: none; stroke: #c9c9c9; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
-.hx-figure__tee { fill: #6aabaa; stroke: #2f5f60; stroke-width: 0.8; stroke-linejoin: round; }
-.hx-figure__sleeve { fill: #4f9fa2; }
+.hx-figure__body { fill: #e9e6e1; }
+.hx-figure__limb { fill: none; stroke: #e9e6e1; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+.hx-figure__tee { fill: #b3b6ba; stroke: #5c6066; stroke-width: 0.8; stroke-linejoin: round; }
+.hx-figure__sleeve { fill: #a0a4a9; }
 .hx-measure { display: block; width: 100%; max-width: 400px; height: auto; margin: 0 auto; padding: 1.5rem 1rem; }
 .hx-measure path { fill: none; stroke: var(--hx-ink); stroke-width: 1.5; stroke-linejoin: round; }
 .hx-measure .hx-measure__seam { stroke-width: 1; opacity: 0.55; }
