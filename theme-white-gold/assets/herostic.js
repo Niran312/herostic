@@ -1,5 +1,5 @@
 /*
- * Herostic behaviour: banner, tabs, fit slider, quick size add, wishlist and loading signs.
+ * Herostic behaviour: banner, tabs, fit slider, size chart, quick size add, wishlist and loading signs.
  * Cart changes go through Shopify's cart API and the theme's own cart event.
  */
 import { CartAddEvent } from '@theme/events';
@@ -234,11 +234,59 @@ class HxCompare extends HTMLElement {
   }
 }
 
+/* Size chart: a size picked in the panel is also picked on the page */
+class HxSizeChart extends HTMLElement {
+  connectedCallback() {
+    this.abort = new AbortController();
+    const { signal } = this.abort;
+    this.addEventListener('click', (event) => {
+      if (event.target.closest('[data-hx-chart-open]')) this.sync();
+      if (event.target.closest('[data-hx-chart-pick]')) this.pick();
+    }, { signal });
+    this.addEventListener('change', () => this.paint(), { signal });
+  }
+
+  disconnectedCallback() {
+    this.abort?.abort();
+  }
+
+  get sizes() {
+    return $$('tbody input[type="radio"]', this);
+  }
+
+  get pageSizes() {
+    const root = this.closest('.quick-add-modal, .shopify-section') ?? document;
+    return $$('variant-picker input[type="radio"]', root);
+  }
+
+  sync() {
+    const chosen = this.pageSizes.filter((input) => input.checked).map((input) => input.value);
+    for (const size of this.sizes) size.checked = !size.disabled && chosen.includes(size.value);
+    this.paint();
+  }
+
+  paint() {
+    const button = this.querySelector('[data-hx-chart-pick]');
+    if (!button) return;
+    const size = this.sizes.find((input) => input.checked);
+    button.disabled = !size;
+    button.textContent = size ? `Select size ${size.value.toUpperCase()}` : 'Select a size';
+  }
+
+  async pick() {
+    const size = this.sizes.find((input) => input.checked);
+    await this.querySelector('dialog-component').closeDialog();
+    const input = this.pageSizes.find((item) => item.value === size?.value && !item.disabled);
+    if (input && !input.checked) input.click();
+  }
+}
+
 for (const [name, type] of [
   ['hx-wishlist', HxWishlist],
   ['hx-banner', HxBanner],
   ['hx-tabs', HxTabs],
   ['hx-compare', HxCompare],
+  ['hx-size-chart', HxSizeChart],
 ]) {
   if (!customElements.get(name)) customElements.define(name, type);
 }

@@ -1,0 +1,327 @@
+{% doc %}
+  Size chart button with a full-height panel: measurements in inches or cm, fit guide and how to measure.
+
+  @example
+  {% content_for 'block', type: 'hx-size-chart', id: 'size-chart' %}
+{% enddoc %}
+
+{% liquid
+  assign product = closest.product
+  assign product_tags = product.tags | join: ' '
+  assign facts = product.title | append: ' ' | append: product.description | append: ' ' | append: product_tags | strip_html | downcase
+  assign type = product.type | downcase
+
+  assign fit = ''
+  if facts contains 'oversiz'
+    assign fit = 'oversized'
+  elsif facts contains 'slim fit'
+    assign fit = 'slim'
+  endif
+
+  # Each kind of tee has its own chart. An empty chart shows the "ask us" message, never another tee's numbers
+  if product.metafields.custom.sizechart.value != blank
+    assign fit = 'oversized'
+    assign chart = block.settings.oversized
+  elsif type contains 'full sleeve'
+    assign chart = block.settings.full_sleeve
+  elsif fit == 'oversized'
+    assign chart = block.settings.oversized
+  elsif fit == 'slim'
+    assign chart = block.settings.slim
+  else
+    assign chart = block.settings.other
+  endif
+
+  assign fit_name = fit | capitalize
+  assign title = 'Size Chart'
+  if fit != ''
+    assign title_fit = fit_name | replace: 'Slim', 'Slim Fit'
+    assign title = title | append: ' - ' | append: title_fit | append: ' T-Shirts'
+  endif
+
+  for option in product.options_with_values
+    assign option_name = option.name | downcase
+    if option_name contains 'size'
+      assign size_option = option
+      break
+    endif
+  endfor
+
+  assign rows = chart | strip | newline_to_br | strip_newlines | split: '<br />'
+  assign uid = block.id | append: '-' | append: product.id
+  assign fits = 'oversized,regular,slim' | split: ','
+  assign number = settings.hx_whatsapp | remove: ' ' | remove: '-' | remove: '+'
+%}
+
+<hx-size-chart
+  class="hx-chart"
+  {{ block.shopify_attributes }}
+>
+  <script
+    src="{{ 'dialog.js' | asset_url }}"
+    type="module"
+  ></script>
+  <dialog-component>
+    <button
+      type="button"
+      class="hx-chart__open"
+      on:click="/showDialog"
+      aria-haspopup="dialog"
+      data-hx-chart-open
+    >
+      {{- block.settings.label | escape -}}
+      {{- 'icon-external.svg' | inline_asset_content -}}
+    </button>
+
+    <dialog
+      ref="dialog"
+      class="hx hx-chart__panel dialog-modal dialog-drawer color-{{ settings.popover_color_scheme }}"
+      scroll-lock
+      aria-labelledby="hx-chart-title-{{ uid }}"
+    >
+      <hx-tabs class="hx-chart__in">
+        <header class="hx-chart__head">
+          <button
+            type="button"
+            ref="closeButton"
+            on:click="/closeDialog"
+            aria-label="{{ 'accessibility.close_dialog' | t }}"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12H5m6-6-6 6 6 6"/></svg>
+          </button>
+          <h2 id="hx-chart-title-{{ uid }}">{{ title | replace: 'T-Shirts', '<span>T-Shirts</span>' }}</h2>
+        </header>
+
+        <div
+          class="hx-chart__tabs"
+          role="tablist"
+          aria-labelledby="hx-chart-title-{{ uid }}"
+        >
+          {% assign tabs = 'Size Chart,Fit Guide,How To Measure' | split: ',' %}
+          {% for tab in tabs %}
+            <button
+              type="button"
+              role="tab"
+              id="hx-chart-tab-{{ forloop.index }}-{{ uid }}"
+              aria-controls="hx-chart-panel-{{ forloop.index }}-{{ uid }}"
+              aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+              tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+            >
+              {{- tab -}}
+            </button>
+          {% endfor %}
+        </div>
+
+        <div
+          class="hx-chart__body"
+          role="tabpanel"
+          id="hx-chart-panel-1-{{ uid }}"
+          aria-labelledby="hx-chart-tab-1-{{ uid }}"
+        >
+          {% if rows.size > 0 %}
+            <fieldset class="hx-chart__units">
+              <legend class="visually-hidden">Units</legend>
+              <label><input type="radio" name="hx-unit-{{ uid }}" value="in" checked><span>Size in inches</span></label>
+              <label><input type="radio" name="hx-unit-{{ uid }}" value="cm"><span>Size in cm</span></label>
+            </fieldset>
+            <table class="hx-chart__table">
+              <thead>
+                <tr>
+                  {% if size_option %}
+                    <td></td>
+                  {% endif %}
+                  <th scope="col">Size</th>
+                  <th scope="col">Garment Chest</th>
+                  <th scope="col">Length</th>
+                  <th scope="col">Sleeve</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in rows %}
+                  {% liquid
+                    assign cells = row | split: ','
+                    assign size = cells[0] | strip
+                    if size == ''
+                      continue
+                    endif
+                    assign size_key = size | upcase
+                    assign match = ''
+                    assign state = 'none'
+                    for value in size_option.values
+                      assign value_key = value.name | strip | upcase
+                      if value_key == size_key
+                        assign match = value.name
+                        assign state = 'sold'
+                        if value.available
+                          assign state = 'open'
+                        endif
+                      endif
+                    endfor
+                  %}
+                  <tr>
+                    {% if size_option %}
+                      <td>
+                        <input
+                          type="radio"
+                          id="hx-chart-size-{{ forloop.index }}-{{ uid }}"
+                          name="hx-chart-size-{{ uid }}"
+                          value="{{ match | escape }}"
+                          aria-label="Size {{ size | escape }}{% if state == 'sold' %}, {{ 'products.product.sold_out' | t }}{% endif %}"
+                          {% if state != 'open' %}
+                            disabled
+                          {% endif %}
+                        >
+                      </td>
+                    {% endif %}
+                    <th scope="row">
+                      <label for="hx-chart-size-{{ forloop.index }}-{{ uid }}">{{ size | escape }}</label>
+                      {% if state == 'sold' %}
+                        <small>{{ 'products.product.sold_out' | t }}</small>
+                      {% endif %}
+                    </th>
+                    {% for cell in cells offset: 1 limit: 3 %}
+                      {% assign inches = cell | strip %}
+                      <td>
+                        <span data-in>{{ inches | escape }}</span>
+                        <span data-cm>{{ inches | times: 2.54 | round }}</span>
+                      </td>
+                    {% endfor %}
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+            <p class="hx-chart__note">These are the measurements of the tee, not your body. Compare them with a tee that already fits you well.</p>
+          {% else %}
+            <div class="hx-chart__ask">
+              <p><b>Measurements for this tee are not listed yet.</b> Ask us before you order and we will help you pick a size.</p>
+              {% if number != blank %}
+                {% assign message = 'Hi Herostic, please share the size measurements for ' | append: product.title | append: ' ' | append: shop.url | append: product.url %}
+                <a
+                  class="hx-btn"
+                  href="https://wa.me/{{ number | escape }}?text={{ message | url_param_escape }}"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  {%- render 'hx-icon', name: 'whatsapp' -%}
+                  Ask on WhatsApp
+                </a>
+              {% endif %}
+            </div>
+          {% endif %}
+          {% if product.featured_image %}
+            <div class="hx-chart__photo">
+              {{ product.featured_image | image_url: width: 400 | image_tag: loading: 'lazy', widths: '150, 300, 400', sizes: '120px', alt: product.title }}
+            </div>
+          {% endif %}
+        </div>
+
+        <div
+          class="hx-chart__body"
+          role="tabpanel"
+          id="hx-chart-panel-2-{{ uid }}"
+          aria-labelledby="hx-chart-tab-2-{{ uid }}"
+          hidden
+        >
+          {% if fit != '' %}
+            <div class="hx-chart__fit">
+              {% render 'hx-fit-figure', fit: fit %}
+              <h3>{{ fit_name }} Fit</h3>
+              <p>
+                {%- if fit == 'oversized' -%}
+                  Falls loosely on the body
+                {%- else -%}
+                  Sits close to the body
+                {%- endif -%}
+              </p>
+            </div>
+            <h3 class="hx-chart__bar">Other Fits</h3>
+          {% endif %}
+          <div class="hx-chart__fits">
+            {% for other in fits %}
+              {% if other == fit %}
+                {% continue %}
+              {% endif %}
+              <div class="hx-chart__fit">
+                {% render 'hx-fit-figure', fit: other %}
+                <h3>{{ other | capitalize }} Fit</h3>
+                <p>
+                  {%- case other -%}
+                    {%- when 'oversized' -%}
+                      Falls loosely on the body
+                    {%- when 'regular' -%}
+                      Not too tight, not too loose
+                    {%- else -%}
+                      Sits close to the body
+                  {%- endcase -%}
+                </p>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div
+          class="hx-chart__body"
+          role="tabpanel"
+          id="hx-chart-panel-3-{{ uid }}"
+          aria-labelledby="hx-chart-tab-3-{{ uid }}"
+          hidden
+        >
+          <svg
+            viewBox="30 10 340 226"
+            class="hx-measure"
+            role="img"
+            aria-label="A tee showing where chest, length and sleeve are measured"
+          >
+            <path class="hx-measure__tee" d="M118 24q32 26 64 0l40 16q14 8 22 32l18 54-36 12-12-34 2 118H84l2-118-12 34-36-12 18-54q8-24 22-32Z"/>
+            <path class="hx-measure__seam" d="M113 26q37 36 74 0M78 40q12 30 8 64M222 40q-12 30-8 64M85 214h130M41 119l35 11M259 119l-35 11"/>
+            <path class="hx-measure__line" d="M90 112h120M112 26v192M229 47l27 72"/>
+            <path class="hx-measure__tip" d="m86 112 8-4v8ZM214 112l-8-4v8ZM112 22l-4 8h8ZM112 222l-4-8h8ZM227 41l-1 9 7-3ZM259 126l-7-6 7-3Z"/>
+            <path class="hx-measure__lead" d="M246 88h46M214 112l14 44h64M112 196h180"/>
+            <text x="298" y="92">SLEEVE</text>
+            <text x="298" y="160">CHEST</text>
+            <text x="298" y="200">LENGTH</text>
+          </svg>
+          <p class="hx-chart__lead">Measure a tee you already own that fits you well. Lay it flat, then compare it with the size chart.</p>
+          <dl class="hx-chart__steps">
+            <dt>Chest</dt>
+            <dd>Measure straight across, from one armpit to the other. Double that number.</dd>
+            <dt>Length</dt>
+            <dd>Measure from the highest point of the shoulder, next to the collar, down to the bottom edge.</dd>
+            <dt>Sleeve</dt>
+            <dd>Measure from the shoulder seam to the end of the sleeve.</dd>
+          </dl>
+        </div>
+
+        {% if rows.size > 0 and size_option %}
+          <footer class="hx-chart__foot">
+            <button
+              type="button"
+              class="hx-btn"
+              data-hx-chart-pick
+              disabled
+            >
+              Select a size
+            </button>
+          </footer>
+        {% endif %}
+      </hx-tabs>
+    </dialog>
+  </dialog-component>
+</hx-size-chart>
+
+{% schema %}
+{
+  "name": "Size chart",
+  "tag": null,
+  "settings": [
+    { "type": "text", "id": "label", "label": "Button text", "default": "Size chart" },
+    { "type": "header", "content": "Measurements in inches" },
+    { "type": "paragraph", "content": "One size per line: size, garment chest all round, length, sleeve. Example: S, 40, 26, 9. Centimetres are worked out for you. An empty chart shows an Ask on WhatsApp button instead." },
+    { "type": "textarea", "id": "oversized", "label": "Oversized tees", "default": "S, 40, 26, 9\nM, 42, 27, 9.5\nL, 44, 28, 10\nXL, 46, 29, 10.5" },
+    { "type": "textarea", "id": "full_sleeve", "label": "Full sleeve and doctor sleeve tees", "info": "Used when the product type has the words full sleeve." },
+    { "type": "textarea", "id": "slim", "label": "Slim fit tees", "info": "Used when the description says slim fit." },
+    { "type": "textarea", "id": "other", "label": "All other tees" }
+  ],
+  "presets": [{ "name": "Size chart" }]
+}
+{% endschema %}

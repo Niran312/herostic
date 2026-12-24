@@ -1,0 +1,44 @@
+{% doc %}
+  Side and front drawing of a tee on a body.
+
+  @param {string} fit - oversized, regular or slim
+
+  @example
+  {% render 'hx-fit-figure', fit: 'oversized' %}
+{% enddoc %}
+
+{% liquid
+  case fit
+    when 'oversized'
+      assign side = 'M43 22q8 7 16 0 13 16 14 52l2 60H31l1-64q1-34 11-48Z'
+      assign side_sleeve = 'M40 44q11-22 23 0l3 42H39Z'
+      assign front = 'M138 22q12 11 24 0l18 8q8 4 11 18l5 36-20 3-2-24 4 71h-56l4-71-2 24-20-3 5-36q3-14 11-18Z'
+    when 'slim'
+      assign side = 'M45 22q7 6 13 0 9 16 9 48l1 46H37l1-46q0-34 7-48Z'
+      assign side_sleeve = 'M43 42q9-18 18 0l1 22H42Z'
+      assign front = 'M140 22q10 9 20 0l13 6q6 4 9 16l3 18-14 3-2-11-2 32 2 30h-38l2-30-2-32-2 11-14-3 3-18q3-12 9-16Z'
+    else
+      assign side = 'M44 22q8 7 15 0 11 16 11 50l2 52H34l1-52q0-34 9-50Z'
+      assign side_sleeve = 'M42 43q10-20 20 0l2 32H41Z'
+      assign front = 'M139 22q11 10 22 0l15 7q7 4 10 17l4 26-16 4-3-16 2 64h-46l2-64-3 16-16-4 4-26q3-13 10-17Z'
+  endcase
+%}
+
+<svg
+  viewBox="22 0 184 192"
+  class="hx-figure"
+  aria-hidden="true"
+  focusable="false"
+>
+  <g class="hx-figure__body">
+    <path d="M44 4h14l1 24H43ZM39 108h26l-4 82H44Z"/>
+    <path d="M141 4h18l2 24h-22ZM129 108h42l-4 82h-14l-3-58-3 58h-14Z"/>
+    <path class="hx-figure__limb" d="M125 38l-8 44-3 42M175 38l8 44 3 42"/>
+  </g>
+  <g class="hx-figure__tee">
+    <path d="{{ side }}"/>
+    <path d="{{ front }}"/>
+  </g>
+  <path class="hx-figure__limb hx-figure__arm" d="M52 48v34l7 40"/>
+  <path class="hx-figure__tee hx-figure__sleeve" d="{{ side_sleeve }}"/>
+</svg>

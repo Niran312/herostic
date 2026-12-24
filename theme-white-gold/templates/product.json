@@ -183,73 +183,15 @@
               "type": "shopify://apps/judge-me-reviews/blocks/preview_badge/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
               "settings": {}
             },
-            "popup_link_B4YwbC": {
-              "type": "popup-link",
-              "name": "t:names.popup_link",
+            "size_chart": {
+              "type": "hx-size-chart",
               "settings": {
-                "behavior": "default",
-                "heading": "Size chart",
-                "require_size_chart": true,
-                "type_preset": "",
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {
-                "image_hXLWqU": {
-                  "type": "image",
-                  "name": "t:names.image",
-                  "settings": {
-                    "image": "{{ closest.product.metafields.custom.sizechart.value }}",
-                    "link": "",
-                    "image_ratio": "adapt",
-                    "width": "fill",
-                    "custom_width": 100,
-                    "width_mobile": "fill",
-                    "custom_width_mobile": 100,
-                    "height": "fit",
-                    "border": "none",
-                    "border_width": 1,
-                    "border_opacity": 100,
-                    "border_radius": 0,
-                    "padding-block-start": 0,
-                    "padding-block-end": 0,
-                    "padding-inline-start": 0,
-                    "padding-inline-end": 0
-                  },
-                  "blocks": {}
-                },
-                "text_zmkHRP": {
-                  "type": "text",
-                  "settings": {
-                    "text": "<p><strong>Note:</strong> Measurements are provided in both centimeters and inches. For the most accurate fit, it is usually best to measure a similar garment you already own that fits well and compare it to these dimensions.</p>",
-                    "width": "fit-content",
-                    "max_width": "normal",
-                    "alignment": "left",
-                    "type_preset": "rte",
-                    "font": "var(--font-body--family)",
-                    "font_size": "1rem",
-                    "line_height": "normal",
-                    "letter_spacing": "normal",
-                    "case": "none",
-                    "wrap": "pretty",
-                    "color": "var(--color-foreground)",
-                    "background": false,
-                    "background_color": "#00000026",
-                    "corner_radius": 0,
-                    "padding-block-start": 0,
-                    "padding-block-end": 0,
-                    "padding-inline-start": 0,
-                    "padding-inline-end": 0
-                  },
-                  "blocks": {}
-                }
-              },
-              "block_order": [
-                "image_hXLWqU",
-                "text_zmkHRP"
-              ]
+                "label": "Size chart",
+                "oversized": "S, 40, 26, 9\nM, 42, 27, 9.5\nL, 44, 28, 10\nXL, 46, 29, 10.5",
+                "full_sleeve": "",
+                "slim": "",
+                "other": ""
+              }
             },
             "variant_picker_R3rGDr": {
               "type": "variant-picker",
@@ -414,7 +356,7 @@
             "quick_facts",
             "divider_VJhene",
             "judge_me_reviews_preview_badge_yTEiRA",
-            "popup_link_B4YwbC",
+            "size_chart",
             "variant_picker_R3rGDr",
             "product_inventory_zaaJae",
             "size_request",
