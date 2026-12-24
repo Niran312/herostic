@@ -291,65 +291,15 @@
               },
               "blocks": {}
             },
-            "details_accordion": {
-              "type": "accordion",
+            "details": {
+              "type": "hx-details",
               "settings": {
-                "icon": "plus",
-                "dividers": true,
-                "type_preset": "h5",
-                "inherit_color_scheme": true,
-                "border": "none",
-                "border_width": 0,
-                "border_opacity": 100,
-                "border_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {
-                "description": {
-                  "type": "_accordion-row",
-                  "settings": {
-                    "heading": "Description",
-                    "open_by_default": true
-                  },
-                  "blocks": {
-                    "text": {
-                      "type": "text",
-                      "name": "Product description",
-                      "settings": {
-                        "text": "{{ closest.product.description }}",
-                        "width": "100%",
-                        "max_width": "normal",
-                        "alignment": "left",
-                        "type_preset": "rte",
-                        "font": "var(--font-primary--family)",
-                        "font_size": "",
-                        "line_height": "normal",
-                        "letter_spacing": "normal",
-                        "case": "none",
-                        "wrap": "pretty",
-                        "color": "",
-                        "background": false,
-                        "background_color": "#00000026",
-                        "corner_radius": 0,
-                        "padding-block-start": 0,
-                        "padding-block-end": 0,
-                        "padding-inline-start": 0,
-                        "padding-inline-end": 0
-                      },
-                      "blocks": {}
-                    }
-                  },
-                  "block_order": [
-                    "text"
-                  ]
-                }
-              },
-              "block_order": [
-                "description"
-              ]
+                "heading": "Product Description",
+                "disclaimer": "<p>Colours can look slightly different from the photos because of lighting and your screen.</p><p>Measurements can differ slightly from the size chart.</p>",
+                "wash": "<ul><li>Machine wash cold, inside out, on a gentle cycle</li><li>Do not bleach or tumble dry</li><li>Warm iron inside out. Do not iron directly on the print</li></ul>",
+                "maker": "<p><strong>Made in:</strong> Tirupur, Tamil Nadu, India</p><p><strong>Sold by:</strong> Herostic (SHIVA ENTERPRISES)</p><p><strong>Address:</strong> 2nd Floor, D.No. 22/21, Govindarajulu Street, Odakkadu, Tirupur 641602, Tamil Nadu, India</p>",
+                "faq": "<p><strong>When will my order arrive?</strong></p><p>We dispatch within 24 hours, Monday to Saturday. Delivery takes 4 to 5 working days, all over India.</p><p><strong>Can I pay cash on delivery?</strong></p><p>Yes. You can also pay online by UPI, card or net banking.</p><p><strong>Which size should I pick?</strong></p><p>Open the size chart above and compare it with a tee that already fits you well.</p><p><strong>Can I return or exchange it?</strong></p><p>We do not take returns or exchanges, so please check your size before you order.</p><p><strong>What if my tee arrives damaged?</strong></p><p>Send us clear photos or a video by email or WhatsApp within 48 hours of delivery. Our details are on the <a href=\"/pages/contact\">contact page</a>.</p>"
+              }
             }
           },
           "block_order": [
@@ -365,7 +315,7 @@
             "buy_buttons_eYQEYi",
             "pair_offer",
             "delivery_facts",
-            "details_accordion"
+            "details"
           ]
         }
       },

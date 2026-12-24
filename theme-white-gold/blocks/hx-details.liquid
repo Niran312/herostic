@@ -1,0 +1,131 @@
+{% doc %}
+  Product description in rows that open: details, disclaimer, wash care, manufacturing, more about the tee and FAQ.
+
+  @example
+  {% content_for 'block', type: 'hx-details', id: 'details' %}
+{% enddoc %}
+
+{% liquid
+  assign product = closest.product
+  assign product_tags = product.tags | join: ' '
+  assign facts = product.title | append: ' ' | append: product.description | append: ' ' | append: product_tags | strip_html | replace: '&nbsp;', ' ' | downcase
+
+  assign fit = ''
+  if facts contains 'oversiz'
+    assign fit = 'Oversized'
+  elsif facts contains 'slim fit'
+    assign fit = 'Slim'
+  endif
+
+  assign fabric = ''
+  if facts contains '100% cotton' or facts contains '100% combed cotton' or facts contains 'single jersey 100% cotton'
+    assign fabric = '100% cotton'
+  elsif facts contains 'cotton'
+    assign fabric = 'Cotton'
+  endif
+
+  assign sizes = ''
+  for option in product.options_with_values
+    assign option_name = option.name | downcase
+    if option_name contains 'size'
+      assign sizes = option.values | join: ', ' | upcase
+    endif
+  endfor
+
+  # The page already has its main heading, so headings inside the description become smaller ones
+  assign about = product.description | replace: '<h1', '<h3' | replace: '</h1>', '</h3>' | replace: '<h2', '<h3' | replace: '</h2>', '</h3>'
+%}
+{% capture gsm %}{% render 'hx-gsm', facts: facts %}{% endcapture %}
+{% assign gsm = gsm | strip %}
+
+{% capture details %}
+  <dl>
+    {% if fit != '' %}
+      <div><dt>Fit</dt><dd>{{ fit }}</dd></div>
+    {% endif %}
+    {% if fabric != '' %}
+      <div><dt>Fabric</dt><dd>{{ fabric }}</dd></div>
+    {% endif %}
+    {% if gsm != '' %}
+      <div><dt>Fabric weight</dt><dd>{{ gsm }} GSM</dd></div>
+    {% endif %}
+    {% if sizes != '' %}
+      <div><dt>Sizes</dt><dd>{{ sizes | escape }}</dd></div>
+    {% endif %}
+  </dl>
+{% endcapture %}
+
+<div
+  class="hx-info"
+  {{ block.shopify_attributes }}
+>
+  <h2>{{ block.settings.heading | escape }}</h2>
+  {% if details contains '<dt>' %}
+    <details>
+      <summary>
+        <i>{% render 'hx-icon', name: 'tee' %}</i>
+        <span>Product Details</span>
+      </summary>
+      <div class="hx-info__body">{{ details }}</div>
+    </details>
+  {% endif %}
+  {% if block.settings.disclaimer != blank %}
+    <details>
+      <summary>
+        <i>{% render 'hx-icon', name: 'alert' %}</i>
+        <span>Product Disclaimer</span>
+      </summary>
+      <div class="hx-info__body rte">{{ block.settings.disclaimer }}</div>
+    </details>
+  {% endif %}
+  {% if block.settings.wash != blank %}
+    <details>
+      <summary>
+        <i>{% render 'hx-icon', name: 'wash' %}</i>
+        <span>Wash Care</span>
+      </summary>
+      <div class="hx-info__body rte">{{ block.settings.wash }}</div>
+    </details>
+  {% endif %}
+  {% if block.settings.maker != blank %}
+    <details>
+      <summary>
+        <i>{% render 'hx-icon', name: 'factory' %}</i>
+        <span>Manufacturing Details</span>
+      </summary>
+      <div class="hx-info__body rte">{{ block.settings.maker }}</div>
+    </details>
+  {% endif %}
+  {% if about != blank %}
+    <details>
+      <summary>
+        <span>More About The “{{ product.title | escape }}”</span>
+      </summary>
+      <div class="hx-info__body rte">{{ about }}</div>
+    </details>
+  {% endif %}
+  {% if block.settings.faq != blank %}
+    <details>
+      <summary>
+        <span>FAQ</span>
+      </summary>
+      <div class="hx-info__body hx-info__faq rte">{{ block.settings.faq }}</div>
+    </details>
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "Product description rows",
+  "tag": null,
+  "settings": [
+    { "type": "paragraph", "content": "Fit, fabric, weight and sizes come from each product. The text below is the same on every product. Clear a box to hide its row." },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Product Description" },
+    { "type": "richtext", "id": "disclaimer", "label": "Product disclaimer" },
+    { "type": "richtext", "id": "wash", "label": "Wash care" },
+    { "type": "richtext", "id": "maker", "label": "Manufacturing details" },
+    { "type": "richtext", "id": "faq", "label": "FAQ", "info": "Make each question bold and put its answer in the next paragraph." }
+  ],
+  "presets": [{ "name": "Product description rows" }]
+}
+{% endschema %}

@@ -1049,3 +1049,26 @@ button[aria-busy='true']::after { position: absolute; inset: 0; width: 18px; hei
 .hx-chart__in:has([hidden] .hx-chart__table) .hx-chart__foot { display: none; }
 .hx-chart__foot .hx-btn { width: 100%; justify-content: center; }
 .hx-chart__foot .hx-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Product description rows */
+.hx-info { width: 100%; padding-top: 0.5rem; color: var(--hx-text); }
+.hx-info h2 { margin: 0 0 0.75rem; color: var(--hx-ink); font-size: 1.125rem; font-weight: 700; line-height: 1.3; }
+.hx-info details { border-bottom: 1px solid var(--hx-line); }
+.hx-info summary { display: flex; align-items: center; gap: 0.9rem; min-height: 60px; padding: 0.4rem 0; color: var(--hx-ink); font-size: 1rem; line-height: 1.35; list-style: none; cursor: pointer; }
+.hx-info summary::-webkit-details-marker { display: none; }
+.hx-info summary span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.hx-info summary i { display: grid; flex: none; place-items: center; width: 44px; height: 44px; background: var(--hx-soft); }
+.hx-info summary .hx-ic { width: 24px; height: 24px; stroke-width: 1.5; }
+.hx-info summary::after { flex: none; width: 16px; height: 16px; margin-right: 0.25rem; background: linear-gradient(currentcolor 0 0) center / 100% 2px no-repeat, linear-gradient(currentcolor 0 0) center / 2px 100% no-repeat; content: ''; }
+.hx-info [open] > summary { font-weight: 700; }
+.hx-info [open] > summary::after { background-size: 100% 2px, 0 0; }
+.hx-info__body { padding: 0.25rem 0 1.25rem; font-size: 1rem; line-height: 1.6; overflow-wrap: anywhere; }
+.hx-info__body > :first-child { margin-top: 0; }
+.hx-info__body > :last-child { margin-bottom: 0; }
+.hx-info__body h3 { font-size: 1.0625rem; line-height: 1.35; }
+.hx-info__body dl { margin: 0; }
+.hx-info__body dl div { display: grid; grid-template-columns: 8.5rem 1fr; gap: 0.75rem; padding: 0.4rem 0; }
+.hx-info__body dt { color: var(--hx-grey); }
+.hx-info__body dd { margin: 0; color: var(--hx-ink); font-weight: 600; }
+.hx-info__faq p { margin: 0 0 1rem; }
+.hx-info__faq p:has(> strong:only-child) { margin-bottom: 0.15rem; color: var(--hx-ink); }
