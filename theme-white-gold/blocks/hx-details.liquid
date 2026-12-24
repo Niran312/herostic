@@ -1,5 +1,5 @@
 {% doc %}
-  Product description in rows that open: details, disclaimer, wash care, manufacturing, more about the tee and FAQ.
+  Product description in rows, one open at a time: details, disclaimer, wash care, manufacturing, more about the tee and FAQ.
 
   @example
   {% content_for 'block', type: 'hx-details', id: 'details' %}
@@ -61,7 +61,7 @@
 >
   <h2>{{ block.settings.heading | escape }}</h2>
   {% if details contains '<dt>' %}
-    <details>
+    <details name="hx-info-{{ block.id }}-{{ product.id }}">
       <summary>
         <i>{% render 'hx-icon', name: 'tee' %}</i>
         <span>Product Details</span>
@@ -70,7 +70,7 @@
     </details>
   {% endif %}
   {% if block.settings.disclaimer != blank %}
-    <details>
+    <details name="hx-info-{{ block.id }}-{{ product.id }}">
       <summary>
         <i>{% render 'hx-icon', name: 'alert' %}</i>
         <span>Product Disclaimer</span>
@@ -79,7 +79,7 @@
     </details>
   {% endif %}
   {% if block.settings.wash != blank %}
-    <details>
+    <details name="hx-info-{{ block.id }}-{{ product.id }}">
       <summary>
         <i>{% render 'hx-icon', name: 'wash' %}</i>
         <span>Wash Care</span>
@@ -88,7 +88,7 @@
     </details>
   {% endif %}
   {% if block.settings.maker != blank %}
-    <details>
+    <details name="hx-info-{{ block.id }}-{{ product.id }}">
       <summary>
         <i>{% render 'hx-icon', name: 'factory' %}</i>
         <span>Manufacturing Details</span>
@@ -97,7 +97,7 @@
     </details>
   {% endif %}
   {% if about != blank %}
-    <details>
+    <details name="hx-info-{{ block.id }}-{{ product.id }}">
       <summary>
         <span>More About The “{{ product.title | escape }}”</span>
       </summary>
@@ -105,7 +105,7 @@
     </details>
   {% endif %}
   {% if block.settings.faq != blank %}
-    <details>
+    <details name="hx-info-{{ block.id }}-{{ product.id }}">
       <summary>
         <span>FAQ</span>
       </summary>

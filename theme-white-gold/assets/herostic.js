@@ -281,6 +281,18 @@ class HxSizeChart extends HTMLElement {
   }
 }
 
+/* Product description rows: one open at a time, and the tapped row stays in place when a row above it closes */
+document.addEventListener('click', (event) => {
+  const summary = event.target.closest?.('.hx-info summary');
+  if (!summary) return;
+  const row = summary.parentElement;
+  const top = summary.getBoundingClientRect().top;
+  for (const other of $$('details[open]', row.parentElement)) if (other !== row) other.open = false;
+  requestAnimationFrame(() => {
+    scrollBy({ top: summary.getBoundingClientRect().top - top, behavior: 'instant' });
+  });
+});
+
 /* Notify me: the chosen size sets the WhatsApp link */
 class HxNotify extends HTMLElement {
   connectedCallback() {
