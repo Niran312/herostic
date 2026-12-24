@@ -1060,8 +1060,9 @@ button[aria-busy='true']::after { position: absolute; inset: 0; width: 18px; hei
 .hx-info summary i { display: grid; flex: none; place-items: center; width: 44px; height: 44px; background: var(--hx-soft); }
 .hx-info summary .hx-ic { width: 24px; height: 24px; stroke-width: 1.5; }
 .hx-info summary::after { flex: none; width: 16px; height: 16px; margin-right: 0.25rem; background: linear-gradient(currentcolor 0 0) center / 100% 2px no-repeat, linear-gradient(currentcolor 0 0) center / 2px 100% no-repeat; content: ''; }
-.hx-info [open] > summary { font-weight: 700; }
-.hx-info [open] > summary::after { background-size: 100% 2px, 0 0; }
+.hx-info [open]:not([data-closing]) > summary { font-weight: 700; }
+.hx-info summary::after { transition: background-size 250ms ease; }
+.hx-info [open]:not([data-closing]) > summary::after { background-size: 100% 2px, 2px 0; }
 .hx-info__body { padding: 0.25rem 0 1.25rem; font-size: 1rem; line-height: 1.6; overflow-wrap: anywhere; }
 .hx-info__body > :first-child { margin-top: 0; }
 .hx-info__body > :last-child { margin-bottom: 0; }

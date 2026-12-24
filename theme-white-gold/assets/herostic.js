@@ -281,16 +281,55 @@ class HxSizeChart extends HTMLElement {
   }
 }
 
-/* Product description rows: one open at a time, and the tapped row stays in place when a row above it closes */
+/* Product description rows: they slide open from top to bottom, one at a time */
+const slideRow = (row, opening) => {
+  const body = row.querySelector('.hx-info__body');
+  // Part way when a row is tapped again before it has finished. A closed row still reports its full height
+  const height = row.open ? body.offsetHeight : 0;
+  for (const running of body.getAnimations()) running.cancel();
+  delete row.dataset.closing;
+  if (opening) row.open = true;
+  else row.dataset.closing = '';
+  const shut = { height: `${opening ? height : 0}px`, paddingBlock: '0px', opacity: 0, translate: '0 -16px', overflow: 'hidden' };
+  const { paddingTop, paddingBottom } = getComputedStyle(body);
+  const full = {
+    height: `${opening ? body.offsetHeight : height}px`,
+    paddingBlock: `${paddingTop} ${paddingBottom}`,
+    opacity: 1,
+    translate: '0 0',
+    overflow: 'hidden',
+  };
+  const slide = body.animate(opening ? [shut, full] : [full, shut], {
+    duration: calm.matches ? 0 : 450,
+    easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+    fill: opening ? 'none' : 'forwards',
+  });
+  if (opening) return;
+  slide.onfinish = () => {
+    row.open = false;
+    delete row.dataset.closing;
+    slide.cancel();
+  };
+};
+
 document.addEventListener('click', (event) => {
   const summary = event.target.closest?.('.hx-info summary');
   if (!summary) return;
+  event.preventDefault();
   const row = summary.parentElement;
+  const isOpen = (item) => item.open && !('closing' in item.dataset);
+  const others = $$('details', row.parentElement).filter((item) => item !== row && isOpen(item));
   const top = summary.getBoundingClientRect().top;
-  for (const other of $$('details[open]', row.parentElement)) if (other !== row) other.open = false;
-  requestAnimationFrame(() => {
+  slideRow(row, !isOpen(row));
+  for (const other of others) slideRow(other, false);
+  if (!others.length) return;
+  // The tapped row stays in place while a row above it closes
+  const end = performance.now() + 550;
+  const hold = () => {
     scrollBy({ top: summary.getBoundingClientRect().top - top, behavior: 'instant' });
-  });
+    if (performance.now() < end) requestAnimationFrame(hold);
+  };
+  requestAnimationFrame(hold);
 });
 
 /* Notify me: the chosen size sets the WhatsApp link */
