@@ -287,7 +287,7 @@
               "settings": {
                 "heading": "Check delivery",
                 "days": 5,
-                "cod": true
+                "cod": false
               }
             },
             "delivery_facts": {
