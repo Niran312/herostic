@@ -51,6 +51,7 @@ export class ZoomDialog extends Component {
 
     const open = () => {
       dialog.showModal();
+      dialog.focus(); // Herostic: no focus ring on the close button until the Tab key is used
 
       for (const target of [targetThumbnail, targetImage]) {
         target?.scrollIntoView({ behavior: 'instant' });

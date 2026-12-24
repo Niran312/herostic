@@ -4,7 +4,9 @@ import { Component } from '@theme/component';
 
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 5;
-const DEFAULT_ZOOM = 1.5;
+const START_ZOOM = 1; // Herostic: the whole photo shows first
+const DOUBLE_TAP_ZOOM = 2;
+const SWIPE_DISTANCE = 40;
 const DOUBLE_TAP_DELAY = 300;
 const DOUBLE_TAP_DISTANCE = 50;
 const DRAG_THRESHOLD = 10;
@@ -19,11 +21,11 @@ export class DragZoomWrapper extends Component {
   requiredRefs = ['image'];
   #controller = new AbortController();
   /** @type {number} */
-  #scale = DEFAULT_ZOOM;
+  #scale = START_ZOOM;
   /** @type {number} */
   #initialDistance = 0;
   /** @type {number} */
-  #startScale = DEFAULT_ZOOM;
+  #startScale = START_ZOOM;
   /** @type {Point} */
   #translate = { x: 0, y: 0 };
   /** @type {Point} */
@@ -204,14 +206,14 @@ export class DragZoomWrapper extends Component {
       this.#hasManualZoom = false; // Reset the flag
       this.#translate = { x: 0, y: 0 }; // Center the image
     } else {
-      // Toggle between zoom levels: 1x ↔ 1.5x
+      // Toggle between zoom levels: 1x ↔ 2x
       const tolerance = 0.05; // Small tolerance for floating point comparison
 
       if (Math.abs(this.#scale - MIN_ZOOM) < tolerance) {
-        // Currently at 1x, go to 1.5x
-        targetZoom = DEFAULT_ZOOM;
+        // Currently at 1x, go to 2x
+        targetZoom = DOUBLE_TAP_ZOOM;
       } else {
-        // Currently at 1.5x or any other level, go to 1x
+        // Currently at 2x or any other level, go to 1x
         targetZoom = MIN_ZOOM;
       }
     }
@@ -333,12 +335,30 @@ export class DragZoomWrapper extends Component {
    */
   #handleTouchEnd = (event) => {
     if (event.touches.length === 0) {
+      if (this.#isDragging) this.#swipe(event.changedTouches[0]);
       this.#isDragging = false;
       this.#requestUpdateTransform();
 
       this.#hasDraggedBeyondThreshold = false;
     }
   };
+
+  /**
+   * Herostic: a sideways swipe on a photo that is not zoomed in shows the next or previous one
+   * @param {Touch | undefined} touch
+   */
+  #swipe(touch) {
+    if (!touch || this.#scale > MIN_ZOOM + 0.05) return;
+    const dx = touch.clientX - this.#startPosition.x;
+    const dy = touch.clientY - this.#startPosition.y;
+    if (Math.abs(dx) < SWIPE_DISTANCE || Math.abs(dx) < Math.abs(dy)) return;
+
+    const viewer = /** @type {import('./zoom-dialog').ZoomDialog | null} */ (this.closest('zoom-dialog'));
+    const slide = this.closest('li');
+    if (!viewer || !slide) return;
+    this.#lastTapTime = 0;
+    viewer.handleThumbnailClick(viewer.refs.media.indexOf(slide) + (dx < 0 ? 1 : -1));
+  }
 
   /**
    * Constrain image translation to keep it within the viewport
@@ -446,13 +466,13 @@ export class DragZoomWrapper extends Component {
   };
 
   /**
-   * Reset zoom to default state (1.5x scale, centered position)
+   * Reset zoom to default state (1x scale, centered position)
    * Called when zoom is exited/closed
    */
   #resetZoom = () => {
     // Reset scale and translation to defaults
-    this.#scale = DEFAULT_ZOOM;
-    this.#startScale = DEFAULT_ZOOM;
+    this.#scale = START_ZOOM;
+    this.#startScale = START_ZOOM;
     this.#translate.x = 0;
     this.#translate.y = 0;
 
@@ -465,7 +485,7 @@ export class DragZoomWrapper extends Component {
     this.#hasDraggedBeyondThreshold = false;
 
     // Update CSS properties to reflect reset state
-    this.style.setProperty('--drag-zoom-scale', DEFAULT_ZOOM.toString());
+    this.style.setProperty('--drag-zoom-scale', START_ZOOM.toString());
     this.style.setProperty('--drag-zoom-translate-x', '0px');
     this.style.setProperty('--drag-zoom-translate-y', '0px');
   };
