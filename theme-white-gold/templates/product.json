@@ -282,6 +282,14 @@
               },
               "blocks": {}
             },
+            "check_delivery": {
+              "type": "hx-pincode",
+              "settings": {
+                "heading": "Check delivery",
+                "days": 5,
+                "cod": true
+              }
+            },
             "delivery_facts": {
               "type": "hx-delivery",
               "settings": {
@@ -314,6 +322,7 @@
             "payment_message",
             "buy_buttons_eYQEYi",
             "pair_offer",
+            "check_delivery",
             "delivery_facts",
             "details"
           ]

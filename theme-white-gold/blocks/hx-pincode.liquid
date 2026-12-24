@@ -1,0 +1,58 @@
+{% doc %}
+  Pincode box that shows the city, cash on delivery and an estimated delivery date.
+  The date counts working days, Monday to Saturday, from today in India. The city comes from api.postalpincode.in.
+
+  @example
+  {% content_for 'block', type: 'hx-pincode', id: 'pincode' %}
+{% enddoc %}
+
+{% assign uid = block.id | append: '-' | append: closest.product.id %}
+
+<hx-pincode
+  class="hx-pin"
+  data-days="{{ block.settings.days }}"
+  {{ block.shopify_attributes }}
+>
+  <form novalidate>
+    <label for="hx-pin-{{ uid }}">{{ block.settings.heading | escape }}</label>
+    <div class="hx-pin__box">
+      <input
+        type="text"
+        id="hx-pin-{{ uid }}"
+        inputmode="numeric"
+        autocomplete="postal-code"
+        maxlength="6"
+        placeholder="Enter pincode"
+        aria-describedby="hx-pin-result-{{ uid }}"
+      >
+      <button type="submit">Check</button>
+    </div>
+  </form>
+  <div
+    class="hx-pin__result"
+    id="hx-pin-result-{{ uid }}"
+    role="status"
+  >
+    <p class="hx-pin__error" data-error hidden></p>
+    <ul data-found hidden>
+      <li data-place>{% render 'hx-icon', name: 'pin' %}<span></span></li>
+      <li>{% render 'hx-icon', name: 'truck' %}<span>Estimated delivery by <b data-date></b></span></li>
+      {% if block.settings.cod %}
+        <li>{% render 'hx-icon', name: 'cash' %}<span>Cash on delivery is available</span></li>
+      {% endif %}
+    </ul>
+  </div>
+</hx-pincode>
+
+{% schema %}
+{
+  "name": "Check delivery",
+  "tag": null,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Check delivery" },
+    { "type": "range", "id": "days", "label": "Working days to deliver", "info": "Counts Monday to Saturday, starting tomorrow. Public holidays are not left out.", "min": 1, "max": 15, "step": 1, "default": 5 },
+    { "type": "checkbox", "id": "cod", "label": "Say that cash on delivery is available", "default": true }
+  ],
+  "presets": [{ "name": "Check delivery" }]
+}
+{% endschema %}

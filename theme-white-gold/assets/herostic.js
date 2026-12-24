@@ -356,6 +356,115 @@ class HxNotify extends HTMLElement {
   }
 }
 
+/* Check delivery: city, date and cash on delivery for a pincode. The last pincode is kept in this browser */
+const PIN_KEY = 'herostic-pincode';
+
+class HxPincode extends HTMLElement {
+  connectedCallback() {
+    this.form = this.querySelector('form');
+    this.input = this.querySelector('input');
+    this.button = this.querySelector('button');
+    this.form.onsubmit = (event) => {
+      event.preventDefault();
+      if (this.found) {
+        this.reset();
+        this.input.select();
+      } else {
+        this.check();
+      }
+    };
+    this.input.oninput = () => {
+      this.input.value = this.input.value.replace(/\D/g, '');
+      this.reset();
+    };
+    try {
+      const saved = JSON.parse(localStorage.getItem(PIN_KEY) ?? 'null');
+      if (/^[1-9]\d{5}$/.test(saved?.pin)) {
+        this.input.value = saved.pin;
+        this.show(String(saved.place ?? ''));
+      }
+    } catch {
+      /* Private mode or broken data: start empty */
+    }
+  }
+
+  disconnectedCallback() {
+    this.request?.abort();
+  }
+
+  reset() {
+    this.request?.abort();
+    this.found = false;
+    this.button.removeAttribute('aria-busy');
+    this.button.textContent = 'Check';
+    this.querySelector('[data-error]').hidden = true;
+    this.querySelector('[data-found]').hidden = true;
+  }
+
+  fail(message) {
+    this.reset();
+    const error = this.querySelector('[data-error]');
+    error.textContent = message;
+    error.hidden = false;
+    this.input.focus();
+  }
+
+  async check() {
+    const pin = this.input.value;
+    if (!/^[1-9]\d{5}$/.test(pin)) return this.fail('Enter a 6-digit pincode.');
+    this.reset();
+    this.button.setAttribute('aria-busy', 'true');
+    const request = new AbortController();
+    this.request = request;
+    const timer = setTimeout(() => request.abort('slow'), 6000);
+    let place = '';
+    try {
+      const reply = await fetch(`https://api.postalpincode.in/pincode/${pin}`, {
+        signal: request.signal,
+        referrerPolicy: 'no-referrer',
+      });
+      const [result] = await reply.json();
+      const office = result?.PostOffice?.[0];
+      if (!office && result?.Message === 'No records found') {
+        return this.fail('We could not find this pincode. Please check it.');
+      }
+      if (office) place = `${office.District}, ${office.State}`;
+    } catch {
+      // Typing again or leaving the page stops here. A slow or broken lookup still shows the date
+      if (request.signal.aborted && request.signal.reason !== 'slow') return;
+    } finally {
+      clearTimeout(timer);
+    }
+    this.show(place);
+    try {
+      localStorage.setItem(PIN_KEY, JSON.stringify({ pin, place }));
+    } catch {
+      /* Not kept for next time */
+    }
+  }
+
+  show(place) {
+    this.found = true;
+    this.button.removeAttribute('aria-busy');
+    this.button.textContent = 'Change';
+    const row = this.querySelector('[data-place]');
+    row.hidden = !place;
+    row.querySelector('span').textContent = `${place} ${this.input.value}`;
+    this.querySelector('[data-date]').textContent = this.date;
+    this.querySelector('[data-found]').hidden = false;
+  }
+
+  /* Today in India plus the working days, without Sundays */
+  get date() {
+    const day = new Date(`${new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })}T00:00:00Z`);
+    for (let left = Number(this.dataset.days); left > 0; ) {
+      day.setUTCDate(day.getUTCDate() + 1);
+      if (day.getUTCDay() !== 0) left -= 1;
+    }
+    return day.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  }
+}
+
 for (const [name, type] of [
   ['hx-wishlist', HxWishlist],
   ['hx-banner', HxBanner],
@@ -363,6 +472,7 @@ for (const [name, type] of [
   ['hx-compare', HxCompare],
   ['hx-size-chart', HxSizeChart],
   ['hx-notify', HxNotify],
+  ['hx-pincode', HxPincode],
 ]) {
   if (!customElements.get(name)) customElements.define(name, type);
 }
