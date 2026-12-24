@@ -1016,9 +1016,9 @@ button[aria-busy='true']::after { position: absolute; inset: 0; width: 18px; hei
 .hx-chart__fits { display: grid; grid-template-columns: 1fr 1fr; }
 .hx-chart__fits > * + * { border-left: 1px solid var(--hx-line); }
 .hx-figure { width: 100%; max-width: 230px; height: auto; }
-.hx-figure__body { fill: #c4c4c4; }
-.hx-figure__limb { fill: none; stroke: #c4c4c4; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
-.hx-figure__tee { fill: var(--hx-gold); stroke: var(--hx-night); stroke-width: 1; stroke-linejoin: round; }
+.hx-figure__body { fill: #dcd8d2; }
+.hx-figure__limb { fill: none; stroke: #dcd8d2; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+.hx-figure__tee { fill: #262626; stroke: #8c8c8c; stroke-width: 0.8; stroke-linejoin: round; }
 .hx-measure { display: block; width: 100%; max-width: 400px; height: auto; margin: 0 auto; padding: 1.5rem 1rem; }
 .hx-measure path { fill: none; stroke: var(--hx-ink); stroke-width: 1.5; stroke-linejoin: round; }
 .hx-measure .hx-measure__seam { stroke-width: 1; opacity: 0.55; }
