@@ -15,8 +15,8 @@
         "every": {
           "type": "slide",
           "settings": {
-            "heading": "Every tee under ₹500",
-            "text": "Oversized fits, front and back prints.",
+            "heading": "Oversized fits, front and back prints",
+            "text": "",
             "button_label": "Shop all tees",
             "button_link": "shopify://collections/all",
             "button_style": "accent",

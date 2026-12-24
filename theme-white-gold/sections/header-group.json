@@ -99,7 +99,7 @@
         "price": {
           "type": "fact",
           "settings": {
-            "text": "Every tee under ₹500"
+            "text": "Dispatch within 24hrs"
           }
         },
         "gst": {
