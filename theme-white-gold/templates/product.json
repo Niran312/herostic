@@ -223,7 +223,8 @@
             "size_request": {
               "type": "hx-size-request",
               "settings": {
-                "text": "Size sold out? Ask us on WhatsApp:"
+                "text": "Size not available?",
+                "link": "Notify Me When Available"
               },
               "blocks": {}
             },

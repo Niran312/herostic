@@ -281,12 +281,33 @@ class HxSizeChart extends HTMLElement {
   }
 }
 
+/* Notify me: the chosen size sets the WhatsApp link */
+class HxNotify extends HTMLElement {
+  connectedCallback() {
+    const link = this.querySelector('a');
+    const sizes = $$('input', this);
+    const paint = () => {
+      const size = sizes.find((input) => input.checked);
+      if (!size) return;
+      link.href = size.value;
+      link.removeAttribute('aria-disabled');
+    };
+    if (sizes.length === 1) sizes[0].checked = true;
+    this.onchange = paint;
+    link.onclick = () => {
+      if (link.href) this.querySelector('dialog-component').closeDialog();
+    };
+    paint();
+  }
+}
+
 for (const [name, type] of [
   ['hx-wishlist', HxWishlist],
   ['hx-banner', HxBanner],
   ['hx-tabs', HxTabs],
   ['hx-compare', HxCompare],
   ['hx-size-chart', HxSizeChart],
+  ['hx-notify', HxNotify],
 ]) {
   if (!customElements.get(name)) customElements.define(name, type);
 }

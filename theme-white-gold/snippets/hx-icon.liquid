@@ -1,7 +1,7 @@
 {% doc %}
   Line icon used by the Herostic sections.
 
-  @param {string} name - search, user, bag, heart, home, grid, truck, swap, tag, card, shield, phone, mail, message, pin or whatsapp
+  @param {string} name - search, user, bag, heart, home, grid, truck, swap, tag, card, shield, phone, mail, bell, message, pin or whatsapp
 
   @example
   {% render 'hx-icon', name: 'truck' %}
@@ -38,6 +38,8 @@
       <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2Z"/>
     {% when 'mail' %}
       <path d="M3 5.5h18v13H3zM3.5 6l8.5 7L20.5 6"/>
+    {% when 'bell' %}
+      <path d="M6 17v-6.5a6 6 0 0 1 12 0V17l2 2H4zM10 21.5h4M12 4.5V2.5"/>
     {% when 'message' %}
       <path d="M4 5h16v11h-9l-4.5 4v-4H4zM8 9h8M8 12h5"/>
     {% when 'user' %}

@@ -20,7 +20,6 @@
     "pair_size": "Size",
     "pair_size_label": "Size for {{ product }}",
     "pair_sold_out": "This size is sold out. Please choose another size.",
-    "size_request_link": "Ask about size {{ size }} on WhatsApp, opens in a new tab",
     "size_request_message": "Hi {{ shop }}! I want to buy this tee, but my size is sold out. Please message me when it is back in stock.\n\nTee: {{ product }}\nSize: {{ size }}\n{{ url }}"
   },
   "accessibility": {

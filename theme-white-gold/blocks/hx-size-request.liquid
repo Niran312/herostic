@@ -1,5 +1,5 @@
 {% doc %}
-  WhatsApp links for sold-out sizes. The message already names the tee and size. The number comes from Theme settings > Herostic.
+  "Notify me" link for sold-out sizes. It opens a small box to pick a size, then WhatsApp with a message that names the tee and size. The number comes from Theme settings > Herostic.
 
   @example
   {% content_for 'block', type: 'hx-size-request', id: 'size-request' %}
@@ -8,9 +8,11 @@
 {% liquid
   assign product = closest.product
   assign number = settings.hx_whatsapp | remove: ' ' | remove: '-' | remove: '+'
+  assign uid = block.id | append: '-' | append: product.id
+  assign count = 0
 %}
 
-{% capture links %}
+{% capture sizes %}
   {% if number != blank and product.has_only_default_variant == false %}
     {% for variant in product.variants limit: 50 %}
       {% if variant.available %}
@@ -35,31 +37,78 @@
         assign page = shop.url | append: variant.url
         assign message = 'herostic.size_request_message' | t: shop: shop.name, product: product.title, size: label, url: page
       %}
-      <li>
-        <a
-          href="https://wa.me/{{ number | escape }}?text={{ message | url_param_escape }}"
-          target="_blank"
-          rel="noopener"
-          aria-label="{{ 'herostic.size_request_link' | t: size: label }}"
+      {% assign count = count | plus: 1 %}
+      <label>
+        <input
+          type="radio"
+          name="hx-notify-{{ uid }}"
+          value="https://wa.me/{{ number | escape }}?text={{ message | url_param_escape }}"
         >
-          {{- label | escape -}}
-        </a>
-      </li>
+        <span>{{ label | escape }}</span>
+      </label>
     {% endfor %}
   {% endif %}
 {% endcapture %}
 
-{% if links contains '<li>' %}
-  <div
-    class="hx-ask"
+{% if count > 0 %}
+  <hx-notify
+    class="hx-notify"
     {{ block.shopify_attributes }}
   >
-    {% render 'hx-icon', name: 'message' %}
-    <p>{{ block.settings.text | escape }}</p>
-    <ul>
-      {{ links }}
-    </ul>
-  </div>
+    <script
+      src="{{ 'dialog.js' | asset_url }}"
+      type="module"
+    ></script>
+    <dialog-component>
+      <p class="hx-notify__line">
+        {% render 'hx-icon', name: 'bell' %}
+        <b>{{ block.settings.text | escape }}</b>
+        <button
+          type="button"
+          on:click="/showDialog"
+          aria-haspopup="dialog"
+        >
+          {{- block.settings.link | escape -}}
+        </button>
+      </p>
+
+      <dialog
+        ref="dialog"
+        class="hx hx-notify__box dialog-modal color-{{ settings.popover_color_scheme }}"
+        scroll-lock
+        aria-labelledby="hx-notify-title-{{ uid }}"
+      >
+        <button
+          type="button"
+          class="hx-notify__close"
+          ref="closeButton"
+          on:click="/closeDialog"
+          aria-label="{{ 'accessibility.close_dialog' | t }}"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+        <fieldset>
+          <legend id="hx-notify-title-{{ uid }}">Please select your size</legend>
+          <div class="hx-notify__sizes">
+            {{ sizes }}
+          </div>
+        </fieldset>
+        <div class="hx-notify__send">
+          <p>Send us this size on WhatsApp. We will message you when it is back in stock.</p>
+          <a
+            class="hx-btn"
+            role="link"
+            aria-disabled="true"
+            target="_blank"
+            rel="noopener"
+          >
+            {%- render 'hx-icon', name: 'whatsapp' -%}
+            Notify me on WhatsApp
+          </a>
+        </div>
+      </dialog>
+    </dialog-component>
+  </hx-notify>
 {% endif %}
 
 {% schema %}
@@ -72,7 +121,13 @@
       "type": "text",
       "id": "text",
       "label": "Text",
-      "default": "Size sold out? Ask us on WhatsApp:"
+      "default": "Size not available?"
+    },
+    {
+      "type": "text",
+      "id": "link",
+      "label": "Link text",
+      "default": "Notify Me When Available"
     }
   ],
   "presets": [{ "name": "Sold-out size request" }]
