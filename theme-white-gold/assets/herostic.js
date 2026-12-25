@@ -623,6 +623,45 @@ window.addEventListener(
   { capture: true }
 );
 
+/* Only customers who bought the tee can open the Judge.me review form. On window, so it runs before the app's own click handler */
+const reviewGate = document.querySelector('[data-hx-review-gate]');
+const REVIEW_KEY = 'herostic-review';
+const showGate = () => reviewGate.querySelector('dialog-component')?.showDialog?.();
+if (reviewGate && reviewGate.dataset.state !== 'ok') {
+  window.addEventListener(
+    'click',
+    (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest('[data-hx-review-login]')) {
+        try {
+          sessionStorage.setItem(REVIEW_KEY, reviewGate.dataset.product);
+        } catch {
+          /* the shopper only has to scroll back to the reviews */
+        }
+      }
+      if (!target?.closest('.jdgm-widget :is(.jm-action-buttons__button, .jdgm-write-rev-link)')) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      showGate();
+    },
+    { capture: true }
+  );
+}
+/* Back from the login: go to the reviews again */
+if (reviewGate && reviewGate.dataset.state !== 'login') {
+  let back = null;
+  try {
+    back = sessionStorage.getItem(REVIEW_KEY);
+    sessionStorage.removeItem(REVIEW_KEY);
+  } catch {
+    /* nothing to go back to */
+  }
+  if (back === reviewGate.dataset.product) {
+    reviewGate.closest('.shopify-section')?.scrollIntoView({ block: 'start' });
+    if (reviewGate.dataset.state === 'buy') customElements.whenDefined('dialog-component').then(showGate);
+  }
+}
+
 /* The count box stops at the stock of the chosen size, and says so */
 document.addEventListener('hx:stock-limit', (event) => {
   const box = event.target;

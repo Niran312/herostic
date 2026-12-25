@@ -1,0 +1,111 @@
+{% doc %}
+  Lets only customers who bought this tee open the Judge.me review form. Others see a small box: log in first, or why they cannot review it.
+  It works on the page only. herostic.js stops the "Write a review" button when data-state is not "ok".
+
+  @example
+  {% content_for 'block', type: 'hx-review-gate', id: 'review-gate' %}
+{% enddoc %}
+
+{% liquid
+  assign product = closest.product | default: product
+  assign login_url = '/customer_authentication/login?return_to=' | append: product.url | split: '?variant' | first
+  assign uid = block.id | append: '-' | append: product.id
+
+  assign state = 'login'
+  if customer
+    assign state = 'buy'
+    for order in customer.orders
+      if order.cancelled or order.financial_status == 'refunded' or order.financial_status == 'voided'
+        continue
+      endif
+      for item in order.line_items
+        if item.product_id == product.id
+          assign state = 'ok'
+          break
+        endif
+      endfor
+      if state == 'ok'
+        break
+      endif
+    endfor
+  endif
+%}
+
+{% if product %}
+  <div
+    class="hx-review-gate"
+    data-hx-review-gate
+    data-state="{{ state }}"
+    data-product="{{ product.id }}"
+    {{ block.shopify_attributes }}
+  >
+    {% if state != 'ok' %}
+      <script
+        src="{{ 'dialog.js' | asset_url }}"
+        type="module"
+      ></script>
+      <dialog-component>
+        <dialog
+          ref="dialog"
+          class="hx hx-notify__box dialog-modal color-{{ settings.popover_color_scheme }}"
+          scroll-lock
+          aria-labelledby="hx-review-title-{{ uid }}"
+        >
+          <button
+            type="button"
+            class="hx-notify__close"
+            ref="closeButton"
+            on:click="/closeDialog"
+            aria-label="{{ 'accessibility.close_dialog' | t }}"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+          <div class="hx-review-gate__text">
+            {% if state == 'login' %}
+              <h2 id="hx-review-title-{{ uid }}">Log in to write a review</h2>
+              <p>Only customers who bought this tee can review it. Log in with the email you used for your order.</p>
+              <a
+                class="hx-btn"
+                href="{{ login_url }}"
+                rel="nofollow"
+                data-hx-review-login
+              >
+                Log in
+              </a>
+            {% else %}
+              <h2 id="hx-review-title-{{ uid }}">Only buyers can review this tee</h2>
+              <p>
+                We could not find this tee in the orders of
+                <b>{{ customer.email | default: 'your account' | escape }}</b>. If you ordered with another email, log out and log in with that one.
+              </p>
+              <a
+                class="hx-btn"
+                href="{{ routes.account_logout_url }}"
+                rel="nofollow"
+              >
+                Log out
+              </a>
+              <a
+                class="hx-btn hx-btn--line"
+                href="/pages/contact"
+              >
+                Contact us
+              </a>
+            {% endif %}
+          </div>
+        </dialog>
+      </dialog-component>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Reviews from buyers only",
+  "tag": null,
+  "settings": [
+    { "type": "paragraph", "content": "Customers must log in, and must have bought the tee, before they can write a review. Remove this block to let everyone review." }
+  ],
+  "presets": [{ "name": "Reviews from buyers only" }]
+}
+{% endschema %}
