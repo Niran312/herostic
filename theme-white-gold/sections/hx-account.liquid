@@ -308,104 +308,92 @@
       </div>
     {% else %}
       <div class="hx-account__login">
-        <ul class="hx-account__perks">
-          <li>
-            {% render 'hx-icon', name: 'truck' %}
-            <span><b>Follow your orders</b>See what you ordered and where it is.</span>
-          </li>
-          <li>
-            {% render 'hx-icon', name: 'pin' %}
-            <span><b>Check out faster</b>Save your delivery address once.</span>
-          </li>
-          <li>
-            {% render 'hx-icon', name: 'shield' %}
-            <span><b>No password to remember</b>We email you a code each time.</span>
-          </li>
-        </ul>
-        <div class="hx-account__card hx-account__card--login">
-          <span class="hx-account__badge">{% render 'hx-icon', name: 'user' %}</span>
-          <h1 class="hx-h1">{{ section.settings.heading | escape }}</h1>
-          <p>{{ section.settings.text | escape }}</p>
-          <a
-            class="hx-btn"
-            href="{{ login_url }}"
-            rel="nofollow"
-          >
-            {{ section.settings.button_label | escape }}
-          </a>
-          <p class="hx-muted">New here? Use the same button. Your account is created for you.</p>
-          {% if whatsapp_number != blank %}
-            {% capture track_text %}Hi {{ shop.name }}, please send me the tracking link for my order #{% endcapture %}
-            <script
-              src="{{ 'dialog.js' | asset_url }}"
-              type="module"
-            ></script>
-            <dialog-component class="hx-account__track">
-              <p>Ordered without an email?</p>
+        <h1 class="hx-h1">{{ section.settings.heading | escape }}</h1>
+        <p>{{ section.settings.text | escape }}</p>
+        <a
+          class="hx-btn"
+          href="{{ login_url }}"
+          rel="nofollow"
+        >
+          {{ section.settings.button_label | escape }}
+        </a>
+        <p class="hx-muted">New here? The same button creates your account.</p>
+        {% if whatsapp_number != blank %}
+          {% capture track_text %}Hi {{ shop.name }}, please send me the tracking link for my order #{% endcapture %}
+          <script
+            src="{{ 'dialog.js' | asset_url }}"
+            type="module"
+          ></script>
+          <dialog-component class="hx-account__track">
+            <p><span>Ordered with only a phone number?</span></p>
+            <button
+              type="button"
+              class="hx-btn hx-btn--line"
+              on:click="/showDialog"
+              aria-haspopup="dialog"
+            >
+              {% render 'hx-icon', name: 'whatsapp' %}Track order on WhatsApp
+            </button>
+            <dialog
+              ref="dialog"
+              class="hx hx-notify__box dialog-modal color-{{ settings.popover_color_scheme }}"
+              scroll-lock
+              aria-labelledby="AccountTrack"
+            >
               <button
                 type="button"
-                class="hx-btn hx-btn--line"
-                on:click="/showDialog"
-                aria-haspopup="dialog"
+                class="hx-notify__close"
+                ref="closeButton"
+                on:click="/closeDialog"
+                aria-label="{{ 'accessibility.close_dialog' | t }}"
               >
-                {% render 'hx-icon', name: 'whatsapp' %}Track order on WhatsApp
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
               </button>
-              <dialog
-                ref="dialog"
-                class="hx hx-notify__box dialog-modal color-{{ settings.popover_color_scheme }}"
-                scroll-lock
-                aria-labelledby="AccountTrack"
+              <form
+                class="hx-review-gate__text"
+                novalidate
+                data-hx-track="https://wa.me/{{ whatsapp_number | escape }}"
+                data-text="{{ track_text | escape }}"
               >
-                <button
-                  type="button"
-                  class="hx-notify__close"
-                  ref="closeButton"
-                  on:click="/closeDialog"
-                  aria-label="{{ 'accessibility.close_dialog' | t }}"
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
-                </button>
-                <form
-                  class="hx-review-gate__text"
-                  novalidate
-                  data-hx-track="https://wa.me/{{ whatsapp_number | escape }}"
-                  data-text="{{ track_text | escape }}"
-                >
-                  <h2 id="AccountTrack">Track your order</h2>
-                  <p>Send us your order number on WhatsApp and we will reply with the tracking link. Please use the phone number you ordered with.</p>
-                  <div class="hx-pin">
-                    <label for="AccountTrackNumber">Order number</label>
-                    <div class="hx-pin__box">
-                      <input
-                        type="text"
-                        id="AccountTrackNumber"
-                        inputmode="numeric"
-                        autocomplete="off"
-                        maxlength="10"
-                        placeholder="For example 1098"
-                        aria-describedby="AccountTrackError"
-                      >
-                    </div>
-                    <p
-                      class="hx-pin__error"
-                      id="AccountTrackError"
-                      role="alert"
-                      hidden
+                <h2 id="AccountTrack">Track your order</h2>
+                <p>Send us your order number on WhatsApp and we will reply with the tracking link. Please use the phone number you ordered with.</p>
+                <div class="hx-pin">
+                  <label for="AccountTrackNumber">Order number</label>
+                  <div class="hx-pin__box">
+                    <input
+                      type="text"
+                      id="AccountTrackNumber"
+                      inputmode="numeric"
+                      autocomplete="off"
+                      maxlength="10"
+                      placeholder="For example 1098"
+                      aria-describedby="AccountTrackError"
                     >
-                      Enter your order number. It is in your order message or email.
-                    </p>
                   </div>
-                  <button
-                    type="submit"
-                    class="hx-btn"
+                  <p
+                    class="hx-pin__error"
+                    id="AccountTrackError"
+                    role="alert"
+                    hidden
                   >
-                    {% render 'hx-icon', name: 'whatsapp' %}Send on WhatsApp
-                  </button>
-                </form>
-              </dialog>
-            </dialog-component>
-          {% endif %}
-        </div>
+                    Enter your order number. It is in your order message or email.
+                  </p>
+                </div>
+                <button
+                  type="submit"
+                  class="hx-btn"
+                >
+                  {% render 'hx-icon', name: 'whatsapp' %}Send on WhatsApp
+                </button>
+              </form>
+            </dialog>
+          </dialog-component>
+        {% endif %}
+        <ul class="hx-account__perks">
+          <li>{% render 'hx-icon', name: 'truck' %}Track orders</li>
+          <li>{% render 'hx-icon', name: 'pin' %}Save address</li>
+          <li>{% render 'hx-icon', name: 'bag' %}Buy again</li>
+        </ul>
       </div>
     {% endif %}
   </div>
@@ -422,7 +410,7 @@
       "type": "textarea",
       "id": "text",
       "label": "Text",
-      "default": "We'll send a login code to your email. There is no password."
+      "default": "We'll email you a login code. No password needed."
     },
     { "type": "text", "id": "button_label", "label": "Button", "default": "Continue with email" },
     { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" }
