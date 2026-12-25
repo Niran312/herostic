@@ -339,18 +339,6 @@
           <li>{% render 'hx-icon', name: 'pin' %}Saved address</li>
           <li>{% render 'hx-icon', name: 'bag' %}Buy again</li>
         </ul>
-        {% if whatsapp_number != blank %}
-          {% capture whatsapp_text %}Hi {{ shop.name }}, I ordered with my phone number and have a question about my order.{% endcapture %}
-          <p class="hx-login__help">
-            No email on your order?
-            <a
-              href="https://wa.me/{{ whatsapp_number | escape }}?text={{ whatsapp_text | url_param_escape }}"
-              target="_blank"
-              rel="noopener"
-              aria-label="Message us on WhatsApp, opens in a new tab"
-            >Message us</a>
-          </p>
-        {% endif %}
       </div>
     </div>
   {% endif %}
