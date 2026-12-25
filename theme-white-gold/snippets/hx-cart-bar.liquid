@@ -1,0 +1,24 @@
+{% doc %}
+  Bar with the total and Check out. It stays at the bottom of the slide-out bag, and of the bag page on phones.
+  It sends the bag form, so the button must be on a page that has the form.
+
+  @example
+  {% render 'hx-cart-bar' %}
+{% enddoc %}
+
+{% unless cart.empty? %}
+  <div class="hx-cart-bar">
+    <p role="status">
+      <small>Total</small>
+      <b>{{ cart.total_price | money_without_trailing_zeros | replace: 'Rs. ', '₹' }}</b>
+    </p>
+    <button
+      type="submit"
+      class="cart__checkout-button button"
+      name="checkout"
+      form="cart-form"
+    >
+      <span class="button-text">{{ 'content.checkout' | t }}</span>
+    </button>
+  </div>
+{% endunless %}

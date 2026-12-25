@@ -121,7 +121,7 @@
             {% endif %}
           >
             <summary class="cart-discount__summary">
-              <span class="cart-discount__label cart-primary-typography">{{ 'content.discount' | t }}</span>
+              <span class="cart-discount__label cart-primary-typography">Have a discount code?</span>
 
               <span class="cart-totals__icon">
                 {{- 'icon-plus.svg' | inline_asset_content -}}
@@ -251,9 +251,22 @@
         {% endform %}
       </span>
     {% endif %}
-    <div class="cart-totals__item cart-totals__tax-note cart-primary-typography">
-      {% render 'tax-info', has_discounts_enabled: settings.show_add_discount_code %}
-    </div>
+    {% liquid
+      # Old prices minus today's prices, plus every discount in the bag
+      assign saved = cart.total_discount
+      for item in cart.items
+        if item.variant.compare_at_price > item.original_price
+          assign item_saved = item.variant.compare_at_price | minus: item.original_price | times: item.quantity
+          assign saved = saved | plus: item_saved
+        endif
+      endfor
+    %}
+    {% if saved > 0 %}
+      <p class="hx-cart-saved">
+        You save {{ saved | money_without_trailing_zeros | replace: 'Rs. ', '₹' }} on this order
+      </p>
+    {% endif %}
+    <p class="hx-cart-note">Prices include GST. Any delivery charge is shown at checkout.</p>
   </div>
 </div>
 
@@ -265,7 +278,20 @@
   </p>
 {% endif %}
 {% if cart.item_count > 0 %}
-  {% render 'hx-pay-message' %}
+  <ul class="hx-cart-facts">
+    {% if settings.hx_cart_delivery != blank %}
+      <li>{% render 'hx-icon', name: 'truck' %}<b>{{ settings.hx_cart_delivery | escape }}</b></li>
+    {% endif %}
+    {% if settings.hx_payment != blank %}
+      <li>
+        {% render 'hx-icon', name: 'card' %}
+        <b>
+          {{ settings.hx_payment | escape }}
+          {% if settings.hx_payment_note != blank %}<small>{{ settings.hx_payment_note | escape }}</small>{% endif %}
+        </b>
+      </li>
+    {% endif %}
+  </ul>
 {% endif %}
 
 <div class="cart__ctas">

@@ -109,6 +109,12 @@
         "label": "Payment message, small line"
       },
       {
+        "type": "text",
+        "id": "hx_cart_delivery",
+        "label": "Delivery time in the bag",
+        "default": "Delivery in 4 to 5 working days"
+      },
+      {
         "type": "textarea",
         "id": "hx_chart_photos",
         "label": "Size chart pictures to hide",

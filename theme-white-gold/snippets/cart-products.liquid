@@ -38,19 +38,24 @@
   {% endif %}
 >
   {% if cart.empty? or force_empty %}
-    {%- if shop.customer_accounts_enabled and customer == null -%}
-      <p>
-        {{ 'actions.log_in_html' | t: link: routes.account_login_url }}
-      </p>
-    {%- endif -%}
+    {% liquid
+      assign empty_link = settings.empty_cart_button_link | default: routes.all_products_collection_url
+      assign empty_label = 'Shop all tees'
+      assign newest = collections['new-arrivals']
+      if newest.handle != blank and empty_link == routes.all_products_collection_url
+        if newest.products_count > 0
+          assign empty_link = newest.url
+          assign empty_label = 'Shop new arrivals'
+        endif
+      endif
+    %}
+    <p>Tees you add will show up here.</p>
 
     <a
       class="button cart-items__empty-button"
-      href="{{ settings.empty_cart_button_link | default: routes.all_products_collection_url }}"
+      href="{{ empty_link }}"
     >
-      <span class="button-text">
-        {{ 'actions.continue_shopping' | t }}
-      </span>
+      <span class="button-text">{{ empty_label }}</span>
     </a>
   {%- else -%}
     <span
@@ -125,7 +130,7 @@
             {% for item in cart.items %}
               <tr
                 role="row"
-                class="cart-items__table-row{% if item.parent_relationship.parent != null %} cart-items__nested-line{% endif %}{% unless item.unit_price_measurement %} cart-items__table-row--full-width-variants{% endunless %}"
+                class="cart-items__table-row{% if item.parent_relationship.parent != null %} cart-items__nested-line{% endif %}"
                 ref="cartItemRows[]"
                 data-parent-key="{{ item.parent_relationship.parent.key }}"
                 data-key="{{ item.key }}"
@@ -144,7 +149,7 @@
                       if settings.cart_thumbnail_border_radius > 0
                         assign border_override = border_override | append: ' overflow: hidden;'
                       endif
-                      if block_settings.image_ratio == 'portrait'
+                      if block_settings == blank or block_settings.image_ratio == 'portrait'
                         assign ratio = 0.8
                       elsif block_settings.image_ratio == 'adapt'
                         assign ratio = item.image.aspect_ratio
@@ -207,7 +212,7 @@
                         <dl class="cart-items__variants">
                           {%- for option in item.options_with_values -%}
                             <div class="cart-items__variant">
-                              <dt class="visually-hidden">{{ option.name }}:</dt>
+                              <dt>{{ option.name }}:&nbsp;</dt>
                               <dd>
                                 {{- option.value -}}
                                 {%- if forloop.last != true %},&nbsp;{% endif -%}
@@ -264,35 +269,6 @@
                     {%- endif -%}
                   </div>
 
-                  <div class="cart-items__unit-price-wrapper">
-                    <div>
-                      {% if item.original_price != item.final_price %}
-                        <span class="visually-hidden">{{ 'content.price_sale' | t }}</span>
-                        <span>{{ item.final_price | money_without_trailing_zeros | replace: 'Rs. ', '₹' }}</span>
-                        <span class="visually-hidden">{{ 'content.price_regular' | t }}</span>
-                        <s class="compare-at-price">
-                          {% if item.variant.compare_at_price > item.original_price %}
-                            {{ item.variant.compare_at_price | money_without_trailing_zeros | replace: 'Rs. ', '₹' }}
-                          {% else %}
-                            {{ item.original_price | money_without_trailing_zeros | replace: 'Rs. ', '₹' }}
-                          {% endif %}
-                        </s>
-                      {% else %}
-                        {% if item.variant.compare_at_price > item.original_price %}
-                          <span class="visually-hidden">{{ 'content.price_sale' | t }}</span>
-                        {% else %}
-                          <span class="visually-hidden">{{ 'content.price' | t }}</span>
-                        {% endif %}
-
-                        <span>{{ item.original_price | money_without_trailing_zeros | replace: 'Rs. ', '₹' }}</span>
-
-                        {% if item.variant.compare_at_price > item.original_price %}
-                          <span class="visually-hidden">{{ 'content.price_regular' | t }}</span>
-                          <s class="compare-at-price">{{ item.variant.compare_at_price | money_without_trailing_zeros | replace: 'Rs. ', '₹' }}</s>
-                        {% endif %}
-                      {% endif %}
-                    </div>
-                  </div>
                 </td>
                 <td
                   class="cart-items__quantity"
@@ -362,12 +338,26 @@
                     assign unit_price = item.unit_price | money_without_trailing_zeros | replace: 'Rs. ', '₹'
                   endif
                 -%}
+                {%- liquid
+                  assign one_before = item.original_price
+                  if item.variant.compare_at_price > one_before
+                    assign one_before = item.variant.compare_at_price
+                  endif
+                  assign line_before = one_before | times: item.quantity
+                -%}
                 <td
                   class="cart-items__price cart-secondary-typography"
                   role="cell"
                   headers="productTotal"
                 >
                   <text-component value="{{ price | strip_html }}">{{ price }}</text-component>
+                  {%- if line_before > item.final_line_price %}
+                    <span class="visually-hidden">{{ 'content.price_regular' | t }}</span>
+                    <s>{{ line_before | money_without_trailing_zeros | replace: 'Rs. ', '₹' }}</s>
+                  {%- endif -%}
+                  {%- if item.quantity > 1 %}
+                    <small>{{ item.final_price | money_without_trailing_zeros | replace: 'Rs. ', '₹' }} each</small>
+                  {%- endif -%}
                   {%- if item.unit_price_measurement -%}
                     <div class="cart-items__price-unit cart-secondary-typography">
                       {% render 'unit-price', price: unit_price, measurement: item.unit_price_measurement %}

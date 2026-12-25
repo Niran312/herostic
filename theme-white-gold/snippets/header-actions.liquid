@@ -258,6 +258,7 @@
                   {% render 'cart-summary', section_id: section.id %}
                 </div>
               </scroll-hint>
+              {% render 'hx-cart-bar' %}
             {%- endif -%}
           {% endcapture %}
           {% render 'cart-items-component', children: cart_items_children, is_drawer: true, section_id: section.id %}

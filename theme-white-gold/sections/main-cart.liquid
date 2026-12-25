@@ -54,6 +54,7 @@
     </div>
   </div>
   {% # theme-check-enable UniqueStaticBlockId %}
+  {% render 'hx-cart-bar' %}
 {% endcapture %}
 {% render 'cart-items-component', children: cart_items_children, section_id: section.id %}
 
