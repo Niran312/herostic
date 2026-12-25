@@ -9,6 +9,7 @@
 {% liquid
   assign return_path = routes.search_url | append: '?view=account' | url_encode
   assign login_url = '/customer_authentication/login?return_to=' | append: return_path
+  assign whatsapp_number = settings.hx_whatsapp | remove: ' ' | remove: '-' | remove: '+'
 %}
 
 <div class="hx color-{{ section.settings.color_scheme }}">
@@ -26,7 +27,6 @@
       {% liquid
         assign first_name = customer.first_name | default: customer.name | strip
         assign address = customer.default_address
-        assign whatsapp_number = settings.hx_whatsapp | remove: ' ' | remove: '-' | remove: '+'
       %}
       <div class="hx-account__head">
         <div>
@@ -39,12 +39,6 @@
           </h1>
           <p class="hx-muted">Your orders and details in one place.</p>
         </div>
-        <a
-          class="hx-btn hx-btn--line"
-          href="{{ routes.account_logout_url }}"
-        >
-          Log out
-        </a>
       </div>
 
       <div class="hx-account__grid">
@@ -66,10 +60,81 @@
           {% if customer.orders_count > 0 %}
             <ul class="hx-account__orders">
               {% for order in customer.orders limit: 5 %}
-                {% assign order_url = order.customer_order_url | default: order.customer_url %}
-                {% assign first_item = order.line_items | first %}
-                {% comment %} Shopify does not give themes the delivery status, so it comes from a "Delivered", "Returned" or "RTO" order tag {% endcomment %}
-                {% assign order_tags = order.tags | join: '|' | downcase | prepend: '|' | append: '|' %}
+                {% liquid
+                  assign order_url = order.customer_order_url | default: order.customer_url
+                  assign first_item = order.line_items | first
+                  assign first_product = first_item.product
+                  assign more_items = order.item_count | minus: first_item.quantity
+
+                  assign track_url = ''
+                  for item in order.line_items
+                    if item.fulfillment.tracking_url != blank
+                      assign track_url = item.fulfillment.tracking_url
+                      break
+                    endif
+                  endfor
+
+                  # Shopify does not give themes the delivery status, so it is worked out from:
+                  # - tags. Shiprocket adds "RTO ..." tags to returned parcels, and Ekart adds SETTLED_BY_EKART once it has paid out
+                  # - cash on delivery orders that are paid, because the courier takes the cash at the door
+                  assign order_tags = order.tags | join: '|' | downcase | prepend: '|' | append: '|'
+                  assign shipped = false
+                  if order.fulfillment_status == 'fulfilled' or order.fulfillment_status == 'complete'
+                    assign shipped = true
+                  endif
+                  assign cod_paid = false
+                  if shipped and order.financial_status == 'paid'
+                    for transaction in order.transactions
+                      assign gateway = transaction.gateway | append: ' ' | append: transaction.gateway_display_name | downcase
+                      if gateway contains 'cash on delivery'
+                        assign cod_paid = true
+                      endif
+                    endfor
+                  endif
+
+                  if order.cancelled
+                    assign status = 'Cancelled'
+                  elsif order_tags contains '|returned|' or order_tags contains '|rto|' or order_tags contains '|rto delivered'
+                    assign status = 'Returned to us'
+                  elsif order_tags contains '|rto '
+                    assign status = 'Coming back to us'
+                  elsif order_tags contains '|delivered|' or order_tags contains '|settled_by_ekart|' or cod_paid
+                    assign status = 'Delivered'
+                  elsif shipped
+                    assign status = 'Shipped'
+                  elsif order.fulfillment_status == 'partial'
+                    assign status = 'Partly shipped'
+                  else
+                    assign status = 'Being prepared'
+                  endif
+
+                  assign show_track = false
+                  if track_url != ''
+                    if status == 'Shipped' or status == 'Partly shipped'
+                      assign show_track = true
+                    endif
+                  endif
+
+                  # Prepaid orders stay on "Shipped", so the review link also shows a week after the order
+                  assign age_days = 'now' | date: '%s' | minus: 0
+                  assign ordered_at = order.created_at | date: '%s' | plus: 0
+                  assign age_days = age_days | minus: ordered_at | divided_by: 86400
+                  assign show_review = false
+                  if first_product.url != blank
+                    if status == 'Delivered'
+                      assign show_review = true
+                    elsif status == 'Shipped' and age_days >= 7
+                      assign show_review = true
+                    endif
+                  endif
+
+                  assign show_again = false
+                  if first_product.available
+                    if status == 'Delivered' or status == 'Cancelled' or status == 'Returned to us'
+                      assign show_again = true
+                    endif
+                  endif
+                %}
                 <li>
                   <a href="{{ order_url }}">
                     <span class="hx-account__thumb">
@@ -82,43 +147,66 @@
                       {% endif %}
                     </span>
                     <span class="hx-account__order">
-                      <b>{{ order.name }}</b>
+                      <b>
+                        {{- first_product.title | default: first_item.title | escape -}}
+                      </b>
                       <span>
-                        {{- order.created_at | date: '%-d %b %Y' }}, {{ order.item_count }}
-                        {{ order.item_count | pluralize: 'item', 'items' -}}
+                        {%- if first_item.variant.title != blank and first_item.product.has_only_default_variant != true -%}
+                          {{ first_item.variant.title | escape }}
+                        {%- endif -%}
+                        {%- if first_item.quantity > 1 %} × {{ first_item.quantity }}{% endif -%}
+                        {%- if more_items > 0 %} + {{ more_items }} more{% endif -%}
                       </span>
+                      <span>{{ order.name }}, {{ order.created_at | date: '%-d %b %Y' }}</span>
                     </span>
                     <span class="hx-account__order hx-account__order--end">
                       <b>{{ order.total_price | money_without_trailing_zeros | replace: 'Rs. ', '₹' }}</b>
-                      <span class="hx-account__status">
-                        {%- if order.cancelled -%}
-                          Cancelled
-                        {%- elsif order_tags contains '|returned|' or order_tags contains '|rto|' -%}
-                          Returned to us
-                        {%- elsif order_tags contains '|delivered|' -%}
-                          Delivered
-                        {%- elsif order.fulfillment_status == 'fulfilled' or order.fulfillment_status == 'complete' -%}
-                          Shipped
-                        {%- elsif order.fulfillment_status == 'partial' -%}
-                          Partly shipped
-                        {%- else -%}
-                          Being prepared
-                        {%- endif -%}
-                      </span>
                     </span>
+                    <span class="hx-account__status">{{ status }}</span>
                   </a>
-                  {% if whatsapp_number != blank %}
-                    {% capture whatsapp_text %}Hi {{ shop.name }}, I have a question about my order {{ order.name }}.{% endcapture %}
-                    <a
-                      class="hx-account__ask"
-                      href="https://wa.me/{{ whatsapp_number | escape }}?text={{ whatsapp_text | url_param_escape }}"
-                      target="_blank"
-                      rel="noopener"
-                      aria-label="Ask about order {{ order.name | escape }} on WhatsApp, opens in a new tab"
-                    >
-                      {% render 'hx-icon', name: 'message' %}Ask on WhatsApp
-                    </a>
-                  {% endif %}
+                  <div class="hx-account__acts">
+                    {% if show_track %}
+                      <a
+                        class="hx-account__ask"
+                        href="{{ track_url | escape }}"
+                        target="_blank"
+                        rel="noopener"
+                        aria-label="Track order {{ order.name | escape }}, opens in a new tab"
+                      >
+                        {% render 'hx-icon', name: 'truck' %}Track order
+                      </a>
+                    {% endif %}
+                    {% if show_review %}
+                      <a
+                        class="hx-account__ask"
+                        href="{{ first_product.url }}#reviews"
+                        aria-label="Write a review for {{ first_product.title | escape }}"
+                      >
+                        {% render 'hx-icon', name: 'message' %}Write a review
+                      </a>
+                    {% endif %}
+                    {% if show_again %}
+                      <a
+                        class="hx-account__ask"
+                        href="{{ first_product.url }}"
+                        aria-label="Buy {{ first_product.title | escape }} again"
+                      >
+                        {% render 'hx-icon', name: 'bag' %}Buy again
+                      </a>
+                    {% endif %}
+                    {% if whatsapp_number != blank %}
+                      {% capture whatsapp_text %}Hi {{ shop.name }}, I have a question about my order {{ order.name }}.{% endcapture %}
+                      <a
+                        class="hx-account__ask"
+                        href="https://wa.me/{{ whatsapp_number | escape }}?text={{ whatsapp_text | url_param_escape }}"
+                        target="_blank"
+                        rel="noopener"
+                        aria-label="Ask about order {{ order.name | escape }} on WhatsApp, opens in a new tab"
+                      >
+                        {% render 'hx-icon', name: 'whatsapp' %}Ask us
+                      </a>
+                    {% endif %}
+                  </div>
                 </li>
               {% endfor %}
             </ul>
@@ -196,10 +284,11 @@
           class="hx-account__card hx-account__card--links"
           aria-label="More"
         >
-          <a href="{{ routes.search_url }}?view=wishlist">{% render 'hx-icon', name: 'heart' %}My wishlist</a>
+          <a href="{{ routes.search_url }}?view=wishlist">{% render 'hx-icon', name: 'heart' %}<span>My wishlist<small>Saved on this device only</small></span></a>
           <a href="{{ pages.contact.url | default: '/pages/contact' }}">
             {%- render 'hx-icon', name: 'message' %}Help with an order
           </a>
+          <a href="{{ routes.account_logout_url }}">{% render 'hx-icon', name: 'logout' %}Log out</a>
         </section>
       </div>
     {% else %}
@@ -230,6 +319,77 @@
             {{ section.settings.button_label | escape }}
           </a>
           <p class="hx-muted">New here? Use the same button. Your account is created for you.</p>
+          {% if whatsapp_number != blank %}
+            {% capture track_text %}Hi {{ shop.name }}, please send me the tracking link for my order #{% endcapture %}
+            <script
+              src="{{ 'dialog.js' | asset_url }}"
+              type="module"
+            ></script>
+            <dialog-component class="hx-account__track">
+              <p>Ordered without an email?</p>
+              <button
+                type="button"
+                class="hx-btn hx-btn--line"
+                on:click="/showDialog"
+                aria-haspopup="dialog"
+              >
+                {% render 'hx-icon', name: 'whatsapp' %}Track order on WhatsApp
+              </button>
+              <dialog
+                ref="dialog"
+                class="hx hx-notify__box dialog-modal color-{{ settings.popover_color_scheme }}"
+                scroll-lock
+                aria-labelledby="AccountTrack"
+              >
+                <button
+                  type="button"
+                  class="hx-notify__close"
+                  ref="closeButton"
+                  on:click="/closeDialog"
+                  aria-label="{{ 'accessibility.close_dialog' | t }}"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
+                </button>
+                <form
+                  class="hx-review-gate__text"
+                  novalidate
+                  data-hx-track="https://wa.me/{{ whatsapp_number | escape }}"
+                  data-text="{{ track_text | escape }}"
+                >
+                  <h2 id="AccountTrack">Track your order</h2>
+                  <p>Send us your order number on WhatsApp and we will reply with the tracking link. Please use the phone number you ordered with.</p>
+                  <div class="hx-pin">
+                    <label for="AccountTrackNumber">Order number</label>
+                    <div class="hx-pin__box">
+                      <input
+                        type="text"
+                        id="AccountTrackNumber"
+                        inputmode="numeric"
+                        autocomplete="off"
+                        maxlength="10"
+                        placeholder="For example 1098"
+                        aria-describedby="AccountTrackError"
+                      >
+                    </div>
+                    <p
+                      class="hx-pin__error"
+                      id="AccountTrackError"
+                      role="alert"
+                      hidden
+                    >
+                      Enter your order number. It is in your order message or email.
+                    </p>
+                  </div>
+                  <button
+                    type="submit"
+                    class="hx-btn"
+                  >
+                    {% render 'hx-icon', name: 'whatsapp' %}Send on WhatsApp
+                  </button>
+                </form>
+              </dialog>
+            </dialog-component>
+          {% endif %}
         </div>
       </div>
     {% endif %}
@@ -247,7 +407,7 @@
       "type": "textarea",
       "id": "text",
       "label": "Text",
-      "default": "Enter your email and we'll send you a login code."
+      "default": "We'll send a login code to your email. There is no password."
     },
     { "type": "text", "id": "button_label", "label": "Button", "default": "Continue with email" },
     { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" }

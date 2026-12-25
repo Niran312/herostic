@@ -525,7 +525,7 @@ body,
 .hx-notify__send p { margin: 0; line-height: 1.5; }
 .hx-notify__send .hx-btn { gap: 0.6rem; width: 100%; padding-inline: 0.75rem; white-space: nowrap; }
 .hx-notify__send [aria-disabled] { opacity: 0.45; pointer-events: none; }
-.hx-review-gate { position: absolute; }
+.hx-review-gate { position: absolute; scroll-margin-top: 5.5rem; }
 .hx-review-gate__text { display: grid; gap: 0.9rem; padding: 1.5rem 1.25rem 1.25rem; }
 .hx-review-gate__text h2 { margin: 0; padding-right: 2.5rem; color: var(--hx-ink); font-size: 1.125rem; font-weight: 700; line-height: 1.35; }
 .hx-review-gate__text p { margin: 0; line-height: 1.5; }
@@ -788,18 +788,22 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
 .hx-account__title h2 { display: flex; align-items: center; gap: 0.65rem; color: var(--hx-ink); font-size: 1.25rem; line-height: 1.2; }
 .hx-account__title svg, .hx-account__card--links svg { color: var(--hx-link); }
 .hx-account__orders { margin: 0; padding: 0; list-style: none; }
-.hx-account__orders a:first-child { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 1rem; padding-block: 0.9rem; color: inherit; text-decoration: none; }
+.hx-account__orders li > a { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: start; gap: 0.35rem 1rem; padding-block: 0.9rem; color: inherit; text-decoration: none; }
 .hx-account__orders li { border-top: 1px solid var(--hx-line); }
 .hx-account__orders a:hover b { color: var(--hx-link); }
-.hx-account__ask { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; margin-block: -0.4rem 0.75rem; margin-inline-start: calc(64px + 1rem); padding-inline: 1rem; border: 1px solid var(--hx-line); border-radius: 99px; color: var(--hx-link); font-weight: 700; text-decoration: none; }
+.hx-account__acts { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-bottom: 0.9rem; }
+.hx-account__acts:empty { display: none; }
+.hx-account__ask { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding-inline: 0.9rem; border: 1px solid var(--hx-line); border-radius: var(--hx-radius); background: var(--hx-bg); color: var(--hx-ink); font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
 .hx-account__ask:hover { border-color: currentcolor; color: var(--hx-link); }
 .hx-account__ask svg { width: 20px; height: 20px; }
-.hx-account__thumb { overflow: hidden; width: 64px; height: 72px; border-radius: var(--hx-radius); background: var(--hx-line); }
+.hx-account__thumb { grid-row: span 2; overflow: hidden; width: 64px; height: 72px; border-radius: var(--hx-radius); background: var(--hx-line); }
 .hx-account__thumb img { width: 100%; height: 100%; object-fit: cover; }
 .hx-account__order { display: grid; gap: 0.2rem; }
-.hx-account__order b { color: var(--hx-ink); }
+.hx-account__order b { color: var(--hx-ink); line-height: 1.35; }
+.hx-account__order > span { font-size: 0.9375rem; }
+.hx-account__order > span:empty { display: none; }
 .hx-account__order--end { justify-items: end; text-align: end; }
-.hx-account__status { padding: 0.15rem 0.6rem; border: 1px solid var(--hx-line); border-radius: 99px; font-size: 0.875rem; }
+.hx-account__status { grid-column: 2 / -1; justify-self: start; white-space: nowrap; padding: 0.15rem 0.6rem; border: 1px solid var(--hx-line); background: var(--hx-bg); color: var(--hx-ink); font-size: 0.875rem; }
 .hx-account__none { display: grid; justify-items: start; gap: 1rem; }
 .hx-account__details { display: grid; gap: 0.9rem; margin: 0; }
 .hx-account__details dt { color: var(--hx-grey); font-size: 0.9375rem; }
@@ -810,6 +814,12 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
 .hx-account__card--links a { display: flex; align-items: center; gap: 0.75rem; min-height: 52px; color: var(--hx-ink); font-weight: 700; text-decoration: none; }
 .hx-account__card--links a + a { border-top: 1px solid var(--hx-line); }
 .hx-account__card--links a:hover { color: var(--hx-link); }
+.hx-account__card--links small { display: block; color: var(--hx-grey); font-size: 0.875rem; font-weight: 400; }
+.hx-account__title .hx-link { display: inline-flex; align-items: center; justify-content: flex-end; min-width: 44px; min-height: 44px; margin-block: -0.6rem; }
+.hx-account .hx-crumb a { margin-block: -10px; padding-block: 10px; }
+.hx-account__track { display: grid; gap: 0.6rem; padding-top: 1.1rem; border-top: 1px solid var(--hx-line); }
+.hx-account__track .hx-btn { gap: 0.6rem; width: 100%; padding-inline: 0.75rem; }
+.hx-account__track .hx-pin__error { margin: 0; }
 @media (min-width: 1100px) {
   .hx-account__perks { justify-self: center; }
 }
@@ -823,6 +833,7 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
 @media (max-width: 749px) {
   .hx-account__login { grid-template-columns: minmax(0, 1fr); }
   .hx-account__perks { gap: 0.9rem; }
+  .hx-account__card--login { order: -1; }
 }
 
 /* Payment message above the checkout button */
