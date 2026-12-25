@@ -662,20 +662,6 @@ if (reviewGate && reviewGate.dataset.state !== 'login') {
   }
 }
 
-/* Account page: ask for the tracking link on WhatsApp, for customers who cannot log in */
-document.addEventListener('submit', (event) => {
-  const form = event.target;
-  if (!form.dataset?.hxTrack) return;
-  event.preventDefault();
-  const input = form.querySelector('input');
-  const number = input.value.replace(/[^a-z0-9-]/gi, '');
-  const missing = !/\d/.test(number);
-  form.querySelector('.hx-pin__error').hidden = !missing;
-  input.setAttribute('aria-invalid', String(missing));
-  if (missing) input.focus();
-  else window.open(`${form.dataset.hxTrack}?text=${encodeURIComponent(`${form.dataset.text}${number}.`)}`, '_blank', 'noopener');
-});
-
 /* The count box stops at the stock of the chosen size, and says so */
 document.addEventListener('hx:stock-limit', (event) => {
   const box = event.target;

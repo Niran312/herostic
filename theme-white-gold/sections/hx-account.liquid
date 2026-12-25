@@ -13,6 +13,7 @@
 %}
 
 <div class="hx color-{{ section.settings.color_scheme }}">
+  {% if customer %}
   <div class="hx-wrap hx-account">
     <nav
       class="hx-crumb"
@@ -23,7 +24,6 @@
       <b>Account</b>
     </nav>
 
-    {% if customer %}
       {% liquid
         assign first_name = customer.first_name | default: customer.name | strip
         assign address = customer.default_address
@@ -306,8 +306,24 @@
           {% endif %}
         </section>
       </div>
-    {% else %}
-      <div class="hx-account__login">
+    </div>
+  {% else %}
+    <div class="hx-login">
+      {% if section.settings.image != blank %}
+        <div class="hx-login__photo">
+          {{
+            section.settings.image
+            | image_url: width: 1800
+            | image_tag:
+              loading: 'eager',
+              fetchpriority: 'high',
+              widths: '400, 600, 800, 1000, 1400, 1800',
+              sizes: '(min-width: 750px) 50vw, 100vw',
+              alt: ''
+          }}
+        </div>
+      {% endif %}
+      <div class="hx-login__form">
         <h1 class="hx-h1">{{ section.settings.heading | escape }}</h1>
         <p>{{ section.settings.text | escape }}</p>
         <a
@@ -318,85 +334,14 @@
           {{ section.settings.button_label | escape }}
         </a>
         <p class="hx-muted">New here? The same button creates your account.</p>
-        {% if whatsapp_number != blank %}
-          {% capture track_text %}Hi {{ shop.name }}, please send me the tracking link for my order #{% endcapture %}
-          <script
-            src="{{ 'dialog.js' | asset_url }}"
-            type="module"
-          ></script>
-          <dialog-component class="hx-account__track">
-            <p><span>Ordered with only a phone number?</span></p>
-            <button
-              type="button"
-              class="hx-btn hx-btn--line"
-              on:click="/showDialog"
-              aria-haspopup="dialog"
-            >
-              {% render 'hx-icon', name: 'whatsapp' %}Track order on WhatsApp
-            </button>
-            <dialog
-              ref="dialog"
-              class="hx hx-notify__box dialog-modal color-{{ settings.popover_color_scheme }}"
-              scroll-lock
-              aria-labelledby="AccountTrack"
-            >
-              <button
-                type="button"
-                class="hx-notify__close"
-                ref="closeButton"
-                on:click="/closeDialog"
-                aria-label="{{ 'accessibility.close_dialog' | t }}"
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
-              </button>
-              <form
-                class="hx-review-gate__text"
-                novalidate
-                data-hx-track="https://wa.me/{{ whatsapp_number | escape }}"
-                data-text="{{ track_text | escape }}"
-              >
-                <h2 id="AccountTrack">Track your order</h2>
-                <p>Send us your order number on WhatsApp and we will reply with the tracking link. Please use the phone number you ordered with.</p>
-                <div class="hx-pin">
-                  <label for="AccountTrackNumber">Order number</label>
-                  <div class="hx-pin__box">
-                    <input
-                      type="text"
-                      id="AccountTrackNumber"
-                      inputmode="numeric"
-                      autocomplete="off"
-                      maxlength="10"
-                      placeholder="For example 1098"
-                      aria-describedby="AccountTrackError"
-                    >
-                  </div>
-                  <p
-                    class="hx-pin__error"
-                    id="AccountTrackError"
-                    role="alert"
-                    hidden
-                  >
-                    Enter your order number. It is in your order message or email.
-                  </p>
-                </div>
-                <button
-                  type="submit"
-                  class="hx-btn"
-                >
-                  {% render 'hx-icon', name: 'whatsapp' %}Send on WhatsApp
-                </button>
-              </form>
-            </dialog>
-          </dialog-component>
-        {% endif %}
-        <ul class="hx-account__perks">
-          <li>{% render 'hx-icon', name: 'truck' %}Track orders</li>
-          <li>{% render 'hx-icon', name: 'pin' %}Save address</li>
-          <li>{% render 'hx-icon', name: 'bag' %}Buy again</li>
+        <ul>
+          <li>{% render 'hx-icon', name: 'truck' %}See and track your orders</li>
+          <li>{% render 'hx-icon', name: 'pin' %}Save your delivery address</li>
+          <li>{% render 'hx-icon', name: 'bag' %}Buy your favourite tees again</li>
         </ul>
       </div>
-    {% endif %}
-  </div>
+    </div>
+  {% endif %}
 </div>
 
 {% schema %}
@@ -404,7 +349,8 @@
   "name": "Herostic account",
   "enabled_on": { "templates": ["search", "page"] },
   "settings": [
-    { "type": "header", "content": "Login card" },
+    { "type": "header", "content": "Login page" },
+    { "type": "image_picker", "id": "image", "label": "Photo", "info": "Beside the login on computers, above it on phones." },
     { "type": "text", "id": "heading", "label": "Heading", "default": "Log in or sign up" },
     {
       "type": "textarea",

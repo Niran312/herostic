@@ -3,6 +3,7 @@
     "main": {
       "type": "hx-account",
       "settings": {
+        "image": "shopify://shop_images/OversizedInvisibleLosAngelesTeePortrait.png",
         "heading": "Log in or sign up",
         "text": "We'll email you a login code. No password needed.",
         "button_label": "Continue with email",
