@@ -993,6 +993,7 @@ button[aria-busy='true']::after { position: absolute; inset: 0; width: 18px; hei
 .hx-chart__open { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0; border: 0; background: none; color: var(--hx-ink); font: 700 1rem/1.2 var(--font-body--family); cursor: pointer; }
 .hx-chart__open svg { width: 1rem; height: 1rem; }
 .hx-chart__panel { width: min(100vw, 480px); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; border-radius: 0; background: var(--hx-bg); color: var(--hx-text); }
+@media screen and (max-width: 749px) { .hx-chart__panel { width: 100%; } } /* full screen on every phone, also the wide ones */
 .hx-chart__in { display: flex; flex-direction: column; height: 100%; }
 .hx-chart__head { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--hx-line); }
 .hx-chart__head button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--hx-ink); cursor: pointer; }
