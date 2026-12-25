@@ -1275,6 +1275,9 @@ button[aria-busy='true']::after { position: absolute; inset: 0; width: 18px; hei
 /* Judge.me reviews on the product page: black and square, not the app's green */
 :root { --jdgm-primary-color: #121212 !important; --jdgm-star-color: #c08a1e !important; --jdgm-reviewer-name-color: #121212 !important; --jdgm-paginate-color: #121212 !important; }
 .jdgm-widget .jdgm-star.jdgm-star { color: #c08a1e; }
+/* The review popup sits outside the widget */
+[class*='jdgm-write-review-modal'] .jdgm-star.jdgm-star.jdgm-star { border-color: #c08a1e; color: #c08a1e !important; }
+.jdgm-write-review-modal__nav-btn:is(.jdgm-write-review-modal__nav-btn-next, .jdgm-write-review-modal__nav-btn-close) { background-color: #121212 !important; color: #fff !important; }
 .jdgm-widget :is(.jm-review-widget, .jm-review-item) { --jm-review-widget-star-and-histogram-color: #c08a1e !important; --jm-review-widget-button-color: #121212 !important; --jm-widget-primary-color: #121212 !important; --jm-widget-border-radius: 0px !important; --jm-review-widget-lighter-text-color: #666 !important; }
 .jdgm-widget .jm-review-widget :is(button, select, [class*='select'], [class*='dropdown']) { border-radius: 0; }
 .jdgm-widget .jm-review-widget-header__title { --text-size: 1.25rem !important; --text-weight: 700 !important; font-size: 1.25rem; font-weight: 700; }
