@@ -820,7 +820,9 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
 .hx-login__form { display: grid; align-content: center; gap: 0.9rem; width: min(100%, 30rem); margin-inline: auto; padding: 1.75rem 1rem 2.25rem; }
 .hx-login__form :is(h1, p) { margin: 0; }
 .hx-login__form .hx-btn { width: 100%; margin-top: 0.4rem; }
-.hx-login__form .hx-muted { font-size: 0.875rem; }
+.hx-login__note { color: var(--hx-ink); font-size: 0.875rem; line-height: 1.5; }
+.hx-login__help { font-size: 0.9375rem; }
+.hx-login__help a { display: inline-block; padding-block: 0.7rem; color: var(--hx-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .hx-login__form ul { display: grid; gap: 0.85rem; margin: 0.6rem 0 0; padding: 1.35rem 0 0; border-top: 1px solid var(--hx-line); font-size: 0.9375rem; list-style: none; }
 .hx-login__form li { display: flex; align-items: center; gap: 0.8rem; color: var(--hx-ink); }
 .hx-login__form li svg { flex: none; width: 22px; height: 22px; color: var(--hx-link); }
@@ -896,6 +898,8 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
 .hx-foot__wa { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 48px; padding: 0.6rem 1.25rem; background: var(--hx-accent); font-weight: 700; }
 .hx-foot a.hx-foot__wa { color: var(--hx-on-accent); }
 .hx-foot__wa .hx-ic { width: 22px; height: 22px; }
+/* On the login page the login button is the main one, so WhatsApp is only an outline */
+body:has(.hx-login) .hx-foot a.hx-foot__wa { background: none; color: var(--hx-ink); box-shadow: inset 0 0 0 1.5px currentcolor; }
 .hx-foot__wa-desk { padding-top: 1rem; }
 .hx-foot__wa-phone { display: none; }
 .hx-foot__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 2rem; margin-top: 2.5rem; padding-block: 1rem; border-block: 1px solid var(--hx-line); }
