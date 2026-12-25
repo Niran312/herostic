@@ -813,10 +813,10 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
 .hx-account__none { padding-top: 1.25rem; }
 .hx-account__none { display: grid; justify-items: start; gap: 1rem; }
 .hx-account .hx-crumb a { margin-block: -10px; padding-block: 10px; }
-/* Logged out: photo and login side by side, the photo above on phones */
+/* Logged out: photo and login side by side. Phones show only the login */
 .hx-login { display: grid; }
-.hx-login__photo { height: clamp(200px, 34svh, 340px); background: var(--hx-soft); }
-.hx-login__photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 5%; }
+.hx-login__photo { display: none; background: var(--hx-soft); }
+.hx-login__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hx-login__form { display: grid; align-content: center; gap: 0.9rem; width: min(100%, 30rem); margin-inline: auto; padding: 1.75rem 1rem 2.25rem; }
 .hx-login__form :is(h1, p) { margin: 0; }
 .hx-login__form .hx-btn { width: 100%; margin-top: 0.4rem; }
@@ -827,7 +827,7 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
 @media (min-width: 750px) {
   .hx-login:has(.hx-login__photo) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .hx-login { min-height: clamp(520px, calc(100svh - 114px), 820px); }
-  .hx-login__photo { position: relative; height: auto; }
+  .hx-login__photo { position: relative; display: block; }
   .hx-login__photo img { position: absolute; inset: 0; object-position: 50% 12%; }
   .hx-login__form { padding: 3rem 2rem; }
 }
