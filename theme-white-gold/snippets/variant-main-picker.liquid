@@ -68,6 +68,10 @@
         -%}
 
         {%- if product_option.values.size == 1 and variant_style != 'swatch' -%}
+          {% # One value is not a choice. Only a size is worth showing here; the rest is under Product Details %}
+          {% unless option_key contains 'size' %}
+            {% continue %}
+          {% endunless %}
           <div
             class="variant-option"
             data-testid="variant-option-single"

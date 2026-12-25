@@ -1,5 +1,5 @@
 {% doc %}
-  "Notify me" link for sold-out sizes. It opens a small box to pick a size, then WhatsApp with a message that names the tee and size. The number comes from Theme settings > Herostic.
+  "Notify me" link for sold-out sizes. It becomes the main button when the whole tee is sold out. It opens a small box to pick a size, then WhatsApp with a message that names the tee and size. The number comes from Theme settings > Herostic.
 
   @example
   {% content_for 'block', type: 'hx-size-request', id: 'size-request' %}
@@ -52,7 +52,7 @@
 
 {% if count > 0 %}
   <hx-notify
-    class="hx-notify"
+    class="hx-notify{% unless product.available %} hx-notify--main{% endunless %}"
     {{ block.shopify_attributes }}
   >
     <script
@@ -61,13 +61,21 @@
     ></script>
     <dialog-component>
       <p class="hx-notify__line">
-        {% render 'hx-icon', name: 'bell' %}
-        <b>{{ block.settings.text | escape }}</b>
+        {% if product.available %}
+          {% render 'hx-icon', name: 'bell' %}
+          <b>{{ block.settings.text | escape }}</b>
+        {% endif %}
         <button
           type="button"
+          {% unless product.available %}
+            class="hx-btn"
+          {% endunless %}
           on:click="/showDialog"
           aria-haspopup="dialog"
         >
+          {%- unless product.available -%}
+            {%- render 'hx-icon', name: 'bell' -%}
+          {%- endunless -%}
           {{- block.settings.link | escape -}}
         </button>
       </p>

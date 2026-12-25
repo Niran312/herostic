@@ -155,11 +155,17 @@
                     "padding-inline-end": 0
                   },
                   "blocks": {}
+                },
+                "save_share": {
+                  "type": "hx-save-share",
+                  "settings": {},
+                  "blocks": {}
                 }
               },
               "block_order": [
                 "text_xrnftG",
-                "price_tVjtKg"
+                "price_tVjtKg",
+                "save_share"
               ]
             },
             "quick_facts": {

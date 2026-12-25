@@ -554,12 +554,31 @@ const toggleWish = (handle) => {
   if (!on) for (const page of $$('hx-wishlist')) page.drop(handle);
 };
 
+/* The phone's own share sheet, or a copied link where there is none */
+const share = async ({ hxShare: url, title }) => {
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, url });
+      return;
+    } catch (error) {
+      if (error.name === 'AbortError') return; // the shopper closed it
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    toast('Link copied');
+  } catch {
+    toast(text.error);
+  }
+};
+
 document.addEventListener('click', (event) => {
   const button = event.target instanceof Element ? event.target.closest('button') : null;
   if (!button) return;
   const { hxWish, hxAdd } = button.dataset;
   if (hxWish) toggleWish(hxWish);
   else if (hxAdd) addToCart(button, [hxAdd]);
+  else if (button.dataset.hxShare) share(button.dataset);
   else if ('hxPairAdd' in button.dataset) addPair(button);
   else if ('hxCart' in button.dataset) {
     const drawer = document.querySelector('cart-drawer-component');

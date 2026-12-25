@@ -5,7 +5,10 @@
   {% content_for 'block', type: 'hx-payment', id: 'payment' %}
 {% enddoc %}
 
-{% render 'hx-pay-message', attributes: block.shopify_attributes %}
+{% # Nothing to pay for when every size is sold out %}
+{% if closest.product.available %}
+  {% render 'hx-pay-message', attributes: block.shopify_attributes %}
+{% endif %}
 
 {% schema %}
 {

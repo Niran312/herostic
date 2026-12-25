@@ -1,5 +1,5 @@
 {% doc %}
-  Offer, delivery, exchange and return facts for the product page.
+  Delivery, exchange and return facts for the product page.
 
   @example
   {% content_for 'block', type: 'hx-delivery', id: 'delivery' %}
@@ -9,9 +9,6 @@
   class="hx-ship"
   {{ block.shopify_attributes }}
 >
-  {% if settings.hx_offer != blank %}
-    <li>{% render 'hx-icon', name: 'tag' %}<span><b>{{ settings.hx_offer | escape }}</b></span></li>
-  {% endif %}
   {% if block.settings.delivery != blank %}
     <li>{% render 'hx-icon', name: 'truck' %}<span>{{ block.settings.delivery }}</span></li>
   {% endif %}
@@ -28,7 +25,6 @@
   "name": "Delivery facts",
   "tag": null,
   "settings": [
-    { "type": "paragraph", "content": "The offer line comes from Theme settings > Herostic." },
     {
       "type": "inline_richtext",
       "id": "delivery",

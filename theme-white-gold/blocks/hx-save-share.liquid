@@ -1,0 +1,43 @@
+{% doc %}
+  Wishlist heart and share button, shown at the top right of the product name.
+
+  @example
+  {% content_for 'block', type: 'hx-save-share', id: 'save-share' %}
+{% enddoc %}
+
+{% assign product = closest.product %}
+
+{% if product.handle != blank %}
+  <div
+    class="hx-actions"
+    {{ block.shopify_attributes }}
+  >
+    <button
+      type="button"
+      data-hx-wish="{{ product.handle }}"
+      aria-pressed="false"
+      aria-label="Save {{ product.title | escape }} to wishlist"
+    >
+      {% render 'hx-icon', name: 'heart' %}
+    </button>
+    <button
+      type="button"
+      data-hx-share="{{ shop.url }}{{ product.url }}"
+      data-title="{{ product.title | escape }}"
+      aria-label="Share {{ product.title | escape }}"
+    >
+      {% render 'hx-icon', name: 'share' %}
+    </button>
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Wishlist and share",
+  "tag": null,
+  "settings": [
+    { "type": "paragraph", "content": "Place it in the same group as the product name. It sits at the top right." }
+  ],
+  "presets": [{ "name": "Wishlist and share" }]
+}
+{% endschema %}

@@ -1,6 +1,8 @@
 
 
-{% render 'quantity-selector', product: closest.product %}
+{% if closest.product.available %}
+  {% render 'quantity-selector', product: closest.product %}
+{% endif %}
 
 {% schema %}
 {

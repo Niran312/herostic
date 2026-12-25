@@ -52,6 +52,19 @@
     {% if sizes != '' %}
       <div><dt>Sizes</dt><dd>{{ sizes | escape }}</dd></div>
     {% endif %}
+    {% for option in product.options_with_values %}
+      {% liquid
+        # Options with one value are not shown as a choice, so they are listed here
+        assign option_name = option.name | downcase
+        if option.values.size != 1 or option_name contains 'size' or option_name == 'title'
+          continue
+        endif
+        if option_name == 'fabric' and fabric != ''
+          continue
+        endif
+      %}
+      <div><dt>{{ option.name | escape }}</dt><dd>{{ option.values.first | escape }}</dd></div>
+    {% endfor %}
   </dl>
 {% endcapture %}
 

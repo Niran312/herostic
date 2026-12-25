@@ -1137,6 +1137,27 @@ button[aria-busy='true']::after { position: absolute; inset: 0; width: 18px; hei
 .product-details .variant-option--buttons:not(.variant-option--swatches) .variant-option__button-label { flex: 0 0 auto; min-width: 44px; min-height: 44px; padding: 0 0.6rem; font-size: var(--pd-text); font-weight: 500; }
 
 .product-details .hx-notify__line { font-size: var(--pd-text); }
+/* Whole tee sold out: Notify me is the main button, in place of the grey Sold out one */
+.hx-notify--main .hx-notify__line button { display: flex; gap: 0.6rem; width: 100%; min-height: 48px; color: var(--hx-on-accent); background: var(--hx-accent); font-size: 0.9375rem; font-weight: 700; text-decoration: none; }
+.product-details:has(.hx-notify--main) .buy-buttons-block { display: none; }
+.product-details:has(.hx-notify--main) .variant-option__button-label:has(:checked) { border-color: var(--color-variant-border); } /* no size looks chosen */
+.product-details:has(.hx-notify--main) .variant-option__button-label:has(:checked)::before { border-color: var(--color-variant-border); }
+.product-details:has(.hx-notify--main) .variant-option__button-label::after, .product-details:has(.hx-notify--main) .variant-option__strikethrough line:last-of-type { display: none; }
+/* Wishlist and share, on the line of the product name */
+.product-details .group-block-content:has(> .hx-actions) { position: relative; }
+.product-details .group-block-content:has(> .hx-actions) > .text-block { padding-inline-end: 96px; }
+.hx-actions { position: absolute; top: -10px; right: -10px; display: flex; }
+.hx-actions button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--hx-ink); cursor: pointer; }
+.hx-actions .hx-ic { width: 23px; height: 23px; }
+.hx-actions button:focus-visible { outline: 3px solid var(--hx-link); outline-offset: -3px; }
+.hx-actions [aria-pressed='true'] { color: var(--hx-sale); }
+.hx-actions [aria-pressed='true'] .hx-ic { fill: currentcolor; }
+/* Nothing to choose, so no empty space */
+.product-details variant-picker:not(:has(.variant-option)) { display: none; }
+/* Easier to tap */
+.product-details .quantity-selector input[type='number'] { align-self: stretch; min-height: 44px; }
+.product-details .hx-ship a { display: inline-block; margin-block: -12px; padding-block: 12px; }
+.product-details .hx-pair__text a { margin-block: -5px; padding-block: 5px; }
 .product-details .hx-cart-pay { padding: 0.6rem 0.9rem; border-color: var(--hx-line); font-size: var(--pd-text); }
 .product-details .hx-cart-pay b { font-weight: 500; }
 .product-details .hx-cart-pay small { color: var(--hx-grey); font-size: 0.8125rem; }

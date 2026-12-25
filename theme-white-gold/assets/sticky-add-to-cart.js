@@ -3,6 +3,8 @@ import { ThemeEvents, QuantitySelectorUpdateEvent } from '@theme/events';
 import { morph } from '@theme/morph';
 import { onAnimationEnd } from '@theme/utilities';
 
+const isPhone = matchMedia('(max-width: 749px)');
+
 /**
  * @typedef {Object} ProductVariant
  * @property {string|number} [id] - Variant ID
@@ -106,7 +108,8 @@ class StickyAddToCartComponent extends Component {
     if (!buyButtonsBlock) return;
 
     // In themes migrated from 2.0, the footer element doesn't exist
-    const footer = document.querySelector('footer') ?? document.querySelector('[class*="footer-group"]');
+    // The size chart panel has a footer of its own, so leave out the ones in dialogs
+    const footer = document.querySelector('footer:not(dialog *)') ?? document.querySelector('[class*="footer-group"]');
     if (!footer) return;
 
     // Observer for buy buttons visibility
@@ -116,13 +119,11 @@ class StickyAddToCartComponent extends Component {
 
       // Only show sticky bar if buy buttons have been scrolled past (above viewport)
       if (!entry.isIntersecting && !this.#isStuck) {
-        // Check if the element is above the viewport (scrolled past) or below (not yet reached)
+        // On phones the bar shows whenever the buy buttons are off screen. On computers, only once they are scrolled past
         const rect = entry.target.getBoundingClientRect();
-        if (rect.bottom < 0 || rect.top < 0) {
-          // Element is above viewport - show sticky bar
+        if (rect.bottom < 0 || rect.top < 0 || isPhone.matches) {
           this.#showStickyBar();
         }
-        // If rect.top >= 0, element is below viewport - don't show sticky bar yet
       } else if (entry.isIntersecting && this.#isStuck) {
         this.#hiddenByBottom = false;
         this.#hideStickyBar();
@@ -141,8 +142,8 @@ class StickyAddToCartComponent extends Component {
         } else if (!entry.isIntersecting && this.#hiddenByBottom) {
           // Footer out of view - check if we should show sticky bar again
           const rect = buyButtonsBlock.getBoundingClientRect();
-          // Only show if buy buttons are above the viewport (scrolled past)
-          if (rect.bottom < 0 || rect.top < 0) {
+          // Same rule as above
+          if (rect.bottom < 0 || rect.top < 0 || isPhone.matches) {
             this.#hiddenByBottom = false;
             this.#showStickyBar();
           }

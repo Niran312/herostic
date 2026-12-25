@@ -10,22 +10,54 @@
   assign product = closest.product
   assign pair = null
 
-  # The first tee that can be bought, is not this one, and has at most one choice to make
+  # Suggests the next tee from the same collection, so each page shows a different one. The list in the block is the backup
   if settings.hx_offer != blank and product.available
-    for candidate in block.settings.products
-      if candidate.id == product.id or candidate.available == false
+    assign home = null
+    for collection_item in product.collections
+      if collection_item.handle == 'all-collection' or collection_item.handle == 'new-arrivals' or collection_item.handle == 'frontpage'
         continue
       endif
-      assign choices = 0
-      for option in candidate.options_with_values
-        if option.values.size > 1
-          assign choices = choices | plus: 1
-          assign choice_index = forloop.index0
+      assign home = collection_item
+      break
+    endfor
+    if home == null
+      assign home = product.collections.first
+    endif
+
+    # Three passes: after this tee, then from the start of the collection, then the backup list
+    assign passes = 'after,start,backup' | split: ','
+    for pass in passes
+      assign reached = true
+      if pass == 'after'
+        assign reached = false
+      endif
+      assign candidates = home.products
+      if pass == 'backup'
+        assign candidates = block.settings.products
+      endif
+
+      for candidate in candidates
+        if candidate.id == product.id
+          assign reached = true
+          continue
+        endif
+        if reached == false or candidate.available == false or candidate.title == product.title
+          continue
+        endif
+        assign choices = 0
+        for option in candidate.options_with_values
+          if option.values.size > 1
+            assign choices = choices | plus: 1
+            assign choice_index = forloop.index0
+          endif
+        endfor
+        if choices < 2 and candidate.requires_selling_plan == false
+          assign pair = candidate
+          assign pair_choices = choices
+          break
         endif
       endfor
-      if choices < 2 and candidate.requires_selling_plan == false
-        assign pair = candidate
-        assign pair_choices = choices
+      if pair
         break
       endif
     endfor
@@ -103,7 +135,7 @@
   "name": "Complete your pair",
   "tag": null,
   "settings": [
-    { "type": "paragraph", "content": "Shows the first tee in the list that is in stock and is not the one being viewed. The offer text comes from Theme settings > Herostic. Clear it there and this block is hidden." },
+    { "type": "paragraph", "content": "Shows the next tee in stock from the same collection. If there is none, it uses the list below. The offer text comes from Theme settings > Herostic. Clear it there and this block is hidden." },
     {
       "type": "text",
       "id": "heading",
@@ -113,7 +145,7 @@
     {
       "type": "product_list",
       "id": "products",
-      "label": "Tees to suggest",
+      "label": "Backup tees",
       "limit": 10
     }
   ],
