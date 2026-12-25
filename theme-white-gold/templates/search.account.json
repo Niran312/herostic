@@ -5,7 +5,7 @@
       "settings": {
         "image": "shopify://shop_images/OversizedInvisibleLosAngelesTeePortrait.png",
         "heading": "Log in or sign up",
-        "text": "We'll email you a login code. No password needed.",
+        "text": "Enter your email on the next page and we'll send you a login code.",
         "button_label": "Continue with email",
         "color_scheme": "scheme-1"
       }

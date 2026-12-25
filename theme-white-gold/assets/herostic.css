@@ -817,21 +817,24 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
 .hx-login { display: grid; }
 .hx-login__photo { display: none; background: var(--hx-soft); }
 .hx-login__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.hx-login__form { display: grid; align-content: center; gap: 0.9rem; width: min(100%, 30rem); margin-inline: auto; padding: 1.75rem 1rem 2.25rem; }
+.hx-login__form { display: grid; align-content: center; width: min(100%, 27rem); margin-inline: auto; padding: 2.75rem 1.25rem 1.75rem; text-align: center; }
 .hx-login__form :is(h1, p) { margin: 0; }
-.hx-login__form .hx-btn { width: 100%; margin-top: 0.4rem; }
-.hx-login__note { color: var(--hx-ink); font-size: 0.875rem; line-height: 1.5; }
-.hx-login__help { font-size: 0.9375rem; }
-.hx-login__help a { display: inline-block; padding-block: 0.7rem; color: var(--hx-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
-.hx-login__form ul { display: grid; gap: 0.85rem; margin: 0.6rem 0 0; padding: 1.35rem 0 0; border-top: 1px solid var(--hx-line); font-size: 0.9375rem; list-style: none; }
-.hx-login__form li { display: flex; align-items: center; gap: 0.8rem; color: var(--hx-ink); }
-.hx-login__form li svg { flex: none; width: 22px; height: 22px; color: var(--hx-link); }
+.hx-login__form h1 { font-size: 1.75rem; }
+.hx-login__form h1 + p { max-width: 20rem; margin: 0.6rem auto 1.5rem; line-height: 1.5; text-wrap: balance; }
+.hx-login__form .hx-btn { width: 100%; min-height: 52px; }
+.hx-login__form .hx-login__note { margin-top: 0.85rem; color: var(--hx-ink); font-size: 0.875rem; }
+.hx-login__form ul { display: grid; grid-template-columns: repeat(3, auto); gap: 0.25rem; margin: 2.25rem 0 0; padding: 0; list-style: none; }
+.hx-login__form li { display: grid; align-content: start; justify-items: center; gap: 0.6rem; color: var(--hx-ink); font-size: 0.875rem; font-weight: 500; white-space: nowrap; }
+.hx-login__form li svg { box-sizing: border-box; width: 52px; height: 52px; padding: 14px; border-radius: 50%; background: var(--hx-soft); color: var(--hx-link); }
+.hx-login__form .hx-login__help { margin-top: 1.25rem; font-size: 0.875rem; }
+.hx-login__help a { display: inline-block; padding: 0.75rem 0.25rem; color: var(--hx-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 @media (min-width: 750px) {
   .hx-login:has(.hx-login__photo) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .hx-login { min-height: clamp(520px, calc(100svh - 114px), 820px); }
   .hx-login__photo { position: relative; display: block; }
   .hx-login__photo img { position: absolute; inset: 0; object-position: 50% 12%; }
   .hx-login__form { padding: 3rem 2rem; }
+  .hx-login__form h1 { font-size: 2.25rem; }
 }
 @media (max-width: 899px) {
   .hx-account__grid { grid-template-columns: minmax(0, 1fr); row-gap: 2rem; }

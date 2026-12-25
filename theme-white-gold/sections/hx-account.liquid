@@ -333,16 +333,16 @@
         >
           {{ section.settings.button_label | escape }}
         </a>
-        <p class="hx-login__note">Next, enter your email on Shopify's secure page. New here? This also creates your account.</p>
+        <p class="hx-login__note">New here? This also creates your account.</p>
         <ul>
-          <li>{% render 'hx-icon', name: 'truck' %}See orders placed with your email</li>
-          <li>{% render 'hx-icon', name: 'pin' %}Save your delivery address</li>
-          <li>{% render 'hx-icon', name: 'bag' %}Buy your favourite tees again</li>
+          <li>{% render 'hx-icon', name: 'truck' %}Your orders</li>
+          <li>{% render 'hx-icon', name: 'pin' %}Saved address</li>
+          <li>{% render 'hx-icon', name: 'bag' %}Buy again</li>
         </ul>
         {% if whatsapp_number != blank %}
           {% capture whatsapp_text %}Hi {{ shop.name }}, I ordered with my phone number and have a question about my order.{% endcapture %}
           <p class="hx-login__help">
-            Ordered with only a phone number?
+            No email on your order?
             <a
               href="https://wa.me/{{ whatsapp_number | escape }}?text={{ whatsapp_text | url_param_escape }}"
               target="_blank"
@@ -368,7 +368,7 @@
       "type": "textarea",
       "id": "text",
       "label": "Text",
-      "default": "We'll email you a login code. No password needed."
+      "default": "Enter your email on the next page and we'll send you a login code."
     },
     { "type": "text", "id": "button_label", "label": "Button", "default": "Continue with email" },
     { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" }
