@@ -779,43 +779,48 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
 .hx-account__perks li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; }
 .hx-account__perks svg { width: 28px; height: 28px; color: var(--hx-link); }
 .hx-account__perks b { display: block; color: var(--hx-ink); font-size: 1.125rem; }
-.hx-account__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-block: 0.5rem 1.75rem; }
-.hx-account__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); grid-template-rows: auto auto 1fr; align-items: start; gap: var(--hx-gap); }
 /* Orders sit on the right on computers and come first on phones */
-.hx-account__grid > * { grid-column: 1; }
-.hx-account__grid > .hx-account__card--orders { grid-column: 2; grid-row: 1 / span 3; }
-.hx-account__title { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
-.hx-account__title h2 { display: flex; align-items: center; gap: 0.65rem; color: var(--hx-ink); font-size: 1.25rem; line-height: 1.2; }
-.hx-account__title svg, .hx-account__card--links svg { color: var(--hx-link); }
+/* Logged in: orders first, thin lines instead of boxes, plain text links for actions */
+.hx-account__head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.9rem; margin-block: 0.75rem 1.75rem; }
+.hx-account__head p { color: var(--hx-grey); font-size: 0.9375rem; overflow-wrap: anywhere; }
+.hx-account__face { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--hx-accent); color: var(--hx-on-accent); font-size: 1.25rem; font-weight: 700; }
+.hx-account__text { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; color: var(--hx-ink); font-size: 0.9375rem; font-weight: 500; text-decoration: underline; text-decoration-color: var(--hx-grey); text-underline-offset: 5px; }
+:is(.hx-account__head, .hx-account__title) .hx-account__text { justify-content: flex-end; }
+.hx-account__text:hover { color: var(--hx-link); text-decoration-color: currentcolor; }
+.hx-account__grid { display: grid; grid-template-columns: 15rem minmax(0, 1fr); align-items: start; gap: 2.5rem clamp(2rem, 5vw, 5rem); }
+.hx-account__grid > * { grid-column: 2; }
+.hx-account__grid > .hx-account__menu { grid-column: 1; grid-row: 1 / span 2; }
+.hx-account__menu { position: sticky; top: 6.5rem; display: grid; }
+.hx-account__menu a { display: flex; align-items: center; gap: 0.85rem; min-height: 52px; color: var(--hx-ink); font-weight: 500; line-height: 1.3; text-decoration: none; }
+.hx-account__menu a:hover { color: var(--hx-link); }
+.hx-account__menu svg { flex: none; width: 22px; height: 22px; }
+.hx-account__menu small { display: block; color: var(--hx-grey); font-size: 0.8125rem; font-weight: 400; }
+.hx-account__title { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; border-bottom: 1px solid var(--hx-ink); }
+.hx-account__title h2 { scroll-margin-top: 6.5rem; color: var(--hx-ink); }
 .hx-account__orders { margin: 0; padding: 0; list-style: none; }
-.hx-account__orders li > a { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: start; gap: 0.35rem 1rem; padding-block: 0.9rem; color: inherit; text-decoration: none; }
-.hx-account__orders li { border-top: 1px solid var(--hx-line); }
-.hx-account__orders a:hover b { color: var(--hx-link); }
-.hx-account__acts { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-bottom: 0.9rem; }
-.hx-account__acts:empty { display: none; }
-.hx-account__ask { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding-inline: 0.9rem; border: 1px solid var(--hx-line); border-radius: var(--hx-radius); background: var(--hx-bg); color: var(--hx-ink); font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
-.hx-account__ask:hover { border-color: currentcolor; color: var(--hx-link); }
-.hx-account__ask svg { width: 20px; height: 20px; }
-.hx-account__thumb { grid-row: span 2; overflow: hidden; width: 64px; height: 72px; border-radius: var(--hx-radius); background: var(--hx-line); }
+.hx-account__orders li { padding-block: 1.1rem 0.4rem; border-bottom: 1px solid var(--hx-line); }
+.hx-account__status { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.45rem; color: var(--hx-grey); font-size: 0.9375rem; }
+.hx-account__status b { color: var(--hx-ink); }
+.hx-account__status::before { width: 9px; height: 9px; border-radius: 50%; background: var(--hx-gold); content: ''; }
+.hx-account__status--done::before { background: #1a7f4b; }
+.hx-account__status--off::before { background: var(--hx-grey); }
+.hx-account__order { display: grid; grid-template-columns: 80px minmax(0, 1fr) 20px; align-items: center; gap: 1rem; padding-top: 0.8rem; color: inherit; text-decoration: none; }
+.hx-account__thumb { overflow: hidden; width: 80px; height: 100px; background: var(--hx-soft); }
 .hx-account__thumb img { width: 100%; height: 100%; object-fit: cover; }
-.hx-account__order { display: grid; gap: 0.2rem; }
-.hx-account__order b { color: var(--hx-ink); line-height: 1.35; }
-.hx-account__order > span { font-size: 0.9375rem; }
-.hx-account__order > span:empty { display: none; }
-.hx-account__order--end { justify-items: end; text-align: end; }
-.hx-account__status { grid-column: 2 / -1; justify-self: start; white-space: nowrap; padding: 0.15rem 0.6rem; border: 1px solid var(--hx-line); background: var(--hx-bg); color: var(--hx-ink); font-size: 0.875rem; }
-.hx-account__none { display: grid; justify-items: start; gap: 1rem; }
-.hx-account__details { display: grid; gap: 0.9rem; margin: 0; }
-.hx-account__details dt { color: var(--hx-grey); font-size: 0.9375rem; }
-.hx-account__details dd { margin: 0; color: var(--hx-ink); font-weight: 700; }
-.hx-account__address { line-height: 1.6; }
+.hx-account__info { display: grid; gap: 0.2rem; min-width: 0; font-size: 0.9375rem; line-height: 1.4; }
+.hx-account__info b { color: var(--hx-ink); font-size: 1rem; font-weight: 500; }
+.hx-account__info strong { color: var(--hx-ink); font-weight: 700; }
+.hx-account__info small { color: var(--hx-grey); font-size: 0.8125rem; }
+.hx-account__info > span:empty { display: none; }
+.hx-account__order:hover b { color: var(--hx-link); }
+.hx-account__go { width: 20px; height: 20px; fill: none; stroke: var(--hx-grey); stroke-width: 2; }
+.hx-account__acts { display: flex; flex-wrap: wrap; gap: 0 1.1rem; margin-top: 0.35rem; }
+.hx-account__acts .hx-account__text { font-size: 0.875rem; }
+.hx-account__address { padding-top: 0.9rem; line-height: 1.6; }
 .hx-account__address p { margin: 0; }
-.hx-account__card--links { display: grid; padding-block: 0.6rem; }
-.hx-account__card--links a { display: flex; align-items: center; gap: 0.75rem; min-height: 52px; color: var(--hx-ink); font-weight: 700; text-decoration: none; }
-.hx-account__card--links a + a { border-top: 1px solid var(--hx-line); }
-.hx-account__card--links a:hover { color: var(--hx-link); }
-.hx-account__card--links small { display: block; color: var(--hx-grey); font-size: 0.875rem; font-weight: 400; }
-.hx-account__title .hx-link { display: inline-flex; align-items: center; justify-content: flex-end; min-width: 44px; min-height: 44px; margin-block: -0.6rem; }
+.hx-account__address + *, .hx-account__part > .hx-muted { padding-top: 0.9rem; }
+.hx-account__none { padding-top: 1.25rem; }
+.hx-account__none { display: grid; justify-items: start; gap: 1rem; }
 .hx-account .hx-crumb a { margin-block: -10px; padding-block: 10px; }
 .hx-account__track { display: grid; gap: 0.6rem; padding-top: 1.1rem; border-top: 1px solid var(--hx-line); }
 .hx-account__track .hx-btn { gap: 0.6rem; width: 100%; padding-inline: 0.75rem; }
@@ -827,8 +832,11 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
   .hx-account__login { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
 }
 @media (max-width: 899px) {
-  .hx-account__grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
-  .hx-account__grid > .hx-account__card--orders { grid-column: 1; grid-row: auto; }
+  .hx-account__grid { grid-template-columns: minmax(0, 1fr); row-gap: 2rem; }
+  .hx-account__menu a { border-top: 1px solid var(--hx-line); }
+  .hx-account__menu .hx-account__wide { display: none; }
+  .hx-account__grid > * { grid-column: 1; }
+  .hx-account__grid > .hx-account__menu { position: static; grid-row: auto; order: 1; }
 }
 @media (max-width: 749px) {
   .hx-account__login { grid-template-columns: minmax(0, 1fr); }

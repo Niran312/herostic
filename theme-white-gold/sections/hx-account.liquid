@@ -29,6 +29,16 @@
         assign address = customer.default_address
       %}
       <div class="hx-account__head">
+        <span
+          class="hx-account__face"
+          aria-hidden="true"
+        >
+          {%- if first_name != blank -%}
+            {{- first_name | slice: 0 | upcase | escape -}}
+          {%- else -%}
+            {%- render 'hx-icon', name: 'user' -%}
+          {%- endif -%}
+        </span>
         <div>
           <h1 class="hx-h1">
             {%- if first_name != blank -%}
@@ -37,29 +47,58 @@
               My account
             {%- endif -%}
           </h1>
-          <p class="hx-muted">Your orders and details in one place.</p>
+          <p>{{ customer.email | default: customer.phone | escape }}</p>
         </div>
+        <a
+          class="hx-account__text"
+          href="{{ routes.account_profile_url }}"
+          aria-label="Edit my details"
+        >
+          Edit
+        </a>
       </div>
 
       <div class="hx-account__grid">
+        <nav
+          class="hx-account__menu"
+          aria-label="Account"
+        >
+          <a
+            class="hx-account__wide"
+            href="#AccountOrders"
+          >
+            {%- render 'hx-icon', name: 'bag' %}<span>My orders</span></a>
+          <a
+            class="hx-account__wide"
+            href="#AccountAddress"
+          >
+            {%- render 'hx-icon', name: 'pin' %}<span>Delivery address</span></a>
+          <a href="{{ routes.search_url }}?view=wishlist">
+            {%- render 'hx-icon', name: 'heart' %}<span>My wishlist<small>Saved on this device only</small></span></a>
+          <a href="{{ pages.contact.url | default: '/pages/contact' }}">
+            {%- render 'hx-icon', name: 'message' %}<span>Help with an order</span></a>
+          <a href="{{ routes.account_logout_url }}">
+            {%- render 'hx-icon', name: 'logout' %}<span>Log out</span></a>
+        </nav>
+
         <section
-          class="hx-account__card hx-account__card--orders"
+          class="hx-account__part hx-account__part--orders"
           aria-labelledby="AccountOrders"
         >
           <div class="hx-account__title">
-            <h2 id="AccountOrders">{% render 'hx-icon', name: 'bag' %}Recent orders</h2>
-            {% if customer.orders_count > 0 %}
+            <h2 id="AccountOrders">My orders</h2>
+            {% if customer.orders_count > 3 %}
               <a
-                class="hx-link"
+                class="hx-account__text"
                 href="{{ routes.account_url }}"
               >
-                View all
+                View all {{ customer.orders_count }}
               </a>
             {% endif %}
           </div>
           {% if customer.orders_count > 0 %}
             <ul class="hx-account__orders">
-              {% for order in customer.orders limit: 5 %}
+              {% for order in customer.orders limit: 3 %}
                 {% liquid
                   assign order_url = order.customer_order_url | default: order.customer_url
                   assign first_item = order.line_items | first
@@ -67,9 +106,11 @@
                   assign more_items = order.item_count | minus: first_item.quantity
 
                   assign track_url = ''
+                  assign courier = ''
                   for item in order.line_items
                     if item.fulfillment.tracking_url != blank
                       assign track_url = item.fulfillment.tracking_url
+                      assign courier = item.fulfillment.tracking_company
                       break
                     endif
                   endfor
@@ -108,6 +149,13 @@
                     assign status = 'Being prepared'
                   endif
 
+                  assign tone = 'moving'
+                  if status == 'Delivered'
+                    assign tone = 'done'
+                  elsif status == 'Cancelled' or status == 'Returned to us' or status == 'Coming back to us'
+                    assign tone = 'off'
+                  endif
+
                   assign show_track = false
                   if track_url != ''
                     if status == 'Shipped' or status == 'Partly shipped'
@@ -136,17 +184,26 @@
                   endif
                 %}
                 <li>
-                  <a href="{{ order_url }}">
+                  <p class="hx-account__status hx-account__status--{{ tone }}">
+                    <b>{{ status }}</b>
+                    {% if show_track and courier != blank %}
+                      <span>with {{ courier | escape }}</span>
+                    {% endif %}
+                  </p>
+                  <a
+                    class="hx-account__order"
+                    href="{{ order_url }}"
+                  >
                     <span class="hx-account__thumb">
                       {% if first_item.image %}
                         {{
                           first_item.image
-                          | image_url: width: 160
-                          | image_tag: loading: 'lazy', widths: '80, 160', sizes: '64px', alt: ''
+                          | image_url: width: 240
+                          | image_tag: loading: 'lazy', widths: '80, 160, 240', sizes: '80px', alt: ''
                         }}
                       {% endif %}
                     </span>
-                    <span class="hx-account__order">
+                    <span class="hx-account__info">
                       <b>
                         {{- first_product.title | default: first_item.title | escape -}}
                       </b>
@@ -157,53 +214,58 @@
                         {%- if first_item.quantity > 1 %} × {{ first_item.quantity }}{% endif -%}
                         {%- if more_items > 0 %} + {{ more_items }} more{% endif -%}
                       </span>
-                      <span>{{ order.name }}, {{ order.created_at | date: '%-d %b %Y' }}</span>
+                      <strong>
+                        {{- order.total_price | money_without_trailing_zeros | replace: 'Rs. ', '₹' -}}
+                      </strong>
+                      <small>Order {{ order.name }}, {{ order.created_at | date: '%-d %b %Y' }}</small>
                     </span>
-                    <span class="hx-account__order hx-account__order--end">
-                      <b>{{ order.total_price | money_without_trailing_zeros | replace: 'Rs. ', '₹' }}</b>
-                    </span>
-                    <span class="hx-account__status">{{ status }}</span>
+                    <svg
+                      class="hx-account__go"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                      focusable="false"
+                    ><path d="m9 5 7 7-7 7"/></svg>
                   </a>
                   <div class="hx-account__acts">
                     {% if show_track %}
                       <a
-                        class="hx-account__ask"
+                        class="hx-account__text"
                         href="{{ track_url | escape }}"
                         target="_blank"
                         rel="noopener"
                         aria-label="Track order {{ order.name | escape }}, opens in a new tab"
                       >
-                        {% render 'hx-icon', name: 'truck' %}Track order
+                        Track order
                       </a>
                     {% endif %}
                     {% if show_review %}
                       <a
-                        class="hx-account__ask"
+                        class="hx-account__text"
                         href="{{ first_product.url }}#reviews"
                         aria-label="Write a review for {{ first_product.title | escape }}"
                       >
-                        {% render 'hx-icon', name: 'message' %}Write a review
+                        Write a review
                       </a>
                     {% endif %}
                     {% if show_again %}
                       <a
-                        class="hx-account__ask"
+                        class="hx-account__text"
                         href="{{ first_product.url }}"
                         aria-label="Buy {{ first_product.title | escape }} again"
                       >
-                        {% render 'hx-icon', name: 'bag' %}Buy again
+                        Buy again
                       </a>
                     {% endif %}
                     {% if whatsapp_number != blank %}
                       {% capture whatsapp_text %}Hi {{ shop.name }}, I have a question about my order {{ order.name }}.{% endcapture %}
                       <a
-                        class="hx-account__ask"
+                        class="hx-account__text"
                         href="https://wa.me/{{ whatsapp_number | escape }}?text={{ whatsapp_text | url_param_escape }}"
                         target="_blank"
                         rel="noopener"
                         aria-label="Ask about order {{ order.name | escape }} on WhatsApp, opens in a new tab"
                       >
-                        {% render 'hx-icon', name: 'whatsapp' %}Ask us
+                        WhatsApp us
                       </a>
                     {% endif %}
                   </div>
@@ -224,49 +286,13 @@
         </section>
 
         <section
-          class="hx-account__card"
-          aria-labelledby="AccountDetails"
-        >
-          <div class="hx-account__title">
-            <h2 id="AccountDetails">{% render 'hx-icon', name: 'user' %}My details</h2>
-            <a
-              class="hx-link"
-              href="{{ routes.account_profile_url }}"
-              aria-label="Edit my details"
-            >
-              Edit
-            </a>
-          </div>
-          <dl class="hx-account__details">
-            {% if customer.name != blank %}
-              <div>
-                <dt>Name</dt>
-                <dd>{{ customer.name | escape }}</dd>
-              </div>
-            {% endif %}
-            {% if customer.email != blank %}
-              <div>
-                <dt>Email</dt>
-                <dd>{{ customer.email | escape }}</dd>
-              </div>
-            {% endif %}
-            {% if customer.phone != blank %}
-              <div>
-                <dt>Phone</dt>
-                <dd>{{ customer.phone | escape }}</dd>
-              </div>
-            {% endif %}
-          </dl>
-        </section>
-
-        <section
-          class="hx-account__card"
+          class="hx-account__part"
           aria-labelledby="AccountAddress"
         >
           <div class="hx-account__title">
-            <h2 id="AccountAddress">{% render 'hx-icon', name: 'pin' %}Delivery address</h2>
+            <h2 id="AccountAddress">Delivery address</h2>
             <a
-              class="hx-link"
+              class="hx-account__text"
               href="{{ routes.account_profile_url }}"
               aria-label="{% if address %}Edit delivery address{% else %}Add delivery address{% endif %}"
             >
@@ -278,17 +304,6 @@
           {% else %}
             <p class="hx-muted">Save an address to check out faster.</p>
           {% endif %}
-        </section>
-
-        <section
-          class="hx-account__card hx-account__card--links"
-          aria-label="More"
-        >
-          <a href="{{ routes.search_url }}?view=wishlist">{% render 'hx-icon', name: 'heart' %}<span>My wishlist<small>Saved on this device only</small></span></a>
-          <a href="{{ pages.contact.url | default: '/pages/contact' }}">
-            {%- render 'hx-icon', name: 'message' %}Help with an order
-          </a>
-          <a href="{{ routes.account_logout_url }}">{% render 'hx-icon', name: 'logout' %}Log out</a>
         </section>
       </div>
     {% else %}
