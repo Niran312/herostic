@@ -122,6 +122,8 @@ export class QuantitySelectorComponent extends Component {
 
     if (newValue !== currentValue) {
       quantityInput.value = newValue.toString();
+      this.onQuantityChange(); // the Add to cart bar at the bottom shows the count too
+      if (newValue < currentValue && effectiveMax !== null) this.#sayLimit(0); // the bag count still belongs to the last size
     }
 
     this.updateButtonStates();
@@ -186,6 +188,7 @@ export class QuantitySelectorComponent extends Component {
     const newValue = Math.min(effectiveMax ?? Infinity, Math.max(min, value + step * stepMultiplier));
 
     quantityInput.value = newValue.toString();
+    if (stepMultiplier > 0 && newValue === effectiveMax) this.#sayLimit();
     this.onQuantityChange();
     this.updateButtonStates();
   }
@@ -237,6 +240,8 @@ export class QuantitySelectorComponent extends Component {
     // Snap to bounds
     const quantity = Math.min(effectiveMax ?? Infinity, Math.max(min, parseInt(event.target.value) || 0));
 
+    if (effectiveMax !== null && parseInt(event.target.value) > effectiveMax) this.#sayLimit();
+
     // Validate step increment
     if ((quantity - min) % step !== 0) {
       // Set the invalid value and trigger native HTML validation
@@ -248,6 +253,15 @@ export class QuantitySelectorComponent extends Component {
     quantityInput.value = quantity.toString();
     this.onQuantityChange();
     this.updateButtonStates();
+  }
+
+  /**
+   * Tells the page that the count reached the stock, so it can show why it stopped (see herostic.js)
+   * @param {number} [cartQuantity] - How many of this size are in the bag
+   */
+  #sayLimit(cartQuantity = this.getCurrentValues().cartQuantity) {
+    const { max } = this.getCurrentValues();
+    this.dispatchEvent(new CustomEvent('hx:stock-limit', { bubbles: true, detail: { max, cartQuantity } }));
   }
 
   /**

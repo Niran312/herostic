@@ -604,6 +604,15 @@ window.addEventListener(
   { capture: true }
 );
 
+/* The count box stops at the stock of the chosen size, and says so */
+document.addEventListener('hx:stock-limit', (event) => {
+  const box = event.target;
+  if (box.closest('.shopify-section, dialog')?.querySelector('fieldset[data-hx-choose]:not(:has(input:checked))')) return;
+  const { max, cartQuantity } = event.detail;
+  const inBag = box.localName === 'quantity-selector-component' && cartQuantity > 0;
+  toast(`Only ${max} in stock${inBag ? `. You have ${cartQuantity} in your bag` : ''}`);
+});
+
 /*
  * Loading signs: a thin line at the top of the page, and a spinner in the button that was pressed.
  * They follow what the shopper did, so background requests stay silent. Quick answers show nothing.

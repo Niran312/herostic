@@ -28,6 +28,30 @@
   else
     assign min_quantity = variant.quantity_rule.min | default: 1
   endif
+
+  # The count stops at the stock of this size, unless the size may be sold when it runs out.
+  # Before a size is picked on the product page, it stops at the size with the most stock
+  assign max_quantity = variant.quantity_rule.max
+  assign stock = nil
+  if variant.inventory_management == 'shopify' and variant.inventory_policy == 'deny'
+    assign stock = variant.inventory_quantity
+    if line_index == null and settings.hx_choose_size and product.selected_variant == blank
+      for option_variant in product.variants
+        if option_variant.inventory_management != 'shopify' or option_variant.inventory_policy != 'deny'
+          assign stock = nil
+          break
+        endif
+        if option_variant.inventory_quantity > stock
+          assign stock = option_variant.inventory_quantity
+        endif
+      endfor
+    endif
+  endif
+  if stock != nil and stock > 0
+    if max_quantity == nil or stock < max_quantity
+      assign max_quantity = stock
+    endif
+  endif
 %}
 
 <div
@@ -74,8 +98,8 @@
       {% if line_index %}
         data-cart-line="{{ line_index | plus: 1 }}"
       {% endif %}
-      {% if variant.quantity_rule.max %}
-        max="{{ variant.quantity_rule.max }}"
+      {% if max_quantity %}
+        max="{{ max_quantity }}"
       {% endif %}
       step="{{ variant.quantity_rule.increment | default: 1 }}"
       {% if can_update_quantity == false or variant.available == false %}

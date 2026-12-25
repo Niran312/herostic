@@ -370,7 +370,7 @@
       "adding_to_cart": "Adding...",
       "added_to_cart": "Added to cart",
       "add_to_cart_error": "Error adding to cart",
-      "quantity_error_max": "This item has a maximum of {{ maximum }}",
+      "quantity_error_max": "Only {{ maximum }} in stock",
       "sold_out": "Sold out",
       "unavailable": "Unavailable",
       "quantity": "Quantity",
