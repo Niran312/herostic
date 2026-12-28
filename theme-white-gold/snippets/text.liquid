@@ -89,7 +89,12 @@
   </div>
 {% elsif plain_text != blank %}
   <{{ element }} {{ attributes | strip_newlines | strip }}>
-    {{ block.settings.text }}
+    {%- if closest.product != blank and plain_text contains closest.product.title -%}
+      {%- capture shown_name -%}{%- render 'hx-name', name: closest.product.title -%}{%- endcapture -%}
+      {{ block.settings.text | replace: closest.product.title, shown_name }}
+    {%- else -%}
+      {{ block.settings.text }}
+    {%- endif -%}
   </{{ element }}>
 {% endif %}
 

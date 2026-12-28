@@ -1,0 +1,37 @@
+{%- doc -%}
+  Shows a name in one style. A name typed all in capitals becomes "Black Moriya Tees". Other names stay as they are.
+  The name in Shopify is not changed.
+
+  @param {string} name - Product, collection or type name
+
+  @example
+  {% render 'hx-name', name: product.title %}
+{%- enddoc -%}
+
+{%- liquid
+  assign upper = name | upcase
+  if name != upper
+    echo name | escape
+  else
+    assign small_words = ',of,in,the,and,to,for,with,'
+    assign words = name | split: ' '
+    for word in words
+      assign low = word | downcase
+      assign key = ',' | append: low | append: ','
+      if small_words contains key and forloop.first == false
+        assign shown = low
+      elsif word.size < 3
+        assign shown = word
+      else
+        assign shown = word | capitalize
+      endif
+      if low == 'tshirt' or low == 't-shirt'
+        assign shown = 'T-Shirt'
+      endif
+      echo shown | escape
+      unless forloop.last
+        echo ' '
+      endunless
+    endfor
+  endif
+-%}

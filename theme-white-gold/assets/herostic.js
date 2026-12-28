@@ -737,6 +737,20 @@ window.fetch = function (...args) {
   return answer;
 };
 
+/* Collection buttons: bring the current one into view */
+const nowOpen = document.querySelector('.hx-colhead__links [aria-current]');
+if (nowOpen) nowOpen.parentElement.scrollLeft = nowOpen.offsetLeft - nowOpen.parentElement.offsetLeft - 60;
+
+/* All tees opens with the best selling first. Shopify's own order for that page is A to Z */
+window.addEventListener(
+  'click',
+  (event) => {
+    const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+    if (link && /\/collections\/all\/?$/.test(link.getAttribute('href'))) link.href += '?sort_by=best-selling';
+  },
+  { capture: true }
+);
+
 /* Opening another page. The signs clear if the shopper comes back or the page never opens */
 let leaving = [];
 const stay = () => {

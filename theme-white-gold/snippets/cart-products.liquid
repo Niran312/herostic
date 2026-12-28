@@ -180,7 +180,7 @@
                           aria-label="{{ 'accessibility.nested_product' | t: product_title: item.product.title, parent_title: item.parent_relationship.parent.title | escape }}"
                         {% endif %}
                       >
-                        {{- item.product.title -}}
+                        {%- render 'hx-name', name: item.product.title -%}
                       </a>
                     </p>
                     {% if item.product.vendor and block_settings.vendor %}

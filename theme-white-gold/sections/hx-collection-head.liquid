@@ -1,31 +1,84 @@
 {% comment %}
   Section contract.
-  Breadcrumb, title and product count above a product list.
+  Breadcrumb, title, buttons to the other collections and a short description above a product list.
   @example
   <!-- First section of templates/collection.json -->
 {% endcomment %}
 
+{% capture title %}
+  {%- if collection.handle == 'all' -%}
+    All tees
+  {%- else -%}
+    {%- render 'hx-name', name: collection.title -%}
+  {%- endif -%}
+{% endcapture %}
+{% assign title = title | strip %}
+
 <div class="hx color-{{ section.settings.color_scheme }}">
-  <div class="hx-wrap">
+  <div class="hx-wrap hx-colhead">
     <nav
       class="hx-crumb"
       aria-label="Breadcrumb"
     >
       <a href="{{ routes.root_url }}">Home</a>
       <span aria-hidden="true">/</span>
-      <b>{{ collection.title | escape }}</b>
+      <b>{{ title }}</b>
     </nav>
     <div class="hx-title">
       <div class="hx-title__text">
-        <h1 class="hx-h1">{{ collection.title | escape }}</h1>
+        <h1 class="hx-h1">{{ title }}</h1>
         <span class="hx-muted">
           {{- collection.all_products_count }}
-          {{ collection.all_products_count | pluralize: 'product', 'products' -}}
+          {{ collection.all_products_count | pluralize: 'tee', 'tees' -}}
         </span>
       </div>
     </div>
+
     {% if section.settings.show_description and collection.description != blank %}
-      <div class="hx-title__desc rte">{{ collection.description }}</div>
+      {% assign short = collection.description | replace: '</p>', ' ' | replace: '<br', ' <br' | strip_html | strip %}
+      <details class="hx-colhead__text">
+        <summary>
+          <span>{{ short }}</span>
+          <b>Read more</b>
+          <b>Read less</b>
+        </summary>
+        <div class="rte">{{ collection.description }}</div>
+      </details>
+    {% endif %}
+
+    {% if section.settings.menu.links.size > 0 %}
+      <nav
+        class="hx-tabs hx-colhead__links"
+        aria-label="Collections"
+      >
+        <a
+          href="{{ routes.all_products_collection_url }}"
+          {% if collection.handle == 'all' %}
+            aria-current="page"
+          {% endif %}
+        >All</a>
+        {% assign newest = collections['new-arrivals'] %}
+        {% if newest.handle != blank %}
+          <a
+            href="{{ newest.url }}"
+            {% if collection.handle == newest.handle %}
+              aria-current="page"
+            {% endif %}
+          >New arrivals</a>
+        {% endif %}
+        {% for link in section.settings.menu.links %}
+          {% if link.type == 'collection_link' and link.object.all_products_count > 0 and link.object.handle != 'new-arrivals' and link.object.handle != 'all' %}
+            <a
+              href="{{ link.url }}"
+              {% if link.object.handle == collection.handle %}
+                aria-current="page"
+              {% endif %}
+            >
+              {{- link.title | escape -}}
+            </a>
+          {% endif %}
+        {% endfor %}
+      </nav>
     {% endif %}
   </div>
 </div>
@@ -36,6 +89,7 @@
   "enabled_on": { "templates": ["collection"] },
   "settings": [
     { "type": "checkbox", "id": "show_description", "label": "Show the description", "default": true },
+    { "type": "link_list", "id": "menu", "label": "Buttons to other collections", "default": "main-menu", "info": "Shows the collections of this menu that have tees." },
     { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" }
   ],
   "presets": [{ "name": "Herostic collection title" }]

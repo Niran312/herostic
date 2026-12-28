@@ -1,0 +1,128 @@
+{% doc %}
+  Bar above the tees of a collection: hide sold out tees, sort, and any more filters set up in Shopify's Search & Discovery app,
+  such as size. It stays in view while scrolling. Stock and price have no filter of their own here, because all tees cost about the same.
+
+  @param {string} section_id - Section that holds the tees
+
+  @example
+  {% render 'hx-collection-bar', section_id: section.id %}
+{% enddoc %}
+
+<script
+  src="{{ 'facets.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+
+{% liquid
+  assign sort_by = collection.sort_by | default: collection.default_sort_by
+  assign main_sorts = ',best-selling,created-descending,price-ascending,price-descending,'
+%}
+
+<div class="hx hx-colbar">
+  <facets-form-component
+    class="hx-wrap"
+    section-id="{{ section_id }}"
+  >
+    <form
+      action="{{ collection.url }}"
+      ref="facetsForm"
+      on:change="/updateFilters"
+    >
+      <span
+        class="hx-colbar__count"
+        role="status"
+      >
+        {{- collection.products_count }}
+        {{ collection.products_count | pluralize: 'tee', 'tees' -}}
+      </span>
+
+      {% for filter in collection.filters %}
+        {% if filter.param_name == 'filter.v.availability' %}
+          {% for value in filter.values %}
+            {% if value.value == '1' %}
+              <label class="hx-colbar__stock">
+                <input
+                  type="checkbox"
+                  name="{{ value.param_name }}"
+                  value="1"
+                  {% if value.active %}
+                    checked
+                  {% endif %}
+                >
+                Hide sold out
+              </label>
+            {% endif %}
+          {% endfor %}
+        {% elsif filter.type == 'list' and filter.values.size > 1 %}
+          <details
+            class="hx-colbar__more"
+            {% if filter.active_values.size > 0 %}
+              open
+            {% endif %}
+          >
+            <summary>
+              {{ filter.label | escape }}
+              {% if filter.active_values.size > 0 %}({{ filter.active_values.size }}){% endif %}
+              {{ 'icon-caret.svg' | inline_asset_content }}
+            </summary>
+            <div>
+              {% for value in filter.values %}
+                <label>
+                  <input
+                    type="checkbox"
+                    name="{{ value.param_name }}"
+                    value="{{ value.value | escape }}"
+                    {% if value.active %}
+                      checked
+                    {% elsif value.count == 0 %}
+                      disabled
+                    {% endif %}
+                  >
+                  {{ value.label | escape }}
+                </label>
+              {% endfor %}
+            </div>
+          </details>
+        {% endif %}
+      {% endfor %}
+
+      <label class="hx-colbar__sort">
+        <span>Sort<span class="visually-hidden"> by</span></span>
+        <select name="sort_by">
+          {% for option in collection.sort_options %}
+            {% assign key = ',' | append: option.value | append: ',' %}
+            {% if main_sorts contains key or option.value == sort_by or option.value == collection.default_sort_by %}
+              <option
+                value="{{ option.value }}"
+                {% if option.value == sort_by %}
+                  selected
+                {% endif %}
+              >
+                {%- case option.value -%}
+                  {%- when 'best-selling' -%}
+                    Best selling
+                  {%- when 'created-descending' -%}
+                    Newest
+                  {%- when 'price-ascending' -%}
+                    Price: low to high
+                  {%- when 'price-descending' -%}
+                    Price: high to low
+                  {%- when 'title-ascending' -%}
+                    Name: A to Z
+                  {%- when 'title-descending' -%}
+                    Name: Z to A
+                  {%- when 'manual', 'most-relevant' -%}
+                    Our picks
+                  {%- else -%}
+                    {{ option.name | escape }}
+                {%- endcase -%}
+              </option>
+            {% endif %}
+          {% endfor %}
+        </select>
+        {{ 'icon-caret.svg' | inline_asset_content }}
+      </label>
+    </form>
+  </facets-form-component>
+</div>

@@ -94,10 +94,10 @@
 
   <div class="hx-card__text">
     <{{ heading }} class="hx-card__title">
-      <a href="{{ product.url }}">{{ product.title | escape }}</a>
+      <a href="{{ product.url }}">{% render 'hx-name', name: product.title %}</a>
     </{{ heading }}>
     {% if product.type != blank %}
-      <p class="hx-card__kind">{{ product.type | escape }}</p>
+      <p class="hx-card__kind">{% render 'hx-name', name: product.type %}</p>
     {% endif %}
     <div class="hx-price">
       {% if off > 0 %}
