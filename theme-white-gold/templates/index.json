@@ -285,7 +285,8 @@
         "speed": 3,
         "background": "#e2b04a",
         "text_color": "#121212",
-        "color_scheme": "scheme-1"
+        "color_scheme": "scheme-1",
+        "heading_style": "brush"
       }
     },
     "reviews": {

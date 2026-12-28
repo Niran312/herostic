@@ -350,6 +350,7 @@ class HxCards extends HTMLElement {
       this.stack[0].focus({ preventScroll: true });
     }, { signal });
     if (this.cards.length > 1) this.swipe(signal);
+    this.title();
     this.addEventListener('focusin', () => this.stop(), { signal });
     /* Theme editor: show the tee being edited */
     this.addEventListener('shopify:block:select', ({ target }) => {
@@ -366,7 +367,20 @@ class HxCards extends HTMLElement {
   disconnectedCallback() {
     this.stop();
     this.watch?.disconnect();
+    this.titleWatch?.disconnect();
     this.abort?.abort();
+  }
+
+  /* The heading plays each time it comes into view */
+  title() {
+    const heading = this.querySelector('.hx-cards__word')?.parentElement;
+    if (!heading || calm.matches) return;
+    this.classList.add('is-ready');
+    this.titleWatch = new IntersectionObserver(([{ intersectionRatio: seen }]) => {
+      if (seen >= 0.5) this.classList.add('is-in');
+      else if (!seen) this.classList.remove('is-in');
+    }, { threshold: [0, 0.5] });
+    this.titleWatch.observe(heading);
   }
 
   swipe(signal) {

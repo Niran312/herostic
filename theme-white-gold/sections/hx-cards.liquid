@@ -54,7 +54,7 @@
 {% if section.blocks.size > 0 %}
   <div class="hx color-{{ section.settings.color_scheme }}">
     <hx-cards
-      class="hx-cards"
+      class="hx-cards hx-cards--{{ section.settings.heading_style }}"
       style="--cards-bg: {{ section.settings.background }}; --cards-text: {{ section.settings.text_color }};"
       data-autoplay="{{ section.settings.autoplay }}"
       data-speed="{{ section.settings.speed }}"
@@ -64,7 +64,30 @@
     >
       <div class="hx-wrap hx-cards__in">
         {% if section.settings.heading != blank %}
-          <h2>{{ section.settings.heading | escape }}</h2>
+          {% if section.settings.heading_style == 'plain' %}
+            <h2>{{ section.settings.heading | escape }}</h2>
+          {% else %}
+            {% assign words = section.settings.heading | split: ' ' %}
+            <h2>
+              <span class="visually-hidden">{{ section.settings.heading | escape }}</span>
+              {% for word in words %}
+                <span
+                  class="hx-cards__word hx-cards__word--{{ forloop.index | at_most: 3 }}"
+                  style="--word: {{ forloop.index0 }};"
+                  aria-hidden="true"
+                >
+                  {%- if section.settings.heading_style == 'poster' -%}
+                    {%- assign letters = word | split: '' -%}
+                    {%- for letter in letters -%}
+                      <span style="--letter: {{ forloop.index0 }};">{{ letter | escape }}</span>
+                    {%- endfor -%}
+                  {%- else -%}
+                    {{ word | escape }}
+                  {%- endif -%}
+                </span>
+              {% endfor %}
+            </h2>
+          {% endif %}
         {% endif %}
         <div class="hx-cards__deck">
           {% for block in section.blocks %}
@@ -103,6 +126,20 @@
   "max_blocks": 8,
   "settings": [
     { "type": "text", "id": "heading", "label": "Heading", "info": "Each word gets its own line. Three short words look best.", "default": "Swipe your style" },
+    {
+      "type": "select",
+      "id": "heading_style",
+      "label": "Heading style",
+      "info": "All but Plain move when the shopper scrolls to them.",
+      "options": [
+        { "value": "plain", "label": "Plain" },
+        { "value": "brush", "label": "Brush" },
+        { "value": "speed", "label": "Speed" },
+        { "value": "label", "label": "Label" },
+        { "value": "poster", "label": "Tall poster" }
+      ],
+      "default": "brush"
+    },
     { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop this tee" },
     { "type": "checkbox", "id": "autoplay", "label": "Move by themselves", "info": "They stop when a shopper swipes or taps.", "default": true },
     { "type": "range", "id": "speed", "label": "Seconds per tee", "min": 2, "max": 8, "step": 1, "unit": "s", "default": 3 },
