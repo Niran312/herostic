@@ -558,10 +558,6 @@ body,
 .hx-cards__card.is-out { z-index: 6; opacity: 1; translate: calc(var(--side) * 170%) 4%; rotate: calc(var(--side) * 24deg); scale: 1; }
 .hx-cards__card.is-moved { transition: none; }
 .hx-cards__card:focus-visible { outline: 3px solid var(--cards-text); outline-offset: 3px; }
-.hx-cards__arrow { position: absolute; z-index: 7; top: 50%; left: -5.25rem; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: var(--hx-night); color: #fff; translate: 0 -50%; cursor: pointer; }
-.hx-cards__arrow--next { right: -5.25rem; left: auto; }
-.hx-cards__arrow svg { width: 22px; height: 22px; fill: none; stroke: currentcolor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
-.hx-cards__arrow:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .hx-cards__info { grid-area: info; display: grid; }
 .hx-cards__tee { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: start; gap: 1rem; opacity: 0; visibility: hidden; transition: opacity 150ms, visibility 0s 150ms; }
 .hx-cards__tee.is-on { opacity: 1; visibility: visible; transition: opacity 300ms 150ms; }
@@ -860,8 +856,6 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
   .hx-cards h2 { font-size: 18.5vw; }
   .hx-cards__deck { width: min(64vw, 300px); margin-top: 0.9rem; }
   .hx-cards__card { border-radius: 14px; }
-  .hx-cards__arrow { left: -3.4rem; width: 44px; height: 44px; }
-  .hx-cards__arrow--next { right: -3.4rem; left: auto; }
   .hx-cards__info { margin-top: 1.75rem; }
   .hx-cards__tee { flex-direction: row; align-items: center; justify-content: space-between; gap: 0.75rem; }
   .hx-cards__tee h3 { font-size: 1.125rem; }

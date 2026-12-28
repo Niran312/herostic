@@ -1,6 +1,6 @@
 {% comment %}
   Section contract.
-  A stack of photo cards. Swipe the top one away, or use the arrows, and the next tee comes up with its name, price and button.
+  A stack of photo cards. Swipe the top one away (or press the left and right keys on it) and the next tee comes up with its name, price and button.
   The cards move by themselves until the shopper takes over.
   @example
   <!-- "Swipe your style" in templates/index.json -->
@@ -90,24 +90,6 @@
               {% endif %}
             </a>
           {% endfor %}
-          {% if section.blocks.size > 1 %}
-            <button
-              type="button"
-              class="hx-cards__arrow"
-              aria-label="Previous tee"
-              data-hx-step="-1"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
-            </button>
-            <button
-              type="button"
-              class="hx-cards__arrow hx-cards__arrow--next"
-              aria-label="Next tee"
-              data-hx-step="1"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-            </button>
-          {% endif %}
         </div>
         <div class="hx-cards__info">{{ infos }}</div>
       </div>

@@ -340,12 +340,14 @@ class HxCards extends HTMLElement {
     this.stack = [...this.cards];
     this.abort = new AbortController();
     const { signal } = this.abort;
-    this.addEventListener('click', (event) => {
-      const arrow = event.target.closest('[data-hx-step]');
-      if (!arrow) return;
+    /* Keyboard: left and right keys on the top card */
+    this.addEventListener('keydown', (event) => {
+      if (this.cards.length < 2 || !['ArrowLeft', 'ArrowRight'].includes(event.key) || !this.stack[0].contains(event.target)) return;
+      event.preventDefault();
       this.stop();
-      if (arrow.dataset.hxStep === '1') this.next(-1);
+      if (event.key === 'ArrowRight') this.next(-1);
       else this.back();
+      this.stack[0].focus({ preventScroll: true });
     }, { signal });
     if (this.cards.length > 1) this.swipe(signal);
     this.addEventListener('focusin', () => this.stop(), { signal });
@@ -372,7 +374,7 @@ class HxCards extends HTMLElement {
     let drag = null;
     let moved = false;
     deck.addEventListener('pointerdown', (event) => {
-      if (event.button || event.target.closest('button') || !this.stack[0].contains(event.target)) return;
+      if (event.button || !this.stack[0].contains(event.target)) return;
       this.stop();
       moved = false;
       drag = { id: event.pointerId, x: event.clientX, at: event.timeStamp, card: this.stack[0] };
@@ -400,7 +402,7 @@ class HxCards extends HTMLElement {
     window.addEventListener('pointercancel', release, { signal });
     /* Letting go of a swiped card must not open its page */
     deck.addEventListener('click', (event) => {
-      if (moved && !event.target.closest('button')) event.preventDefault();
+      if (moved) event.preventDefault();
       moved = false;
     }, { capture: true, signal });
     deck.addEventListener('dragstart', (event) => event.preventDefault(), { signal });
