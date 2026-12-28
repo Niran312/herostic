@@ -271,12 +271,12 @@
         }
       },
       "block_order": [
+        "raglan",
         "butterfly",
+        "jailer",
         "estd",
         "rocking",
-        "tribal",
-        "raglan",
-        "jailer"
+        "tribal"
       ],
       "settings": {
         "heading": "Swipe your style",
