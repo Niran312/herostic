@@ -787,6 +787,18 @@ footer .logo-block__image-wrapper img,
 main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--hx-section); }
 .hx-price-off { margin-inline-start: 0.4rem; color: var(--hx-sale); font-size: 0.65em; font-weight: 700; }
 
+/* Phone header: menu and logo on the left; search, account and bag together on the right */
+@media (max-width: 749px) {
+  #header-component#header-component .header__columns { grid-template-areas: 'leftA center search rightA rightB'; grid-template-columns: 46px minmax(0, 1fr) 44px auto auto; }
+  #header-component#header-component .header__columns .header-logo { justify-self: start; }
+  #header-component#header-component .header__columns header-actions { margin-inline: 0; }
+  #header-component#header-component .header__columns .search-action { grid-area: search; margin-inline: 0; }
+}
+#header-component#header-component[data-menu-style='drawer'] .header__columns { grid-template-areas: 'leftA center search rightA rightB'; grid-template-columns: 46px minmax(0, 1fr) 44px auto auto; }
+#header-component#header-component[data-menu-style='drawer'] .header__columns .header-logo { justify-self: start; }
+#header-component#header-component[data-menu-style='drawer'] .header__columns header-actions { margin-inline: 0; }
+#header-component#header-component[data-menu-style='drawer'] .header__columns .search-action { grid-area: search; margin-inline: 0; }
+
 /* Search box look for the header search button on wide screens */
 .hx-search-label { display: none; }
 @media screen and (min-width: 1200px) {
