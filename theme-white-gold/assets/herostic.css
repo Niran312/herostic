@@ -589,18 +589,20 @@ body,
 .hx-cards__card[data-pos='2'] { z-index: 2; opacity: 1; translate: 19% -1%; rotate: 9deg; scale: 0.96; }
 .hx-cards__card[data-pos='1'] { z-index: 3; opacity: 1; translate: -14% 1%; rotate: -7deg; scale: 0.98; }
 .hx-cards__card[data-pos='0'] { z-index: 4; opacity: 1; translate: var(--drag) 0; rotate: calc(2deg + var(--tilt, 0deg)); scale: 1; cursor: pointer; }
-.hx-cards__open { position: absolute; right: 1rem; bottom: 1rem; display: flex; align-items: center; gap: 0.45rem; min-height: 44px; padding: 0 1rem 0 1.15rem; border-radius: 99px; background: #fff; color: var(--hx-night); font-size: 1rem; font-weight: 700; line-height: 1; opacity: 0; transition: opacity 200ms; pointer-events: none; }
-.hx-cards__card .hx-cards__open svg { width: 18px; height: 18px; fill: none; stroke: currentcolor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; transition: translate 200ms; }
+.hx-cards__open { position: absolute; inset: auto 0 0; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 4.5rem 1rem 1rem; background: linear-gradient(transparent, rgb(0 0 0 / 82%)); color: #fff; font-size: clamp(0.875rem, 4.2vw, 1rem); font-weight: 700; line-height: 1.2; opacity: 0; transition: opacity 200ms; pointer-events: none; }
+.hx-cards__card .hx-cards__open svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentcolor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
 .hx-cards__card[data-pos='0'] .hx-cards__open { opacity: 1; transition-delay: 250ms; }
 .hx-cards__card.is-held .hx-cards__open { opacity: 0; transition-delay: 0s; }
-@media (hover: hover) {
-  .hx-cards__card:hover .hx-cards__open { background: var(--hx-night); color: #fff; }
-  .hx-cards__card:hover .hx-cards__open svg { translate: 3px 0; }
+.hx-cards__mouse { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .hx-cards__touch { display: none; }
+  .hx-cards__mouse { display: inline; }
+  .hx-cards__open { font-size: 1.125rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hx-cards__card[data-pos='0'] .hx-cards__open { animation: hx-tap 900ms 900ms ease-out; }
+  .hx-cards__card[data-pos='0'] .hx-cards__open svg { animation: hx-nudge 700ms 900ms ease-in-out 2; }
 }
-@keyframes hx-tap { 0% { box-shadow: 0 0 0 0 rgb(255 255 255 / 75%); scale: 1; } 25% { scale: 0.93; } 50% { scale: 1; } 100% { box-shadow: 0 0 0 18px rgb(255 255 255 / 0%); } }
+@keyframes hx-nudge { 50% { translate: 5px 0; } }
 .hx-cards__card.is-held { transition: none; cursor: grabbing; }
 .hx-cards__card.is-out { z-index: 6; opacity: 1; translate: calc(var(--side) * 170%) 4%; rotate: calc(var(--side) * 24deg); scale: 1; }
 .hx-cards__card.is-moved { transition: none; }

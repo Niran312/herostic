@@ -70,7 +70,8 @@
               {% endif %}
               {% if section.settings.card_label != blank %}
                 <span class="hx-cards__open">
-                  {{- section.settings.card_label | escape -}}
+                  <span class="hx-cards__touch">{{ section.settings.card_label | escape }}</span>
+                  <span class="hx-cards__mouse">{{ section.settings.card_label | replace: 'Tap ', 'Click ' | escape }}</span>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
                 </span>
               {% endif %}
@@ -102,7 +103,7 @@
       ],
       "default": "brush"
     },
-    { "type": "text", "id": "card_label", "label": "Words on the card", "info": "Shows that a tap opens the tee. Leave empty to hide.", "default": "View tee" },
+    { "type": "text", "id": "card_label", "label": "Words on the card", "info": "Shows that a tap opens the tee. Computers say Click in place of Tap. Leave empty to hide.", "default": "Tap to see this tee" },
     { "type": "checkbox", "id": "autoplay", "label": "Move by themselves", "info": "They stop when a shopper swipes or taps.", "default": true },
     { "type": "range", "id": "speed", "label": "Seconds per tee", "min": 2, "max": 8, "step": 1, "unit": "s", "default": 3 },
     { "type": "color", "id": "background", "label": "Background", "default": "#e2b04a" },
