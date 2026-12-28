@@ -336,7 +336,6 @@ class HxStrips extends HTMLElement {
 class HxCards extends HTMLElement {
   connectedCallback() {
     this.cards = $$('.hx-cards__card', this);
-    this.tees = $$('.hx-cards__tee', this);
     this.stack = [...this.cards];
     this.abort = new AbortController();
     const { signal } = this.abort;
@@ -437,26 +436,20 @@ class HxCards extends HTMLElement {
     this.style.setProperty('--lean', `${pull * 0.04}deg`);
   }
 
-  /* Each swipe runs through the texts: a wave in the first word, a stamp on the last one, then the tee's name and price */
+  /* Each swipe runs through the heading: a wave in the first word, a stamp on the last one */
   react(side) {
     if (calm.matches) return;
     const words = $$('.hx-cards__word', this);
-    if (words.length && this.classList.contains('is-in')) {
-      const letters = words[0].children.length ? [...words[0].children] : [words[0]];
-      letters.forEach((letter, index) => letter.animate(
-        { translate: ['0 0', `${side * 0.09}em -0.13em`, '0 0'] },
-        { duration: 440, delay: (side > 0 ? index : letters.length - 1 - index) * 45, easing: 'ease-in-out' }
-      ));
-      if (words.length > 1) {
-        const timing = { duration: 420, delay: 240, easing: 'cubic-bezier(0.3, 0, 0.3, 1)' };
-        words.at(-1).animate({ rotate: ['0deg', `${side * 5}deg`, '0deg'] }, { ...timing, composite: 'add' });
-        words.at(-1).animate({ scale: [1, 1.09, 0.97, 1] }, timing);
-      }
-    }
-    $$('.hx-cards__tee.is-on :is(h3, .hx-price)', this).forEach((text, index) => text.animate(
-      { translate: [`${side * -28}px 0`, '0 0'], opacity: [0, 1] },
-      { duration: 420, delay: 120 + index * 80, easing: 'cubic-bezier(0.2, 0.9, 0.25, 1)', fill: 'backwards' }
+    if (!words.length || !this.classList.contains('is-in')) return;
+    const letters = words[0].children.length ? [...words[0].children] : [words[0]];
+    letters.forEach((letter, index) => letter.animate(
+      { translate: ['0 0', `${side * 0.09}em -0.13em`, '0 0'] },
+      { duration: 440, delay: (side > 0 ? index : letters.length - 1 - index) * 45, easing: 'ease-in-out' }
     ));
+    if (words.length < 2) return;
+    const timing = { duration: 420, delay: 240, easing: 'cubic-bezier(0.3, 0, 0.3, 1)' };
+    words.at(-1).animate({ rotate: ['0deg', `${side * 5}deg`, '0deg'] }, { ...timing, composite: 'add' });
+    words.at(-1).animate({ scale: [1, 1.09, 0.97, 1] }, timing);
   }
 
   /* The top card flies off to one side and goes to the bottom of the stack */
@@ -492,11 +485,6 @@ class HxCards extends HTMLElement {
     this.stack.forEach((card, index) => {
       card.dataset.pos = Math.min(index, 3);
       card.inert = index > 0;
-    });
-    const at = this.cards.indexOf(this.stack[0]);
-    this.tees.forEach((tee, index) => {
-      tee.classList.toggle('is-on', index === at);
-      tee.inert = index !== at;
     });
   }
 
