@@ -227,10 +227,29 @@ class HxTabs extends HTMLElement {
   }
 }
 
+/* Front and back of a tee. The line moves by itself while in view, and stops when the shopper takes it */
 class HxCompare extends HTMLElement {
   connectedCallback() {
     const input = this.querySelector('input');
-    input.oninput = () => this.style.setProperty('--x', `${input.value}%`);
+    const stop = () => {
+      if (!this.classList.contains('is-playing')) return;
+      const now = parseFloat(getComputedStyle(this).getPropertyValue('--p')) || 50;
+      input.value = now;
+      this.style.setProperty('--p', now);
+      this.classList.remove('is-playing');
+    };
+    input.oninput = () => {
+      this.style.setProperty('--p', input.value);
+      this.classList.remove('is-playing');
+    };
+    input.onfocus = stop;
+    if (calm.matches || this.dataset.autoplay !== 'true') return;
+    this.watch = new IntersectionObserver(([entry]) => this.classList.toggle('is-playing', entry.isIntersecting), { threshold: 0.4 });
+    this.watch.observe(this);
+  }
+
+  disconnectedCallback() {
+    this.watch?.disconnect();
   }
 }
 

@@ -221,14 +221,14 @@
     "fit": {
       "type": "hx-fit",
       "settings": {
-        "heading": "Find your perfect fit",
-        "text": "Discover the best of both worlds",
-        "button_1": "Shop now",
-        "link_1": "shopify://collections/mens-casuals-collections",
-        "button_2": "View all",
-        "link_2": "shopify://collections/all",
-        "image_1": "shopify://shop_images/upscalemedia-transformed.png",
-        "image_2": "shopify://shop_images/OversizedInvisibleLosAngelesTeePortrait.png",
+        "heading": "Two sides, one tee",
+        "text": "Slide to see the back print.",
+        "autoplay": true,
+        "product": "herostic-oversized-graphic-t-shirt-for-men-tribal-print",
+        "front_number": 1,
+        "back_number": 2,
+        "name": "Tribal Print Oversized Tee",
+        "button_label": "Shop this tee",
         "background": "#f5f5f4",
         "text_color": "#121212",
         "color_scheme": "scheme-1"
