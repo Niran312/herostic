@@ -539,7 +539,7 @@ body,
   z-index: 1;
   inset: 0;
   overflow: hidden;
-  border: 6px solid #fff;
+  border: 2px solid #fff;
   border-radius: 16px;
   background: var(--hx-soft);
   box-shadow: 0 10px 30px rgb(0 0 0 / 0.28);
@@ -859,7 +859,7 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
   .hx-cards__in { grid-template: 'title' 'deck' 'info' / minmax(0, 1fr); gap: 0; padding-block: 1.75rem 1.5rem; }
   .hx-cards h2 { font-size: 18.5vw; }
   .hx-cards__deck { width: min(64vw, 300px); margin-top: 0.9rem; }
-  .hx-cards__card { border-width: 5px; border-radius: 14px; }
+  .hx-cards__card { border-radius: 14px; }
   .hx-cards__arrow { left: -3.4rem; width: 44px; height: 44px; }
   .hx-cards__arrow--next { right: -3.4rem; left: auto; }
   .hx-cards__info { margin-top: 1.75rem; }
