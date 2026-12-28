@@ -332,6 +332,134 @@ class HxStrips extends HTMLElement {
   }
 }
 
+/* A stack of tee cards. Swipe the top one away, or use the arrows. It moves by itself until the shopper takes over */
+class HxCards extends HTMLElement {
+  connectedCallback() {
+    this.cards = $$('.hx-cards__card', this);
+    this.tees = $$('.hx-cards__tee', this);
+    this.stack = [...this.cards];
+    this.abort = new AbortController();
+    const { signal } = this.abort;
+    this.addEventListener('click', (event) => {
+      const arrow = event.target.closest('[data-hx-step]');
+      if (!arrow) return;
+      this.stop();
+      if (arrow.dataset.hxStep === '1') this.next(-1);
+      else this.back();
+    }, { signal });
+    if (this.cards.length > 1) this.swipe(signal);
+    this.addEventListener('focusin', () => this.stop(), { signal });
+    /* Theme editor: show the tee being edited */
+    this.addEventListener('shopify:block:select', ({ target }) => {
+      this.stop();
+      while (this.cards.includes(target) && this.stack[0] !== target) this.stack.push(this.stack.shift());
+      this.place();
+    }, { signal });
+    if (calm.matches || this.dataset.autoplay !== 'true' || this.cards.length < 2) return;
+    this.querySelector('.hx-cards__in').addEventListener('pointerenter', ({ pointerType }) => pointerType === 'mouse' && this.stop(), { signal });
+    this.watch = new IntersectionObserver(([entry]) => (entry.isIntersecting ? this.play() : this.stop()), { threshold: 0.4 });
+    this.watch.observe(this);
+  }
+
+  disconnectedCallback() {
+    this.stop();
+    this.watch?.disconnect();
+    this.abort?.abort();
+  }
+
+  swipe(signal) {
+    const deck = this.querySelector('.hx-cards__deck');
+    let drag = null;
+    let moved = false;
+    deck.addEventListener('pointerdown', (event) => {
+      if (event.button || event.target.closest('button') || !this.stack[0].contains(event.target)) return;
+      this.stop();
+      moved = false;
+      drag = { id: event.pointerId, x: event.clientX, at: event.timeStamp, card: this.stack[0] };
+    }, { signal });
+    window.addEventListener('pointermove', (event) => {
+      if (event.pointerId !== drag?.id) return;
+      const x = event.clientX - drag.x;
+      if (!moved && Math.abs(x) < 8) return;
+      moved = true;
+      drag.card.classList.add('is-held');
+      drag.card.style.setProperty('--drag', `${x}px`);
+      drag.card.style.setProperty('--tilt', `${x * 0.06}deg`);
+    }, { signal });
+    const release = (event) => {
+      if (event.pointerId !== drag?.id) return;
+      const { card, x: from, at } = drag;
+      drag = null;
+      const x = event.clientX - from;
+      const fast = Math.abs(x) / Math.max(event.timeStamp - at, 1) > 0.45;
+      card.classList.remove('is-held');
+      if (event.type === 'pointerup' && moved && (Math.abs(x) > 80 || (fast && Math.abs(x) > 25))) this.next(Math.sign(x));
+      else this.reset(card);
+    };
+    window.addEventListener('pointerup', release, { signal });
+    window.addEventListener('pointercancel', release, { signal });
+    /* Letting go of a swiped card must not open its page */
+    deck.addEventListener('click', (event) => {
+      if (moved && !event.target.closest('button')) event.preventDefault();
+      moved = false;
+    }, { capture: true, signal });
+    deck.addEventListener('dragstart', (event) => event.preventDefault(), { signal });
+  }
+
+  reset(card) {
+    card.style.removeProperty('--drag');
+    card.style.removeProperty('--tilt');
+  }
+
+  /* The top card flies off to one side and goes to the bottom of the stack */
+  next(side) {
+    const card = this.stack.shift();
+    this.stack.push(card);
+    card.style.setProperty('--side', side);
+    card.classList.add('is-out');
+    this.place();
+    setTimeout(() => {
+      card.classList.add('is-moved');
+      card.classList.remove('is-out');
+      this.reset(card);
+      void card.offsetWidth;
+      card.classList.remove('is-moved');
+    }, calm.matches ? 0 : 420);
+  }
+
+  /* The last card flies back in on top */
+  back() {
+    const card = this.stack.pop();
+    this.stack.unshift(card);
+    card.style.setProperty('--side', -1);
+    card.classList.add('is-moved', 'is-out');
+    void card.offsetWidth;
+    card.classList.remove('is-moved', 'is-out');
+    this.place();
+  }
+
+  place() {
+    this.stack.forEach((card, index) => {
+      card.dataset.pos = Math.min(index, 3);
+      card.inert = index > 0;
+    });
+    const at = this.cards.indexOf(this.stack[0]);
+    this.tees.forEach((tee, index) => {
+      tee.classList.toggle('is-on', index === at);
+      tee.inert = index !== at;
+    });
+  }
+
+  play() {
+    this.stop();
+    this.timer = setInterval(() => document.hidden || this.next(-1), Number(this.dataset.speed) * 1000);
+  }
+
+  stop() {
+    clearInterval(this.timer);
+  }
+}
+
 /* The shopper's size, kept on this device by "Find your size" */
 const SIZE_KEY = 'hx-size';
 const mySize = {
@@ -687,6 +815,7 @@ for (const [name, type] of [
   ['hx-compare', HxCompare],
   ['hx-flip', HxFlip],
   ['hx-strips', HxStrips],
+  ['hx-cards', HxCards],
   ['hx-size-finder', HxSizeFinder],
   ['hx-size-chart', HxSizeChart],
   ['hx-notify', HxNotify],

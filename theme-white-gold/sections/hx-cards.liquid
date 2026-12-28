@@ -1,0 +1,145 @@
+{% comment %}
+  Section contract.
+  A stack of photo cards. Swipe the top one away, or use the arrows, and the next tee comes up with its name, price and button.
+  The cards move by themselves until the shopper takes over.
+  @example
+  <!-- "Swipe your style" in templates/index.json -->
+{% endcomment %}
+
+{% capture infos %}
+  {% for block in section.blocks %}
+    {% liquid
+      assign tee = block.settings.product
+      assign variant = tee.selected_or_first_available_variant
+    %}
+    <div
+      class="hx-cards__tee{% if forloop.first %} is-on{% endif %}"
+      {% unless forloop.first %}
+        inert
+      {% endunless %}
+    >
+      <div>
+        <h3>
+          {%- if block.settings.name != blank -%}
+            {{ block.settings.name | escape }}
+          {%- elsif tee != blank -%}
+            {%- render 'hx-name', name: tee.title -%}
+          {%- else -%}
+            Tee
+          {%- endif -%}
+        </h3>
+        {% if tee != blank %}
+          <div class="hx-price">
+            {% if variant.compare_at_price > variant.price %}
+              <span class="visually-hidden">{{ 'content.price_sale' | t }}</span>
+            {% endif %}
+            <span>{{ variant.price | money_without_trailing_zeros | replace: 'Rs. ', '₹' }}</span>
+            {% if variant.compare_at_price > variant.price %}
+              <span class="visually-hidden">{{ 'content.price_regular' | t }}</span>
+              <s>{{ variant.compare_at_price | money_without_trailing_zeros | replace: 'Rs. ', '₹' }}</s>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+      <a
+        class="hx-btn"
+        href="{{ tee.url | default: routes.all_products_collection_url }}"
+      >
+        {{- section.settings.button_label | default: 'Shop this tee' | escape -}}
+      </a>
+    </div>
+  {% endfor %}
+{% endcapture %}
+
+{% if section.blocks.size > 0 %}
+  <div class="hx color-{{ section.settings.color_scheme }}">
+    <hx-cards
+      class="hx-cards"
+      style="--cards-bg: {{ section.settings.background }}; --cards-text: {{ section.settings.text_color }};"
+      data-autoplay="{{ section.settings.autoplay }}"
+      data-speed="{{ section.settings.speed }}"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="{{ section.settings.heading | default: 'Tees' | escape }}"
+    >
+      <div class="hx-wrap hx-cards__in">
+        {% if section.settings.heading != blank %}
+          <h2>{{ section.settings.heading | escape }}</h2>
+        {% endif %}
+        <div class="hx-cards__deck">
+          {% for block in section.blocks %}
+            {% liquid
+              assign tee = block.settings.product
+              assign photo_index = block.settings.photo_number | minus: 1
+              assign photo = block.settings.image | default: tee.images[photo_index] | default: tee.featured_image
+            %}
+            <a
+              class="hx-cards__card"
+              href="{{ tee.url | default: routes.all_products_collection_url }}"
+              data-pos="{{ forloop.index0 | at_most: 3 }}"
+              draggable="false"
+              {% unless forloop.first %}
+                inert
+              {% endunless %}
+              {{ block.shopify_attributes }}
+            >
+              {% if photo %}
+                {{ photo | image_url: width: 1000 | image_tag: loading: 'lazy', widths: '300, 450, 600, 800, 1000', sizes: '(min-width: 750px) 400px, 66vw', alt: photo.alt, draggable: 'false' }}
+              {% else %}
+                {{ 'product-apparel-2' | placeholder_svg_tag }}
+              {% endif %}
+            </a>
+          {% endfor %}
+          {% if section.blocks.size > 1 %}
+            <button
+              type="button"
+              class="hx-cards__arrow"
+              aria-label="Previous tee"
+              data-hx-step="-1"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+            </button>
+            <button
+              type="button"
+              class="hx-cards__arrow hx-cards__arrow--next"
+              aria-label="Next tee"
+              data-hx-step="1"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+            </button>
+          {% endif %}
+        </div>
+        <div class="hx-cards__info">{{ infos }}</div>
+      </div>
+    </hx-cards>
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Herostic swipe cards",
+  "max_blocks": 8,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "info": "Each word gets its own line. Three short words look best.", "default": "Swipe your style" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop this tee" },
+    { "type": "checkbox", "id": "autoplay", "label": "Move by themselves", "info": "They stop when a shopper swipes or taps.", "default": true },
+    { "type": "range", "id": "speed", "label": "Seconds per tee", "min": 2, "max": 8, "step": 1, "unit": "s", "default": 3 },
+    { "type": "color", "id": "background", "label": "Background", "default": "#e2b04a" },
+    { "type": "color", "id": "text_color", "label": "Text colour", "default": "#121212" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" }
+  ],
+  "blocks": [
+    {
+      "type": "tee",
+      "name": "Tee",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "range", "id": "photo_number", "label": "Which photo of the product", "min": 1, "max": 8, "step": 1, "default": 1 },
+        { "type": "image_picker", "id": "image", "label": "Your own photo", "info": "Used in place of the product's photo." },
+        { "type": "text", "id": "name", "label": "Short name", "info": "Leave empty to use the product name." }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Herostic swipe cards", "blocks": [{ "type": "tee" }, { "type": "tee" }, { "type": "tee" }, { "type": "tee" }] }]
+}
+{% endschema %}

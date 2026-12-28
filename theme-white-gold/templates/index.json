@@ -218,16 +218,31 @@
         "color_scheme": "scheme-1"
       }
     },
-    "strips": {
-      "type": "hx-strips",
+    "cards": {
+      "type": "hx-cards",
       "blocks": {
+        "butterfly": {
+          "type": "tee",
+          "settings": {
+            "product": "black-butterfly-doctor-sleeve",
+            "photo_number": 2,
+            "name": "Black Butterfly"
+          }
+        },
+        "estd": {
+          "type": "tee",
+          "settings": {
+            "product": "oversized-t-shirt-estd-1978-invisible",
+            "photo_number": 1,
+            "name": "ESTD 1978"
+          }
+        },
         "rocking": {
           "type": "tee",
           "settings": {
             "product": "toxic-tees",
             "photo_number": 2,
-            "name": "Rocking Star",
-            "position": 52
+            "name": "Rocking Star"
           }
         },
         "tribal": {
@@ -235,17 +250,15 @@
           "settings": {
             "product": "herostic-oversized-graphic-t-shirt-for-men-tribal-print",
             "photo_number": 2,
-            "name": "Tribal Print",
-            "position": 50
+            "name": "Tribal Print"
           }
         },
-        "star": {
+        "raglan": {
           "type": "tee",
           "settings": {
-            "product": "black-natural-star-oversized",
-            "photo_number": 2,
-            "name": "Natural Star",
-            "position": 52
+            "product": "raglan-hope-oversize-t-shirt",
+            "photo_number": 1,
+            "name": "Raglan Hope"
           }
         },
         "jailer": {
@@ -253,32 +266,25 @@
           "settings": {
             "product": "white-jailer-2-tees",
             "photo_number": 2,
-            "name": "Jailer 2",
-            "position": 50
-          }
-        },
-        "moriya": {
-          "type": "tee",
-          "settings": {
-            "product": "black-moriya-tees",
-            "photo_number": 2,
-            "name": "Black Moriya",
-            "position": 50
+            "name": "Jailer 2"
           }
         }
       },
       "block_order": [
+        "butterfly",
+        "estd",
         "rocking",
         "tribal",
-        "star",
-        "jailer",
-        "moriya"
+        "raglan",
+        "jailer"
       ],
       "settings": {
-        "heading": "Pick your print",
+        "heading": "Swipe your style",
         "button_label": "Shop this tee",
         "autoplay": true,
         "speed": 3,
+        "background": "#e2b04a",
+        "text_color": "#121212",
         "color_scheme": "scheme-1"
       }
     },
@@ -298,7 +304,7 @@
     "best",
     "tabs",
     "deals",
-    "strips",
+    "cards",
     "reviews"
   ]
 }
