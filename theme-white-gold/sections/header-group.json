@@ -102,12 +102,6 @@
             "text": "Dispatch within 24hrs"
           }
         },
-        "gst": {
-          "type": "fact",
-          "settings": {
-            "text": "Prices include GST"
-          }
-        },
         "code": {
           "type": "code",
           "settings": {
@@ -120,8 +114,7 @@
         "ships",
         "offer",
         "code",
-        "price",
-        "gst"
+        "price"
       ],
       "settings": {}
     }
