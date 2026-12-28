@@ -222,7 +222,8 @@
       "type": "hx-fit",
       "settings": {
         "heading": "Two sides, one tee",
-        "text": "Slide to see the back print.",
+        "text": "Tap the photo to turn it around.",
+        "effect": "flip",
         "autoplay": true,
         "product": "herostic-oversized-graphic-t-shirt-for-men-tribal-print",
         "front_number": 1,

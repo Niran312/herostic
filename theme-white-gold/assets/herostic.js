@@ -253,6 +253,33 @@ class HxCompare extends HTMLElement {
   }
 }
 
+/* Front and back of a tee, turning around like a card while in view. A tap turns it and stops the timer */
+class HxFlip extends HTMLElement {
+  connectedCallback() {
+    this.turns ??= 0;
+    this.querySelector('button').onclick = () => {
+      clearInterval(this.timer);
+      this.turn();
+    };
+    if (calm.matches || this.dataset.autoplay !== 'true') return;
+    this.watch = new IntersectionObserver(([entry]) => {
+      clearInterval(this.timer);
+      if (entry.isIntersecting) this.timer = setInterval(() => document.hidden || this.turn(), 3000);
+    }, { threshold: 0.4 });
+    this.watch.observe(this);
+  }
+
+  disconnectedCallback() {
+    clearInterval(this.timer);
+    this.watch?.disconnect();
+  }
+
+  turn() {
+    this.turns += 1;
+    this.style.setProperty('--turn', `${this.turns * 180}deg`);
+  }
+}
+
 /* Size chart: a size picked in the panel is also picked on the page */
 class HxSizeChart extends HTMLElement {
   connectedCallback() {
@@ -496,6 +523,7 @@ for (const [name, type] of [
   ['hx-banner', HxBanner],
   ['hx-tabs', HxTabs],
   ['hx-compare', HxCompare],
+  ['hx-flip', HxFlip],
   ['hx-size-chart', HxSizeChart],
   ['hx-notify', HxNotify],
   ['hx-pincode', HxPincode],

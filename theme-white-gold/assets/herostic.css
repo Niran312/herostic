@@ -497,6 +497,17 @@ body,
   opacity: clamp(0, (var(--p) - 14) / 14, 1);
   pointer-events: none;
 }
+/* The same two photos, turning around like a card */
+.hx-flip { grid-area: photo; position: relative; display: block; aspect-ratio: 7 / 5.6; perspective: 3600px; }
+.hx-flip__card { position: absolute; inset: 0; transform: rotateY(var(--turn, 0deg)); transform-style: preserve-3d; transition: transform 1000ms cubic-bezier(0.45, 0.05, 0.25, 1); }
+.hx-flip__face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.hx-flip__face--back { transform: rotateY(180deg); }
+.hx-flip__face :is(img, svg) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
+.hx-flip .hx-compare__side { opacity: 1; }
+.hx-flip button { position: absolute; z-index: 1; inset: 0; display: flex; align-items: end; justify-content: end; width: 100%; padding: 0 0.75rem 0.75rem; border: 0; background: none; cursor: pointer; }
+.hx-flip button span { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 40px; padding: 0 1rem; border-radius: 99px; background: #fff; box-shadow: 0 2px 10px rgb(0 0 0 / 0.3); color: var(--hx-night); font: 600 0.9375rem/1 var(--font-body--family); }
+.hx-flip button svg { width: 18px; height: 18px; fill: none; stroke: currentcolor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hx-flip button:focus-visible { outline: 3px solid var(--hx-gold); outline-offset: -3px; }
 .hx-compare__side--back { right: 0.75rem; left: auto; opacity: clamp(0, (86 - var(--p)) / 14, 1); }
 
 /* Page heading with breadcrumb */
@@ -663,7 +674,7 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
   .hx-fit { grid-template: 'text' 'photo' 'buy' / minmax(0, 1fr); overflow: visible; border-radius: 0; background: none; }
   .hx-fit__text { gap: 0.25rem; padding: 0 0 0.9rem; }
   .hx-fit__buy { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; padding: 0.9rem 0 0; }
-  .hx-compare { border-radius: var(--hx-radius); }
+  .hx-compare, .hx-flip__face { border-radius: var(--hx-radius); }
   .hx-split > :is(img, svg) { order: -1; max-height: 100vw; }
 }
 @media (max-width: 749px) {
@@ -736,7 +747,7 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
   .hx-feat > :is(img, svg) { object-position: 50% var(--feat-pos-phone, var(--feat-pos, 20%)); }
   .hx-feat::after { background: linear-gradient(#0000 25%, rgb(8 9 13 / 0.88)); }
   .hx-rail { grid-auto-columns: 44%; }
-  .hx-compare { aspect-ratio: 4 / 5; }
+  .hx-compare, .hx-flip { aspect-ratio: 4 / 5; }
   .hx-fit__text p { font-size: 1rem; }
   .hx-fit__buy .hx-btn { min-height: 48px; padding-inline: 1.1rem; font-size: 1rem; white-space: nowrap; }
   .hx-card__title { font-size: 1rem; }
