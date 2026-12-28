@@ -286,7 +286,7 @@
         "background": "#e2b04a",
         "text_color": "#121212",
         "color_scheme": "scheme-1",
-        "heading_style": "brush"
+        "heading_style": "label"
       }
     },
     "reviews": {
