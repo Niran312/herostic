@@ -697,6 +697,7 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
   .hx-deals { grid-template-columns: 1fr; }
   .hx-deal { min-height: 200px; }
   .hx-feat { height: 88vw; }
+  .hx-feat > :is(img, svg) { object-position: 50% var(--feat-pos-phone, var(--feat-pos, 20%)); }
   .hx-feat::after { background: linear-gradient(#0000 25%, rgb(8 9 13 / 0.88)); }
   .hx-rail { grid-auto-columns: 44%; }
   .hx-compare { aspect-ratio: 1; }
@@ -957,7 +958,7 @@ body:has(.hx-login) .hx-foot a.hx-foot__wa { background: none; color: var(--hx-i
 @media (min-width: 750px) and (orientation: portrait) {
   .hx-ban--full .hx-slide { max-height: 75vw; }
 }
-#hx-shop { scroll-margin-top: var(--header-height, 60px); }
+[data-hx-shop], #hx-shop { scroll-margin-top: var(--header-height, 60px); }
 @media (max-width: 1099px) { :root { --hx-perks: 70px; } }
 @media (max-width: 749px) {
   :root { --hx-perks: 46px; }

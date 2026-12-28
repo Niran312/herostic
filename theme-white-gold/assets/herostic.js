@@ -156,7 +156,7 @@ class HxBanner extends HTMLElement {
       left -= 0.25;
       if (left > 0) return;
       cancel();
-      document.getElementById('hx-shop')?.scrollIntoView({ behavior: 'smooth' });
+      document.querySelector('[data-hx-shop], #hx-shop')?.scrollIntoView({ behavior: 'smooth' });
     }, 250);
   }
 

@@ -102,6 +102,21 @@
       ],
       "settings": {}
     },
+    "best": {
+      "type": "hx-feature",
+      "settings": {
+        "collection": "all-collection",
+        "heading": "Best sellers",
+        "button_label": "Shop now",
+        "button_link": "/collections/all?sort_by=best-selling",
+        "limit": 10,
+        "product": "black-butterfly-doctor-sleeve",
+        "photo_number": 1,
+        "position": 27,
+        "position_phone": 4,
+        "color_scheme": "scheme-1"
+      }
+    },
     "tabs": {
       "type": "hx-tabs",
       "blocks": {
@@ -232,6 +247,7 @@
   "order": [
     "banner",
     "perks",
+    "best",
     "tabs",
     "deals",
     "fit",
