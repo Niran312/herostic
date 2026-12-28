@@ -23,7 +23,7 @@
             "background": "#d3d3d7",
             "text_color": "#121212",
             "product_1": "black-moriya-tees",
-            "product_2": "black-natural-star-oversized"
+            "photo_number": 2
           }
         },
         "first": {
@@ -37,7 +37,7 @@
             "background": "#e2b04a",
             "text_color": "#121212",
             "product_1": "toxic-tees",
-            "product_2": "toxic-tees-1"
+            "photo_number": 2
           }
         },
         "good": {
@@ -51,7 +51,7 @@
             "background": "#efe5d6",
             "text_color": "#121212",
             "product_1": "raglan-hope-oversize-t-shirt",
-            "product_2": "oversized-t-shirt-estd-1978-invisible"
+            "photo_number": 1
           }
         }
       },

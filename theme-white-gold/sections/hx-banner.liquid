@@ -1,6 +1,6 @@
 {% comment %}
   Section contract.
-  Homepage banner. The next slide fades in and zooms out. Each slide shows up to three photos, uploaded or taken from the chosen products.
+  Homepage banner. The next slide fades in and zooms out. Each slide shows one big photo, uploaded or taken from the chosen product. On phones the text sits on the photo.
   @example
   <!-- First section of templates/index.json -->
 {% endcomment %}
@@ -21,47 +21,20 @@
     {% for block in section.blocks %}
       {% liquid
         assign slide = block.settings
-        assign photos = ''
-        assign photo_count = 0
+        assign photo = slide.image_1
+        if photo == blank
+          assign photo_index = slide.photo_number | default: 1 | minus: 1
+          assign photo = slide.product_1.images[photo_index] | default: slide.product_1.featured_image
+        endif
         assign loading = 'lazy'
         assign priority = 'auto'
         if forloop.first and section.index == 1
           assign loading = 'eager'
           assign priority = 'high'
         endif
-        assign photo_sizes = '(min-width: 750px) 26vw, 115vw'
+        assign photo_sizes = '(min-width: 750px) 50vw, 125vw'
         assign light = slide.background | color_brightness
       %}
-      {% capture photos %}
-        {% for number in (1..3) %}
-          {% assign key = 'image_' | append: number %}
-          {% if slide[key] %}
-            {% assign photo_count = photo_count | plus: 1 %}
-            <div>
-              {{ slide[key] | image_url: width: 1200 | image_tag: loading: loading, fetchpriority: priority, widths: '400, 600, 800, 1000, 1200', sizes: photo_sizes, alt: slide[key].alt }}
-            </div>
-          {% endif %}
-        {% endfor %}
-        {% if photo_count == 0 %}
-          {% for image in slide.product_1.images limit: 2 %}
-            {% assign photo_count = photo_count | plus: 1 %}
-            <div>
-              {{ image | image_url: width: 1200 | image_tag: loading: loading, fetchpriority: priority, widths: '400, 600, 800, 1000, 1200', sizes: photo_sizes, alt: image.alt }}
-            </div>
-          {% endfor %}
-          {% if slide.product_2.featured_image %}
-            {% assign photo_count = photo_count | plus: 1 %}
-            <div>
-              {{ slide.product_2.featured_image | image_url: width: 1200 | image_tag: loading: loading, fetchpriority: priority, widths: '400, 600, 800, 1000, 1200', sizes: photo_sizes, alt: slide.product_2.featured_image.alt }}
-            </div>
-          {% endif %}
-        {% endif %}
-        {% if photo_count == 0 %}
-          {% for number in (1..3) %}
-            <div>{{ 'product-apparel-2' | placeholder_svg_tag }}</div>
-          {% endfor %}
-        {% endif %}
-      {% endcapture %}
 
       <div
         class="hx-slide{% if forloop.first %} is-on{% endif %}"
@@ -88,7 +61,13 @@
           {% endif %}
         </div>
         <div class="hx-slide__pane">
-          <div class="hx-slide__pics">{{ photos }}</div>
+          <div class="hx-slide__photo">
+            {% if photo != blank %}
+              {{ photo | image_url: width: 1600 | image_tag: loading: loading, fetchpriority: priority, widths: '400, 600, 800, 1000, 1200, 1600', sizes: photo_sizes, alt: photo.alt }}
+            {% else %}
+              {{ 'product-apparel-2' | placeholder_svg_tag }}
+            {% endif %}
+          </div>
         </div>
       </div>
     {% endfor %}
@@ -142,13 +121,11 @@
         },
         { "type": "color", "id": "background", "label": "Background", "default": "#1b1813" },
         { "type": "color", "id": "text_color", "label": "Text colour", "default": "#eec06a" },
-        { "type": "header", "content": "Photos" },
-        { "type": "paragraph", "content": "Upload up to three photos, or leave them empty to use photos from the products below." },
-        { "type": "image_picker", "id": "image_1", "label": "Photo 1" },
-        { "type": "image_picker", "id": "image_2", "label": "Photo 2" },
-        { "type": "image_picker", "id": "image_3", "label": "Photo 3" },
-        { "type": "product", "id": "product_1", "label": "First product (two photos)" },
-        { "type": "product", "id": "product_2", "label": "Second product (one photo)" }
+        { "type": "header", "content": "Photo" },
+        { "type": "paragraph", "content": "Upload a photo, or leave it empty to use one from the product below. Tall photos work best." },
+        { "type": "image_picker", "id": "image_1", "label": "Photo" },
+        { "type": "product", "id": "product_1", "label": "Product" },
+        { "type": "range", "id": "photo_number", "label": "Which photo of the product", "info": "1 is the first photo on the product page.", "min": 1, "max": 8, "step": 1, "default": 1 }
       ]
     }
   ],
