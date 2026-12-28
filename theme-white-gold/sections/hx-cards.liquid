@@ -68,6 +68,7 @@
             <h2>{{ section.settings.heading | escape }}</h2>
           {% else %}
             {% assign words = section.settings.heading | split: ' ' %}
+            {% assign style = section.settings.heading_style %}
             <h2>
               <span class="visually-hidden">{{ section.settings.heading | escape }}</span>
               {% for word in words %}
@@ -76,7 +77,7 @@
                   style="--word: {{ forloop.index0 }};"
                   aria-hidden="true"
                 >
-                  {%- if section.settings.heading_style == 'poster' -%}
+                  {%- if style == 'poster' or style == 'label' and forloop.first -%}
                     {%- assign letters = word | split: '' -%}
                     {%- for letter in letters -%}
                       <span style="--letter: {{ forloop.index0 }};">{{ letter | escape }}</span>
@@ -130,7 +131,7 @@
       "type": "select",
       "id": "heading_style",
       "label": "Heading style",
-      "info": "All but Plain move when the shopper scrolls to them.",
+      "info": "All but Plain move when the shopper scrolls to them, and again with each swipe.",
       "options": [
         { "value": "plain", "label": "Plain" },
         { "value": "brush", "label": "Brush" },

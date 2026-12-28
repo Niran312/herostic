@@ -401,6 +401,7 @@ class HxCards extends HTMLElement {
       drag.card.classList.add('is-held');
       drag.card.style.setProperty('--drag', `${x}px`);
       drag.card.style.setProperty('--tilt', `${x * 0.06}deg`);
+      this.lean(x);
     }, { signal });
     const release = (event) => {
       if (event.pointerId !== drag?.id) return;
@@ -409,6 +410,7 @@ class HxCards extends HTMLElement {
       const x = event.clientX - from;
       const fast = Math.abs(x) / Math.max(event.timeStamp - at, 1) > 0.45;
       card.classList.remove('is-held');
+      this.lean(0);
       if (event.type === 'pointerup' && moved && (Math.abs(x) > 80 || (fast && Math.abs(x) > 25))) this.next(Math.sign(x));
       else this.reset(card);
     };
@@ -427,6 +429,36 @@ class HxCards extends HTMLElement {
     card.style.removeProperty('--tilt');
   }
 
+  /* The heading follows the finger a little while a card is held */
+  lean(x) {
+    if (calm.matches) return;
+    const pull = Math.max(-140, Math.min(140, x));
+    this.style.setProperty('--pull', `${pull}px`);
+    this.style.setProperty('--lean', `${pull * 0.04}deg`);
+  }
+
+  /* Each swipe runs through the texts: a wave in the first word, a stamp on the last one, then the tee's name and price */
+  react(side) {
+    if (calm.matches) return;
+    const words = $$('.hx-cards__word', this);
+    if (words.length && this.classList.contains('is-in')) {
+      const letters = words[0].children.length ? [...words[0].children] : [words[0]];
+      letters.forEach((letter, index) => letter.animate(
+        { translate: ['0 0', `${side * 0.09}em -0.13em`, '0 0'] },
+        { duration: 440, delay: (side > 0 ? index : letters.length - 1 - index) * 45, easing: 'ease-in-out' }
+      ));
+      if (words.length > 1) {
+        const timing = { duration: 420, delay: 240, easing: 'cubic-bezier(0.3, 0, 0.3, 1)' };
+        words.at(-1).animate({ rotate: ['0deg', `${side * 5}deg`, '0deg'] }, { ...timing, composite: 'add' });
+        words.at(-1).animate({ scale: [1, 1.09, 0.97, 1] }, timing);
+      }
+    }
+    $$('.hx-cards__tee.is-on :is(h3, .hx-price)', this).forEach((text, index) => text.animate(
+      { translate: [`${side * -28}px 0`, '0 0'], opacity: [0, 1] },
+      { duration: 420, delay: 120 + index * 80, easing: 'cubic-bezier(0.2, 0.9, 0.25, 1)', fill: 'backwards' }
+    ));
+  }
+
   /* The top card flies off to one side and goes to the bottom of the stack */
   next(side) {
     const card = this.stack.shift();
@@ -434,6 +466,7 @@ class HxCards extends HTMLElement {
     card.style.setProperty('--side', side);
     card.classList.add('is-out');
     this.place();
+    this.react(side);
     setTimeout(() => {
       card.classList.add('is-moved');
       card.classList.remove('is-out');
@@ -452,6 +485,7 @@ class HxCards extends HTMLElement {
     void card.offsetWidth;
     card.classList.remove('is-moved', 'is-out');
     this.place();
+    this.react(1);
   }
 
   place() {
