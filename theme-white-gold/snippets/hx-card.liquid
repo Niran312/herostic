@@ -58,7 +58,21 @@
 {% capture gsm %}{% render 'hx-gsm', facts: facts %}{% endcapture %}
 {% assign gsm = gsm | strip %}
 
-<article class="hx-card">
+{% capture in_stock %}
+  {%- for option in product.options_with_values -%}
+    {%- assign option_name = option.name | downcase -%}
+    {%- if option_name contains 'size' -%}
+      {%- for value in option.values -%}
+        {%- if value.available -%}{{ value.name | strip | upcase }} {% endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endfor -%}
+{% endcapture %}
+
+<article
+  class="hx-card"
+  data-hx-sizes="{{ in_stock | strip | escape }}"
+>
   <div class="hx-card__media">
     {% if front %}
       {{

@@ -49,6 +49,12 @@
 
   assign rows = chart | strip | newline_to_br | strip_newlines | split: '<br />'
 
+  # The size kept by "Find your size" fits only tees on the oversized chart
+  assign standard = false
+  if chart != blank and chart == block.settings.oversized
+    assign standard = true
+  endif
+
   # A tee with its own line in "Tees with their own chart" uses that instead
   assign own_charts = block.settings.own | strip | newline_to_br | strip_newlines | split: '<br />'
   for own_chart in own_charts
@@ -56,6 +62,7 @@
     assign handle = parts[0] | strip
     if handle == product.handle
       assign rows = parts[1] | strip | split: '|'
+      assign standard = false
     endif
   endfor
   assign uid = block.id | append: '-' | append: product.id
@@ -65,6 +72,9 @@
 
 <hx-size-chart
   class="hx-chart"
+  {% if standard %}
+    data-hx-standard
+  {% endif %}
   {{ block.shopify_attributes }}
 >
   <script

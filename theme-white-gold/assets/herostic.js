@@ -280,6 +280,95 @@ class HxFlip extends HTMLElement {
   }
 }
 
+/* The shopper's size, kept on this device by "Find your size" */
+const SIZE_KEY = 'hx-size';
+const mySize = {
+  get() {
+    try {
+      return localStorage.getItem(SIZE_KEY);
+    } catch {
+      return null;
+    }
+  },
+  set(size) {
+    try {
+      localStorage.setItem(SIZE_KEY, size);
+    } catch {
+      /* Private browsing: the size is simply not kept */
+    }
+  },
+};
+
+class HxSizeFinder extends HTMLElement {
+  connectedCallback() {
+    this.sizes = $$('.hx-size__pick input', this);
+    const saved = this.sizes.find((input) => input.value === mySize.get());
+    if (saved) saved.checked = true;
+    this.paint();
+    this.onchange = ({ target }) => {
+      if (this.sizes.includes(target)) mySize.set(target.value);
+      this.paint();
+      this.draw();
+    };
+    this.querySelector('[data-hx-size-go]').addEventListener('click', () => mySize.set(this.size.value));
+    this.watch = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      this.draw();
+      this.watch.disconnect();
+    }, { threshold: 0.5 });
+    this.watch.observe(this.querySelector('.hx-size__photo'));
+  }
+
+  disconnectedCallback() {
+    this.watch?.disconnect();
+  }
+
+  get size() {
+    return this.sizes.find((input) => input.checked) ?? this.sizes[0];
+  }
+
+  paint() {
+    const { value, dataset } = this.size;
+    const cm = this.querySelector('.hx-size__facts input:checked')?.value === 'cm';
+    for (const fact of $$('[data-hx-fact]', this)) {
+      const inches = Number(dataset[fact.dataset.hxFact]);
+      fact.textContent = cm ? `${Math.round(inches * 2.54)} cm` : `${inches} in`;
+    }
+    this.querySelector('[data-hx-size-name]').textContent = value;
+    const link = this.querySelector('[data-hx-size-go]');
+    const url = new URL(link.href);
+    url.searchParams.set('hx_size', value);
+    link.href = url.pathname + url.search;
+  }
+
+  /* The lines draw themselves again for every size */
+  draw() {
+    this.classList.remove('is-drawn');
+    void this.offsetWidth;
+    this.classList.add('is-drawn');
+  }
+}
+
+/* Collection page opened from "Find your size": only tees with that size in stock. A style rule keeps it that way when the list is sorted */
+const chosenSize = new URLSearchParams(location.search).get('hx_size')?.toUpperCase();
+if (/^[A-Z0-9]{1,4}$/.test(chosenSize ?? '') && document.querySelector('.hx-insize')) {
+  const only = document.createElement('style');
+  only.textContent = `
+    .product-grid__item:not(:has([data-hx-sizes~="${chosenSize}"])) { display: none !important; }
+    .hx-insize.hx-insize { display: flex; }
+    .hx-insize b::after { content: "${chosenSize}"; }
+    .hx-colbar__count { visibility: hidden; }
+    .hx-colhead .hx-title .hx-muted { display: none; }`;
+  document.head.append(only);
+  document.addEventListener('click', (event) => {
+    if (!event.target.closest?.('[data-hx-all-sizes]')) return;
+    only.remove();
+    const url = new URL(location.href);
+    url.searchParams.delete('hx_size');
+    history.replaceState(history.state, '', url);
+  });
+}
+
 /* Size chart: a size picked in the panel is also picked on the page */
 class HxSizeChart extends HTMLElement {
   connectedCallback() {
@@ -294,6 +383,27 @@ class HxSizeChart extends HTMLElement {
     this.root.addEventListener('click', (event) => {
       if (event.target.closest('[data-hx-size-link]')) this.querySelector('[data-hx-chart-open]').click();
     }, { signal });
+    if (this.hasAttribute('data-hx-standard') && !this.closest('.quick-add-modal')) this.useMySize(signal);
+  }
+
+  /* Picks the size kept by "Find your size", and says so. A size the shopper changes here becomes the kept one */
+  async useMySize(signal) {
+    const kept = mySize.get();
+    if (!kept) return;
+    await customElements.whenDefined('variant-picker');
+    if (signal.aborted) return;
+    const note = document.createElement('p');
+    note.className = 'hx-chart__kept';
+    this.root.addEventListener('change', ({ target, isTrusted }) => {
+      if (!isTrusted || !this.pageSizes.includes(target) || !target.closest('fieldset')?.querySelector('[data-hx-size-link]')) return;
+      mySize.set(target.value.toUpperCase());
+      note.remove();
+    }, { signal });
+    const input = $$('fieldset[data-hx-choose]:not(:has(input:checked)) input', this.root).find((item) => item.value.toUpperCase() === kept);
+    if (!input || input.disabled) return;
+    input.click();
+    note.textContent = `We picked ${kept}, the size you chose before. You can change it.`;
+    input.closest('variant-picker').after(note);
   }
 
   disconnectedCallback() {
@@ -524,6 +634,7 @@ for (const [name, type] of [
   ['hx-tabs', HxTabs],
   ['hx-compare', HxCompare],
   ['hx-flip', HxFlip],
+  ['hx-size-finder', HxSizeFinder],
   ['hx-size-chart', HxSizeChart],
   ['hx-notify', HxNotify],
   ['hx-pincode', HxPincode],

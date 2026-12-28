@@ -34,6 +34,10 @@ class FacetsFormComponent extends Component {
 
     newParameters.delete('page');
 
+    // Herostic: keep the size chosen in "Find your size"
+    const chosenSize = new URLSearchParams(window.location.search).get('hx_size');
+    if (chosenSize) newParameters.set('hx_size', chosenSize);
+
     const searchQuery = this.#getSearchQuery();
     if (searchQuery) newParameters.set(SEARCH_QUERY, searchQuery);
 

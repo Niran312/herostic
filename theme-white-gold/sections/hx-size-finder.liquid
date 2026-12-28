@@ -1,0 +1,126 @@
+{% comment %}
+  Section contract.
+  Size helper: the shopper taps a size, sees its measurements on a tee, and opens the tees that have it.
+  The size is kept on the shopper's device and picked for them on tees that use the oversized size chart.
+  @example
+  <!-- "Find your size" in templates/index.json -->
+{% endcomment %}
+
+{% liquid
+  assign size = section.settings
+  assign photo_index = size.photo_number | minus: 1
+  assign photo = size.image | default: size.product.images[photo_index]
+  assign rows = size.sizes | strip | newline_to_br | strip_newlines | split: '<br />'
+  assign first = rows[1] | default: rows[0] | split: ','
+  assign facts = 'Chest,Length,Sleeve' | split: ','
+%}
+
+{% if rows.size > 0 %}
+  <div class="hx color-{{ size.color_scheme }}">
+    <div class="hx-wrap hx-sec">
+      <hx-size-finder class="hx-size">
+        <div class="hx-size__text">
+          <h2>{{ size.heading | escape }}</h2>
+          {% if size.text != blank %}
+            <p>{{ size.text | escape }}</p>
+          {% endif %}
+        </div>
+
+        <fieldset class="hx-size__pick">
+          <legend class="visually-hidden">Size</legend>
+          {% for row in rows %}
+            {% assign cells = row | split: ',' %}
+            {% assign name = cells[0] | strip | upcase %}
+            <label>
+              <input
+                type="radio"
+                name="hx-size-{{ section.id }}"
+                value="{{ name | escape }}"
+                data-chest="{{ cells[1] | strip | escape }}"
+                data-length="{{ cells[2] | strip | escape }}"
+                data-sleeve="{{ cells[3] | strip | escape }}"
+                {% if cells[0] == first[0] %}
+                  checked
+                {% endif %}
+              >
+              <span>{{ name | escape }}</span>
+            </label>
+          {% endfor %}
+        </fieldset>
+
+        <div class="hx-size__photo">
+          <div
+            class="hx-size__frame"
+            style="
+              --ratio: {{ photo.aspect_ratio | default: 0.75 }};
+              --chest-y: {{ size.chest_y }}%; --chest-x: {{ size.chest_x }}%; --chest-w: {{ size.chest_w }}%;
+              --long-x: {{ size.long_x }}%; --long-y: {{ size.long_y }}%; --long-h: {{ size.long_h }}%;
+            "
+          >
+            {% if photo %}
+              {{ photo | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '400, 600, 800, 1000, 1200', sizes: '(min-width: 900px) 42vw, 100vw', alt: photo.alt }}
+            {% else %}
+              {{ 'product-apparel-2' | placeholder_svg_tag }}
+            {% endif %}
+            <i class="hx-size__line"></i>
+            <i class="hx-size__line hx-size__line--long"></i>
+            <span class="hx-size__tag" aria-hidden="true">Chest <b data-hx-fact="chest">{{ first[1] | strip }} in</b></span>
+            <span class="hx-size__tag hx-size__tag--long" aria-hidden="true">Length <b data-hx-fact="length">{{ first[2] | strip }} in</b></span>
+          </div>
+        </div>
+
+        <div class="hx-size__facts">
+          <dl aria-live="polite">
+            {% for fact in facts %}
+              <div>
+                <dt>{{ fact }}</dt>
+                <dd data-hx-fact="{{ fact | downcase }}">{{ first[forloop.index] | strip }} in</dd>
+              </div>
+            {% endfor %}
+          </dl>
+          <fieldset>
+            <legend class="visually-hidden">Units</legend>
+            <label><input type="radio" name="hx-size-unit-{{ section.id }}" value="in" checked><span>in</span></label>
+            <label><input type="radio" name="hx-size-unit-{{ section.id }}" value="cm"><span>cm</span></label>
+          </fieldset>
+        </div>
+
+        <div class="hx-size__go">
+          <a
+            class="hx-btn"
+            href="{{ routes.all_products_collection_url }}?sort_by=best-selling&hx_size={{ first[0] | strip | url_encode }}"
+            data-hx-size-go
+          >Shop tees in&nbsp;<span data-hx-size-name>{{ first[0] | strip | escape }}</span></a>
+          {% if size.note != blank %}
+            <p>{{ size.note | escape }}</p>
+          {% endif %}
+        </div>
+      </hx-size-finder>
+    </div>
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Herostic size finder",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Find your size" },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Lay a tee you love flat. Measure from armpit to armpit and double it, then tap the closest size." },
+    { "type": "text", "id": "note", "label": "Small text under the button", "default": "We will remember your size on our oversized tees." },
+    { "type": "textarea", "id": "sizes", "label": "Sizes", "info": "One size per line, in inches: size, chest, length, sleeve. Keep them the same as the oversized size chart on the product page.", "default": "S, 40, 26, 9\nM, 42, 27, 9.5\nL, 44, 28, 10\nXL, 46, 29, 10.5" },
+    { "type": "header", "content": "Photo" },
+    { "type": "product", "id": "product", "label": "Product", "info": "Choose a photo of a person facing the camera, with the whole tee showing." },
+    { "type": "range", "id": "photo_number", "label": "Which photo of the product", "min": 1, "max": 8, "step": 1, "default": 1 },
+    { "type": "image_picker", "id": "image", "label": "Your own photo", "info": "Used in place of the product's photo." },
+    { "type": "header", "content": "Lines on the photo" },
+    { "type": "range", "id": "chest_y", "label": "Chest line: height", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 56 },
+    { "type": "range", "id": "chest_x", "label": "Chest line: start", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 28 },
+    { "type": "range", "id": "chest_w", "label": "Chest line: width", "min": 5, "max": 100, "step": 1, "unit": "%", "default": 45 },
+    { "type": "range", "id": "long_x", "label": "Length line: position", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 91 },
+    { "type": "range", "id": "long_y", "label": "Length line: start", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 28 },
+    { "type": "range", "id": "long_h", "label": "Length line: height", "min": 5, "max": 100, "step": 1, "unit": "%", "default": 54 },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" }
+  ],
+  "presets": [{ "name": "Herostic size finder" }]
+}
+{% endschema %}

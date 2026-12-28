@@ -218,20 +218,21 @@
         "color_scheme": "scheme-1"
       }
     },
-    "fit": {
-      "type": "hx-fit",
+    "size": {
+      "type": "hx-size-finder",
       "settings": {
-        "heading": "Two sides, one tee",
-        "text": "Tap the photo to turn it around.",
-        "effect": "flip",
-        "autoplay": true,
+        "heading": "Find your size",
+        "text": "Lay a tee you love flat. Measure from armpit to armpit and double it, then tap the closest size.",
+        "note": "We will remember your size on our oversized tees.",
+        "sizes": "S, 40, 26, 9\nM, 42, 27, 9.5\nL, 44, 28, 10\nXL, 46, 29, 10.5",
         "product": "herostic-oversized-graphic-t-shirt-for-men-tribal-print",
-        "front_number": 1,
-        "back_number": 2,
-        "name": "Tribal Print Oversized Tee",
-        "button_label": "Shop this tee",
-        "background": "#f5f5f4",
-        "text_color": "#121212",
+        "photo_number": 1,
+        "chest_y": 56,
+        "chest_x": 28,
+        "chest_w": 45,
+        "long_x": 91,
+        "long_y": 28,
+        "long_h": 54,
         "color_scheme": "scheme-1"
       }
     },
@@ -251,7 +252,7 @@
     "best",
     "tabs",
     "deals",
-    "fit",
+    "size",
     "reviews"
   ]
 }

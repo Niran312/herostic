@@ -26,7 +26,11 @@
           </p>
         {% endif %}
       </div>
-      <ul class="hx-reviews__list">
+      <ul
+        class="hx-rail hx-reviews__list"
+        tabindex="0"
+        aria-label="Customer reviews"
+      >
         {% for review in reviews limit: section.settings.limit %}
           {% liquid
             assign score = review.rating | plus: 0
@@ -63,7 +67,7 @@
                 {% if reviewed.featured_image %}
                   {{ reviewed.featured_image | image_url: width: 168 | image_tag: loading: 'lazy', widths: '56, 112, 168', sizes: '56px', alt: '' }}
                 {% endif %}
-                <span>{{ reviewed.title | escape }}</span>
+                <span>{% render 'hx-name', name: reviewed.title %}</span>
               </a>
             {% endif %}
           </li>
@@ -103,15 +107,14 @@
   }
 
   .hx-reviews__list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-    gap: var(--hx-gap);
+    grid-auto-columns: calc((100% - 2 * var(--hx-gap)) / 2.6);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
   .hx-review {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
@@ -128,7 +131,7 @@
   }
 
   .hx-review__stars {
-    color: var(--hx-accent);
+    color: var(--hx-gold);
     font-size: 1.25rem;
     line-height: 1;
     letter-spacing: 0.1em;
@@ -181,6 +184,19 @@
   @media (max-width: 900px) {
     .hx-reviews {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hx-reviews__average {
+      grid-template-columns: auto 1fr;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-block-start: 0.35rem;
+    }
+  }
+
+  @media (max-width: 749px) {
+    .hx-reviews__list {
+      grid-auto-columns: 82%;
     }
   }
 {% endstylesheet %}
