@@ -382,6 +382,7 @@ body,
 .hx-perks li { display: flex; align-items: center; gap: 0.65rem; color: var(--hx-ink); font-weight: 600; line-height: 1.25; }
 .hx-perks .hx-ic { flex: none; width: 26px; height: 26px; color: var(--hx-link); }
 .hx-perks__short { display: none; }
+.shopify-section:has(> .hx-perks) + .shopify-section { padding-top: clamp(1.5rem, 3vw, 2.5rem); }
 
 /* Theme tiles */
 .hx-themes { display: grid; grid-template-columns: repeat(var(--hx-cols, 6), 1fr); gap: var(--hx-gap); }
