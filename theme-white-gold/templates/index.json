@@ -218,21 +218,67 @@
         "color_scheme": "scheme-1"
       }
     },
-    "size": {
-      "type": "hx-size-finder",
+    "strips": {
+      "type": "hx-strips",
+      "blocks": {
+        "rocking": {
+          "type": "tee",
+          "settings": {
+            "product": "toxic-tees",
+            "photo_number": 2,
+            "name": "Rocking Star",
+            "position": 52
+          }
+        },
+        "tribal": {
+          "type": "tee",
+          "settings": {
+            "product": "herostic-oversized-graphic-t-shirt-for-men-tribal-print",
+            "photo_number": 2,
+            "name": "Tribal Print",
+            "position": 50
+          }
+        },
+        "star": {
+          "type": "tee",
+          "settings": {
+            "product": "black-natural-star-oversized",
+            "photo_number": 2,
+            "name": "Natural Star",
+            "position": 52
+          }
+        },
+        "jailer": {
+          "type": "tee",
+          "settings": {
+            "product": "white-jailer-2-tees",
+            "photo_number": 2,
+            "name": "Jailer 2",
+            "position": 50
+          }
+        },
+        "moriya": {
+          "type": "tee",
+          "settings": {
+            "product": "black-moriya-tees",
+            "photo_number": 2,
+            "name": "Black Moriya",
+            "position": 50
+          }
+        }
+      },
+      "block_order": [
+        "rocking",
+        "tribal",
+        "star",
+        "jailer",
+        "moriya"
+      ],
       "settings": {
-        "heading": "Find your size",
-        "text": "Lay a tee you love flat. Measure from armpit to armpit and double it, then tap the closest size.",
-        "note": "We will remember your size on our oversized tees.",
-        "sizes": "S, 40, 26, 9\nM, 42, 27, 9.5\nL, 44, 28, 10\nXL, 46, 29, 10.5",
-        "product": "herostic-oversized-graphic-t-shirt-for-men-tribal-print",
-        "photo_number": 1,
-        "chest_y": 56,
-        "chest_x": 28,
-        "chest_w": 45,
-        "long_x": 91,
-        "long_y": 28,
-        "long_h": 54,
+        "heading": "Pick your print",
+        "button_label": "Shop this tee",
+        "autoplay": true,
+        "speed": 3,
         "color_scheme": "scheme-1"
       }
     },
@@ -252,7 +298,7 @@
     "best",
     "tabs",
     "deals",
-    "size",
+    "strips",
     "reviews"
   ]
 }

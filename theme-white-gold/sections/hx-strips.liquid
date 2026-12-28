@@ -1,0 +1,112 @@
+{% comment %}
+  Section contract.
+  Tees side by side as tall strips. One is open and shows its name, price and button. They open in turn by themselves until the shopper taps one.
+  @example
+  <!-- "Pick your print" in templates/index.json -->
+{% endcomment %}
+
+{% if section.blocks.size > 0 %}
+  <div class="hx color-{{ section.settings.color_scheme }}">
+    <div class="hx-wrap hx-sec hx-strips-wrap">
+      {% if section.settings.heading != blank %}
+        <h2 class="hx-h2">{{ section.settings.heading | escape }}</h2>
+      {% endif %}
+      <hx-strips
+        class="hx-strips"
+        data-autoplay="{{ section.settings.autoplay }}"
+        data-speed="{{ section.settings.speed }}"
+      >
+        {% for block in section.blocks %}
+          {% liquid
+            assign tee = block.settings.product
+            assign photo_index = block.settings.photo_number | minus: 1
+            assign photo = block.settings.image | default: tee.images[photo_index] | default: tee.featured_image
+            assign variant = tee.selected_or_first_available_variant
+            assign off = 0
+            if variant.compare_at_price > variant.price
+              assign off = variant.compare_at_price | minus: variant.price | times: 100.0 | divided_by: variant.compare_at_price | round
+            endif
+          %}
+          {% capture name %}
+            {%- if block.settings.name != blank -%}
+              {{ block.settings.name | escape }}
+            {%- elsif tee != blank -%}
+              {%- render 'hx-name', name: tee.title -%}
+            {%- else -%}
+              Tee
+            {%- endif -%}
+          {% endcapture %}
+          {% assign name = name | strip %}
+          <div
+            class="hx-strip{% if forloop.first %} is-open{% endif %}"
+            style="--strip-x: {{ block.settings.position }}%;"
+            {{ block.shopify_attributes }}
+          >
+            {% if photo %}
+              {{ photo | image_url: width: 1400 | image_tag: loading: 'lazy', widths: '400, 600, 800, 1000, 1200, 1400', sizes: '(min-width: 750px) 50vw, 115vw', alt: photo.alt }}
+            {% else %}
+              {{ 'product-apparel-2' | placeholder_svg_tag }}
+            {% endif %}
+            <button
+              type="button"
+              aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}"
+              aria-label="Show {{ name }}"
+            >
+              <span>{{ name }}</span>
+            </button>
+            <div class="hx-strip__text">
+              <h3>{{ name }}</h3>
+              {% if tee != blank %}
+                <div class="hx-price">
+                  {% if off > 0 %}
+                    <span class="visually-hidden">{{ 'content.price_sale' | t }}</span>
+                  {% endif %}
+                  <span>{{ variant.price | money_without_trailing_zeros | replace: 'Rs. ', '₹' }}</span>
+                  {% if off > 0 %}
+                    <span class="visually-hidden">{{ 'content.price_regular' | t }}</span>
+                    <s>{{ variant.compare_at_price | money_without_trailing_zeros | replace: 'Rs. ', '₹' }}</s>
+                  {% endif %}
+                </div>
+              {% endif %}
+              <a
+                class="hx-btn hx-btn--white"
+                href="{{ tee.url | default: routes.all_products_collection_url }}"
+              >
+                {{- section.settings.button_label | default: 'Shop this tee' | escape -}}
+                <span class="visually-hidden">: {{ name }}</span>
+              </a>
+            </div>
+          </div>
+        {% endfor %}
+      </hx-strips>
+    </div>
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Herostic opening strips",
+  "max_blocks": 6,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Pick your print" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop this tee" },
+    { "type": "checkbox", "id": "autoplay", "label": "Open by themselves", "info": "It stops when a shopper taps a strip.", "default": true },
+    { "type": "range", "id": "speed", "label": "Seconds per tee", "min": 2, "max": 8, "step": 1, "unit": "s", "default": 3 },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" }
+  ],
+  "blocks": [
+    {
+      "type": "tee",
+      "name": "Tee",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "range", "id": "photo_number", "label": "Which photo of the product", "min": 1, "max": 8, "step": 1, "default": 2 },
+        { "type": "image_picker", "id": "image", "label": "Your own photo", "info": "Used in place of the product's photo." },
+        { "type": "text", "id": "name", "label": "Short name", "info": "Leave empty to use the product name." },
+        { "type": "range", "id": "position", "label": "Photo position, left to right", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Herostic opening strips", "blocks": [{ "type": "tee" }, { "type": "tee" }, { "type": "tee" }, { "type": "tee" }] }]
+}
+{% endschema %}

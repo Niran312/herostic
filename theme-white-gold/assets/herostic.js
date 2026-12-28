@@ -280,6 +280,58 @@ class HxFlip extends HTMLElement {
   }
 }
 
+/* Tall strips, one open at a time. They open in turn while in view, until the shopper takes over */
+class HxStrips extends HTMLElement {
+  connectedCallback() {
+    this.strips = $$('.hx-strip', this);
+    this.abort = new AbortController();
+    const { signal } = this.abort;
+    this.strips.forEach((strip) => {
+      strip.querySelector('button').addEventListener('click', () => {
+        this.stop();
+        this.open(strip);
+      }, { signal });
+    });
+    this.addEventListener('focusin', () => this.stop(), { signal });
+    /* Theme editor: show the tee being edited */
+    this.addEventListener('shopify:block:select', ({ target }) => {
+      this.stop();
+      this.open(target);
+    }, { signal });
+    if (calm.matches || this.dataset.autoplay !== 'true' || this.strips.length < 2) return;
+    /* A mouse resting on the strips holds them still */
+    this.addEventListener('pointerenter', ({ pointerType }) => pointerType === 'mouse' && this.stop(), { signal });
+    this.watch = new IntersectionObserver(([entry]) => (entry.isIntersecting ? this.play() : this.stop()), { threshold: 0.4 });
+    this.watch.observe(this);
+  }
+
+  disconnectedCallback() {
+    this.stop();
+    this.watch?.disconnect();
+    this.abort?.abort();
+  }
+
+  play() {
+    this.stop();
+    this.timer = setInterval(() => {
+      if (document.hidden) return;
+      const at = this.strips.findIndex((strip) => strip.classList.contains('is-open'));
+      this.open(this.strips[(at + 1) % this.strips.length]);
+    }, Number(this.dataset.speed) * 1000);
+  }
+
+  stop() {
+    clearInterval(this.timer);
+  }
+
+  open(chosen) {
+    for (const strip of this.strips) {
+      strip.classList.toggle('is-open', strip === chosen);
+      strip.querySelector('button').setAttribute('aria-expanded', String(strip === chosen));
+    }
+  }
+}
+
 /* The shopper's size, kept on this device by "Find your size" */
 const SIZE_KEY = 'hx-size';
 const mySize = {
@@ -634,6 +686,7 @@ for (const [name, type] of [
   ['hx-tabs', HxTabs],
   ['hx-compare', HxCompare],
   ['hx-flip', HxFlip],
+  ['hx-strips', HxStrips],
   ['hx-size-finder', HxSizeFinder],
   ['hx-size-chart', HxSizeChart],
   ['hx-notify', HxNotify],
