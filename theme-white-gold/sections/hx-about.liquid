@@ -28,16 +28,18 @@
   <div class="hx-about__hero">
     <div class="hx-about__in">
       <h1>{{ section.settings.heading | default: page.title | escape }}</h1>
-      {% if section.settings.text != blank %}
-        <p>{{ section.settings.text | escape }}</p>
-      {% endif %}
-      <div class="hx-about__btns">
-        {% if section.settings.button_label != blank %}
-          <a class="hx-about__btn hx-about__btn--white" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">
-            {{- section.settings.button_label | escape -}}
-          </a>
+      <div class="hx-about__intro">
+        {% if section.settings.text != blank %}
+          <p>{{ section.settings.text | escape }}</p>
         {% endif %}
-        <a class="hx-about__btn" href="#herostic-company">Company details</a>
+        <div class="hx-about__btns">
+          {% if section.settings.button_label != blank %}
+            <a class="hx-about__btn hx-about__btn--white" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">
+              {{- section.settings.button_label | escape -}}
+            </a>
+          {% endif %}
+          <a class="hx-about__btn" href="#herostic-company">Company details</a>
+        </div>
       </div>
     </div>
   </div>
@@ -212,6 +214,15 @@
   .hx-about__facts :is(dt, dd) { margin: 0; padding: 13px 0; border-top: 1px solid #d9d5cb; }
   .hx-about__facts dt { padding-right: 12px; font-weight: 600; }
   .hx-about__facts dd { overflow-wrap: anywhere; }
+  @media screen and (min-width: 861px) {
+    .hx-about__hero .hx-about__in {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(28px, 5vw, 72px);
+      align-items: center;
+    }
+    .hx-about__hero p { margin-top: 0; }
+  }
   @media screen and (max-width: 860px) {
     .hx-about__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
