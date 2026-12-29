@@ -738,6 +738,8 @@ const showReturns = () => {
     const status = row.querySelector('.hx-account__status');
     status.className = 'hx-account__status hx-account__status--moving';
     status.innerHTML = '<b>Return requested</b>';
+    const chat = row.querySelector('[data-hx-requested]');
+    if (chat) chat.href = chat.dataset.hxRequested;
   }
 };
 const justSent = document.querySelector('[data-hx-return-sent]')?.dataset.hxReturnSent;

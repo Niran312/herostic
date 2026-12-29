@@ -274,16 +274,30 @@
                       </a>
                     {% endif %}
                     {% if whatsapp_number != blank %}
-                      {% capture whatsapp_text %}Hi {{ shop.name }}, I have a question about my order {{ order.name }}.{% endcapture %}
-                      <a
-                        class="hx-account__text"
-                        href="https://wa.me/{{ whatsapp_number | escape }}?text={{ whatsapp_text | url_param_escape }}"
-                        target="_blank"
-                        rel="noopener"
-                        aria-label="Ask about order {{ order.name | escape }} on WhatsApp, opens in a new tab"
-                      >
-                        WhatsApp us
-                      </a>
+                      {% liquid
+                        assign undelivered = false
+                        if order_tags contains '|rto'
+                          assign undelivered = true
+                        endif
+                        assign settled = false
+                        if order.financial_status == 'refunded' or order.financial_status == 'voided' or age_days > 45
+                          assign settled = true
+                        endif
+                      %}
+                      {% capture whatsapp_text %}{% render 'hx-order-message', status: status, order_name: order.name, undelivered: undelivered, settled: settled %}{% endcapture %}
+                      {% if whatsapp_text != blank %}
+                        {% capture requested_text %}{% render 'hx-order-message', status: 'Return requested', order_name: order.name %}{% endcapture %}
+                        <a
+                          class="hx-account__text"
+                          href="https://wa.me/{{ whatsapp_number | escape }}?text={{ whatsapp_text | strip | url_param_escape }}"
+                          data-hx-requested="https://wa.me/{{ whatsapp_number | escape }}?text={{ requested_text | strip | url_param_escape }}"
+                          target="_blank"
+                          rel="noopener"
+                          aria-label="WhatsApp us about order {{ order.name | escape }}, opens in a new tab"
+                        >
+                          WhatsApp us
+                        </a>
+                      {% endif %}
                     {% endif %}
                   </div>
                 </li>

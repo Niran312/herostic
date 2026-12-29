@@ -1,0 +1,42 @@
+{%- doc -%}
+  The WhatsApp message a customer starts with, to fit the order's status. Prints nothing once there is nothing left to ask.
+
+  @param {string} status - The status shown in My orders.
+  @param {string} order_name - The order's name, such as #1001.
+  @param {boolean} [undelivered] - The parcel came back without reaching the customer.
+  @param {boolean} [settled] - The money is refunded, or the order is old.
+
+  @example
+  {% render 'hx-order-message', status: 'Shipped', order_name: order.name %}
+{%- enddoc -%}
+{%- liquid
+  assign hi = 'Hi ' | append: shop.name | append: ', '
+  case status
+    when 'Being prepared'
+      echo hi | append: 'when will my order ' | append: order_name | append: ' be shipped?'
+    when 'Shipped', 'Partly shipped'
+      echo hi | append: 'my order ' | append: order_name | append: ' is shipped. When will I get it?'
+    when 'Delivered'
+      echo hi | append: 'I got my order ' | append: order_name | append: ' and I need help with it.'
+    when 'Return requested'
+      echo hi | append: 'I have sent a return request for order ' | append: order_name | append: '. What is the next step?'
+    when 'Return approved'
+      echo hi | append: 'my return for order ' | append: order_name | append: ' is approved. When will the tee be picked up?'
+    when 'Coming back to us'
+      echo hi | append: 'my order ' | append: order_name | append: ' did not reach me and is going back to you. Can you help me?'
+    when 'Returned to us'
+      unless settled
+        if undelivered
+          echo hi | append: 'my order ' | append: order_name | append: ' did not reach me and came back to you. Can you help me?'
+        else
+          echo hi | append: 'you have received my return for order ' | append: order_name | append: '. When will I get my refund or new tee?'
+        endif
+      endunless
+    when 'Cancelled'
+      unless settled
+        echo hi | append: 'my order ' | append: order_name | append: ' is cancelled. I have a question about it.'
+      endunless
+    else
+      echo hi | append: 'I have a question about my order ' | append: order_name | append: '.'
+  endcase
+-%}
