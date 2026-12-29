@@ -90,8 +90,8 @@
           "type": "perk",
           "settings": {
             "icon": "shield",
-            "title": "No returns or exchanges",
-            "short": ""
+            "title": "5-day return if damaged or wrong size",
+            "short": "5-day return or exchange"
           }
         }
       },
