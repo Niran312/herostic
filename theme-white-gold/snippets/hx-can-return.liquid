@@ -2,7 +2,7 @@
   Prints "yes" while an order can still be returned.
   Themes do not get the delivery date. Returns are open for 5 days after delivery, so this says yes until 14 days
   after dispatch: up to a week on the way, 5 days to ask, and 2 spare days. The store checks the real date.
-  An order tagged Delivered can be returned from the same day.
+  An order tagged Delivered can be returned from the same day. One tagged Return requested, Return approved or Returned cannot.
 
   @param {object} order - The customer's order.
 
@@ -20,7 +20,7 @@
     assign sent = true
     assign first_day = 0
   endif
-  if order.cancelled or order_tags contains '|returned' or order_tags contains '|rto'
+  if order.cancelled or order_tags contains '|return' or order_tags contains '|rto'
     assign sent = false
   endif
   if sent

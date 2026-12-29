@@ -718,6 +718,39 @@ document.addEventListener('click', (event) => {
 });
 
 /* Notify me: the chosen size sets the WhatsApp link */
+/* A theme cannot change an order, so this device remembers a sent request and My orders shows it at once.
+   The store's own tags (Return requested, Return approved, Returned) then show it everywhere */
+const RETURNS_KEY = 'hx-returns';
+const sentReturns = () => {
+  try {
+    const all = JSON.parse(localStorage.getItem(RETURNS_KEY)) ?? {};
+    return Object.fromEntries(Object.entries(all).filter(([, time]) => Date.now() - time < 30 * 86400000));
+  } catch {
+    return {};
+  }
+};
+const showReturns = () => {
+  const sent = sentReturns();
+  for (const row of $$('[data-hx-order]')) {
+    const link = row.querySelector('[data-hx-return-link]');
+    if (!link || !sent[row.dataset.hxOrder]) continue;
+    link.remove();
+    const status = row.querySelector('.hx-account__status');
+    status.className = 'hx-account__status hx-account__status--moving';
+    status.innerHTML = '<b>Return requested</b>';
+  }
+};
+const justSent = document.querySelector('[data-hx-return-sent]')?.dataset.hxReturnSent;
+if (justSent) {
+  try {
+    localStorage.setItem(RETURNS_KEY, JSON.stringify({ ...sentReturns(), [justSent]: Date.now() }));
+  } catch {
+    /* Private window: the status stays as the store set it */
+  }
+}
+showReturns();
+window.addEventListener('pageshow', (event) => event.persisted && showReturns());
+
 /* Return or exchange request. Damaged: details, photos, video. Wrong size: details only */
 const MAX_FILE = 19 * 1024 * 1024;
 const MAX_PHOTOS = 4;

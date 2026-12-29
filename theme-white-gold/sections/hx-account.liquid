@@ -117,6 +117,7 @@
 
                   # Shopify does not give themes the delivery status, so it is worked out from:
                   # - tags. Shiprocket adds "RTO ..." tags to returned parcels, and Ekart adds SETTLED_BY_EKART once it has paid out
+                  # - tags the store adds by hand: Delivered, Return requested, Return approved, Returned
                   # - cash on delivery orders that are paid, because the courier takes the cash at the door
                   assign order_tags = order.tags | join: '|' | downcase | prepend: '|' | append: '|'
                   assign shipped = false
@@ -139,6 +140,10 @@
                     assign status = 'Returned to us'
                   elsif order_tags contains '|rto '
                     assign status = 'Coming back to us'
+                  elsif order_tags contains '|return approved|'
+                    assign status = 'Return approved'
+                  elsif order_tags contains '|return requested|'
+                    assign status = 'Return requested'
                   elsif order_tags contains '|delivered|' or order_tags contains '|settled_by_ekart|' or cod_paid
                     assign status = 'Delivered'
                   elsif shipped
@@ -183,7 +188,7 @@
                     endif
                   endif
                 %}
-                <li>
+                <li data-hx-order="{{ order.name | escape }}">
                   <p class="hx-account__status hx-account__status--{{ tone }}">
                     <b>{{ status }}</b>
                     {% if show_track and courier != blank %}
@@ -244,6 +249,7 @@
                         class="hx-account__text"
                         href="{{ routes.search_url }}?view=return&q={{ order.name | url_encode }}"
                         rel="nofollow"
+                        data-hx-return-link
                         aria-label="Return or exchange, order {{ order.name | escape }}"
                       >
                         Return or exchange

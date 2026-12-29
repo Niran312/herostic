@@ -17,6 +17,7 @@
   assign wanted_url = wanted | append: ' sent' | url_encode
   assign order_url = routes.search_url | append: '?view=return&q=' | append: wanted_url
   assign found = false
+  assign asked = false
 %}
 
 <div class="hx color-{{ section.settings.color_scheme }}">
@@ -35,9 +36,12 @@
     {% form 'contact', id: 'hx-return-form', return_to: order_url %}
       {% if sent or form.posted_successfully? %}
         {% assign found = true %}
-        <div class="hx-return__done">
+        <div
+          class="hx-return__done"
+          data-hx-return-sent="{{ wanted | escape }}"
+        >
           {% render 'hx-icon', name: 'shield' %}
-          <h1 class="hx-h1">Request sent</h1>
+          <h1 class="hx-h1">Thank you, request sent</h1>
           <p role="status">We have your request{% if wanted != blank %} for order {{ wanted | escape }}{% endif %}. We will check it and contact you.</p>
           <a
             class="hx-btn"
@@ -71,6 +75,10 @@
                 phone: phone
               %}
             {% endif %}
+            {% assign order_tags = order.tags | join: '|' | downcase %}
+            {% if order_tags contains 'return requested' or order_tags contains 'return approved' %}
+              {% assign asked = true %}
+            {% endif %}
             {% break %}
           {% endif %}
         {% endfor %}
@@ -81,7 +89,11 @@
       <div class="hx-return__done">
         <h1 class="hx-h1">Return or exchange</h1>
         {% if customer %}
-          <p>This order cannot be returned here. Returns are open for 5 days after delivery. If you need help, please contact us.</p>
+          {% if asked %}
+            <p>We already have your request for this order. We will contact you.</p>
+          {% else %}
+            <p>This order cannot be returned here. Returns are open for 5 days after delivery. If you need help, please contact us.</p>
+          {% endif %}
           <a
             class="hx-btn"
             href="{{ account_url }}"
