@@ -117,7 +117,8 @@
 
                   # Shopify does not give themes the delivery status, so it is worked out from:
                   # - tags. Shiprocket adds "RTO ..." tags to returned parcels, and Ekart adds SETTLED_BY_EKART once it has paid out
-                  # - tags the store adds by hand: Delivered, Return requested, Return approved, Returned
+                  # - tags the store adds by hand: Delivered, Return requested, Return approved,
+                  #   Return cancelled, Returned. The older tags can stay on the order
                   # - cash on delivery orders that are paid, because the courier takes the cash at the door
                   assign order_tags = order.tags | join: '|' | downcase | prepend: '|' | append: '|'
                   assign shipped = false
@@ -140,6 +141,8 @@
                     assign status = 'Returned to us'
                   elsif order_tags contains '|rto '
                     assign status = 'Coming back to us'
+                  elsif order_tags contains '|return cancelled|' or order_tags contains '|return canceled|'
+                    assign status = 'Return cancelled'
                   elsif order_tags contains '|return approved|'
                     assign status = 'Return approved'
                   elsif order_tags contains '|return requested|'
@@ -157,7 +160,7 @@
                   assign tone = 'moving'
                   if status == 'Delivered'
                     assign tone = 'done'
-                  elsif status == 'Cancelled' or status == 'Returned to us' or status == 'Coming back to us'
+                  elsif status == 'Cancelled' or status == 'Return cancelled' or status == 'Returned to us' or status == 'Coming back to us'
                     assign tone = 'off'
                   endif
 

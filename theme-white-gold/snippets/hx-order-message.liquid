@@ -22,6 +22,8 @@
       echo hi | append: 'I have sent a return request for order ' | append: order_name | append: '. What is the next step?'
     when 'Return approved'
       echo hi | append: 'my return for order ' | append: order_name | append: ' is approved. When will the tee be picked up?'
+    when 'Return cancelled'
+      echo hi | append: 'my return for order ' | append: order_name | append: ' is cancelled. I have a question about it.'
     when 'Coming back to us'
       echo hi | append: 'my order ' | append: order_name | append: ' did not reach me and is going back to you. Can you help me?'
     when 'Returned to us'

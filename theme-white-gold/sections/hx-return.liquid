@@ -18,6 +18,7 @@
   assign order_url = routes.search_url | append: '?view=return&q=' | append: wanted_url
   assign found = false
   assign asked = false
+  assign stopped = false
 %}
 
 <div class="hx color-{{ section.settings.color_scheme }}">
@@ -76,7 +77,9 @@
               %}
             {% endif %}
             {% assign order_tags = order.tags | join: '|' | downcase %}
-            {% if order_tags contains 'return requested' or order_tags contains 'return approved' %}
+            {% if order_tags contains 'return cancelled' or order_tags contains 'return canceled' %}
+              {% assign stopped = true %}
+            {% elsif order_tags contains 'return requested' or order_tags contains 'return approved' %}
               {% assign asked = true %}
             {% endif %}
             {% break %}
@@ -89,7 +92,9 @@
       <div class="hx-return__done">
         <h1 class="hx-h1">Return or exchange</h1>
         {% if customer %}
-          {% if asked %}
+          {% if stopped %}
+            <p>The return for this order was cancelled. If you have a question, please contact us.</p>
+          {% elsif asked %}
             <p>We already have your request for this order. We will contact you.</p>
           {% else %}
             <p>This order cannot be returned here. Returns are open for 5 days after delivery. If you need help, please contact us.</p>
