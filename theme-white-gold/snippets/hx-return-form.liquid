@@ -71,10 +71,22 @@
       {% for item in items %}
         {% liquid
           assign tee_name = item.product.title | default: item.title
+          # Leave out options that are the same on every variant, such as Cotton
           assign tee_size = ''
-          if item.product.has_only_default_variant != true
-            assign tee_size = item.variant.title
-          endif
+          for option in item.product.options_with_values
+            if option.values.size > 1
+              assign value = item.variant.options[forloop.index0]
+              assign option_name = option.name | downcase
+              if option_name contains 'size'
+                assign value = value | upcase
+              endif
+              if tee_size == ''
+                assign tee_size = value
+              else
+                assign tee_size = tee_size | append: ' / ' | append: value
+              endif
+            endif
+          endfor
         %}
         <label class="hx-return__row">
           <input
@@ -144,6 +156,16 @@
     </fieldset>
 
     {% for item in items %}
+      {% liquid
+        # Only the size is asked. The colour and the rest stay as ordered
+        assign size_at = -1
+        for option in item.product.options_with_values
+          assign option_name = option.name | downcase
+          if option_name contains 'size'
+            assign size_at = forloop.index0
+          endif
+        endfor
+      %}
       <fieldset
         data-hx-field="size"
         data-hx-sizes-for="{{ forloop.index }}"
@@ -152,7 +174,21 @@
         <legend>Which size do you want?</legend>
         <div class="hx-notify__sizes">
           {% for variant in item.product.variants %}
-            {% if variant.available %}
+            {% liquid
+              assign fits = variant.available
+              assign label = variant.title
+              if size_at >= 0
+                assign label = variant.options[size_at] | upcase
+                for value in variant.options
+                  if forloop.index0 != size_at and item.variant != blank and item.variant.options[forloop.index0] != value
+                    assign fits = false
+                  endif
+                endfor
+              elsif item.product.variants.size == 1
+                assign label = 'Same tee'
+              endif
+            %}
+            {% if fits %}
               <label
                 {% if variant.id == item.variant.id %}
                   data-hx-own
@@ -161,9 +197,9 @@
                 <input
                   type="radio"
                   name="hx-size-{{ forloop.parentloop.index }}"
-                  value="{{ variant.title | escape }}"
+                  value="{{ label | escape }}"
                 >
-                <span>{{ variant.title | escape }}</span>
+                <span>{{ label | escape }}</span>
               </label>
             {% endif %}
           {% endfor %}
