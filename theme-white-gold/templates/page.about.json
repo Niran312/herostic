@@ -1,76 +1,81 @@
 {
   "sections": {
-    "statement": {
-      "type": "hx-split",
-      "settings": {
-        "heading": "Plain talk in front. The good part’s behind.",
-        "text": "",
-        "details": "<p>Herostic is a T-shirt brand from Tiruppur, Tamil Nadu.</p><p>We make graphic tees with an easy, oversized fit. Some keep the front simple and save the big artwork for the back.</p><p>You’ll find film-inspired tees, everyday casuals and Ganapathy designs. We ship all over India.</p><p>Not sure about a size, or need help with an order? <a href=\"/pages/contact\">Contact us</a> and we’ll help.</p>",
-        "product": "oversized-t-shirt-estd-1978-invisible",
-        "photo_number": 3,
-        "background": "#e2b04a",
-        "text_color": "#121212"
-      }
-    },
-    "facts": {
-      "type": "hx-specs",
+    "about": {
+      "type": "hx-about",
       "blocks": {
-        "cotton": {
-          "type": "fact",
+        "pay": {
+          "type": "point",
           "settings": {
-            "title": "100% cotton",
-            "text": "Soft on the skin and easy to wear in any season."
+            "title": "Pay the way you like",
+            "text": "<p>UPI, debit and credit cards, net banking, and Cash on Delivery where available.</p>"
           }
         },
-        "gsm": {
-          "type": "fact",
+        "delivery": {
+          "type": "point",
           "settings": {
-            "title": "210 GSM",
-            "text": "On our heavier tees. Substantial, but still breathable."
+            "title": "Delivery across India",
+            "text": "<p>We process orders Monday to Saturday and ship all over the country. See our <a href=\"/pages/contact-information\">shipping policy</a>.</p>"
           }
         },
-        "drop": {
-          "type": "fact",
+        "damaged": {
+          "type": "point",
           "settings": {
-            "title": "Drop shoulder",
-            "text": "Oversized, relaxed and roomy."
+            "title": "Damaged or defective?",
+            "text": "<p>Send us photos and a short video within 5 days of delivery. Once we verify it, we will replace the tee or refund you.</p>"
           }
         },
-        "neck": {
-          "type": "fact",
+        "size": {
+          "type": "point",
           "settings": {
-            "title": "Ribbed neck",
-            "text": "A crew neck that holds its shape."
+            "title": "Wrong size?",
+            "text": "<p>You can ask for an exchange within 5 days of delivery if the tee is unused, unwashed and has its tags. Charges and conditions are in our <a href=\"/pages/terms-of-service#step-7\">refund policy</a>.</p>"
+          }
+        },
+        "talk": {
+          "type": "point",
+          "settings": {
+            "title": "Talk to us directly",
+            "text": "<p>Not sure about a size or an order? Call <a href=\"tel:+919042006900\">+91 90420 06900</a> or email us and our team will help.</p>"
+          }
+        },
+        "who": {
+          "type": "point",
+          "settings": {
+            "title": "See who you are buying from",
+            "text": "<p>Our registered name, GSTIN and office address are listed below.</p>"
           }
         }
       },
       "block_order": [
-        "cotton",
-        "gsm",
-        "drop",
-        "neck"
+        "pay",
+        "delivery",
+        "damaged",
+        "size",
+        "talk",
+        "who"
       ],
       "settings": {
-        "heading": "What you get",
-        "color_scheme": "scheme-1"
-      }
-    },
-    "arrivals": {
-      "type": "hx-feature",
-      "settings": {
-        "collection": "new-arrivals",
-        "heading": "New arrivals",
-        "button_label": "Shop now",
-        "limit": 8,
-        "product": "urban-style-black-oversized-t-shirt",
-        "position": 45,
-        "color_scheme": "scheme-1"
+        "heading": "Tiruppur quality, made for your everyday",
+        "text": "Herostic is a T-shirt brand from Tiruppur, Tamil Nadu. We make oversized graphic tees with comfortable fabric, sharp prints and prices under ₹500.",
+        "button_label": "Shop all tees",
+        "button_link": "shopify://collections/all-collection",
+        "story_heading": "Why we started",
+        "story": "<p>Tiruppur makes T-shirts that people wear all over the world. Our co-founder Ajith spent seven years in that trade, working with garment exporters on clothes for brands in other countries.</p><p>That work left him with a simple question: why not bring the same care for quality to people here, at a price they can afford?</p><p>Herostic is our answer. Two partners and a small team launched the brand in April 2026. Since then our tees have reached customers in Tamil Nadu, Karnataka, Telangana, Andhra Pradesh and other states across India.</p>",
+        "quote": "“The design and colour of what you wear matter. Quality matters just as much.”",
+        "quote_by": "Ajith, co-founder of Herostic",
+        "vision_heading": "Our vision",
+        "vision": "To be the T-shirt brand young India trusts for good design, dependable quality and a fair price.",
+        "work_heading": "How we work towards it",
+        "work": "We choose the fabric to suit each style and season. We keep improving the fit and the print with every new design. And we price our tees so that a college student or someone in their first job can buy one without thinking twice.",
+        "trust_heading": "Shop with confidence",
+        "company_heading": "Company details",
+        "company": "<p>Herostic is a brand of Shiva Enterprises, a partnership firm registered in Tiruppur, Tamil Nadu.</p><p>More than 6,000 people follow us on Instagram, where we share new designs and how your orders are packed. Come and say hello.</p>",
+        "instagram_label": "Follow @herostic_clothes",
+        "instagram": "https://www.instagram.com/herostic_clothes/"
       }
     }
   },
   "order": [
-    "statement",
-    "facts",
-    "arrivals"
+    "about"
   ]
 }
