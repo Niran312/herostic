@@ -8,6 +8,7 @@
   @param {string} [name] - The customer's name.
   @param {string} [email] - The customer's email.
   @param {string} [phone] - The customer's phone number.
+  @param {boolean} [cod] - True for cash on delivery. A refund then asks for a UPI ID.
 
   @example
   {% render 'hx-return-form', items: order.line_items, order_name: order.name, name: customer.name, email: customer.email %}
@@ -225,6 +226,34 @@
       ></textarea>
       <p class="hx-return__error" role="alert"></p>
     </div>
+
+    {% if cod %}
+      <div
+        class="hx-return__field"
+        data-hx-field="upi"
+        hidden
+      >
+        <label for="hx-return-upi">Your UPI ID for the refund</label>
+        <input
+          id="hx-return-upi"
+          type="text"
+          inputmode="email"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          maxlength="100"
+          placeholder="name@bank"
+          aria-describedby="hx-return-upi-help"
+        >
+        <p
+          class="hx-return__help"
+          id="hx-return-upi-help"
+        >
+          You paid cash, so we send the refund by UPI. We never ask for your UPI PIN.
+        </p>
+        <p class="hx-return__error" role="alert"></p>
+      </div>
+    {% endif %}
 
     <div
       class="hx-return__field"

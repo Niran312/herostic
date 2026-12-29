@@ -736,6 +736,7 @@ body,
 .hx-return__file video { object-fit: contain; }
 .hx-return__file button { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; }
 .hx-return__file button svg { width: 28px; height: 28px; padding: 6px; border-radius: 50%; background: rgb(18 18 18 / 0.8); fill: none; stroke: currentcolor; stroke-width: 2.6; }
+.hx-return__help { clear: both; padding-top: 0.5rem; font-size: 0.9375rem; line-height: 1.45; }
 .hx-return__error { clear: both; color: var(--hx-alert); font-size: 0.9375rem; font-weight: 600; line-height: 1.45; }
 .hx-return__error:empty { display: none; }
 .hx-return-page .hx-return__error:not(:empty, .hx-return__fail) { padding-top: 0.5rem; }

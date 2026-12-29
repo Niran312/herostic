@@ -68,12 +68,23 @@
                 </p>
               {% endif %}
               {% assign phone = customer.phone | default: customer.default_address.phone | default: order.shipping_address.phone %}
+              {% liquid
+                # Cash cannot be sent back through Shopify, so the form asks for a UPI ID
+                assign cod = false
+                for transaction in order.transactions
+                  assign gateway = transaction.gateway | append: ' ' | append: transaction.gateway_display_name | downcase
+                  if gateway contains 'cash on delivery'
+                    assign cod = true
+                  endif
+                endfor
+              %}
               {% render 'hx-return-form',
                 items: order.line_items,
                 order_name: order.name,
                 name: customer.name,
                 email: customer.email,
-                phone: phone
+                phone: phone,
+                cod: cod
               %}
             {% endif %}
             {% assign order_tags = order.tags | join: '|' | downcase %}

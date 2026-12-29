@@ -795,6 +795,14 @@ class HxReturn extends HTMLElement {
     return this.picked('hx-why')?.value === 'damaged' ? ['details', 'photos', 'video'] : ['details'];
   }
 
+  get asksUpi() {
+    return this.field('upi')?.hidden === false;
+  }
+
+  get upi() {
+    return this.querySelector('#hx-return-upi').value.replace(/\s/g, '');
+  }
+
   picked(name) {
     return this.querySelector(`input[name="${name}"]:checked`);
   }
@@ -828,6 +836,9 @@ class HxReturn extends HTMLElement {
         ? 'This tee is sold out now. Please choose a refund.'
         : 'No other size is in stock now. Send the request and we will help you.';
     }
+    /* Only on cash on delivery orders */
+    const upi = this.field('upi');
+    if (upi) upi.hidden = why !== 'damaged' || this.picked('hx-want')?.value !== 'refund';
     this.querySelector('#hx-return-reason').placeholder = why === 'size'
       ? 'For example: it is tight at the chest'
       : 'What is wrong with the tee?';
@@ -869,6 +880,7 @@ class HxReturn extends HTMLElement {
         need('size', any ? box.querySelector('input:checked') : why === 'size', any ? 'Please choose a size.' : 'Please choose a refund above.');
       }
       need('reason', this.querySelector('#hx-return-reason').value.trim().length > 4, 'Please tell us what is wrong in a few words.');
+      if (this.asksUpi) need('upi', /^[\w.-]{2,}@[a-z][a-z\d.-]+$/i.test(this.upi), 'Please enter your UPI ID, for example name@bank.');
       const email = this.querySelector('#hx-return-email');
       need('email', email.value.trim() && email.checkValidity(), 'Please enter your email address.');
     }
@@ -1004,6 +1016,7 @@ class HxReturn extends HTMLElement {
       `Tee: ${tee.tee}${tee.size ? ` (${tee.size})` : ''}`,
       `Problem: ${damaged ? 'Damaged' : 'Wrong size'}`,
       `Customer wants: ${exchange ? 'Exchange' : 'Refund'}`,
+      this.asksUpi && `UPI ID for the refund: ${this.upi}`,
       exchange && `New size: ${size ?? 'none in stock, please help'}`,
       `Details: ${this.querySelector('#hx-return-reason').value.trim()}`,
       ...(damaged ? this.files.photos.map((entry, index) => `Photo ${index + 1}: ${entry.url}`) : []),
