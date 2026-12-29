@@ -137,10 +137,12 @@
 
                   if order.cancelled
                     assign status = 'Cancelled'
-                  elsif order_tags contains '|returned|' or order_tags contains '|rto|' or order_tags contains '|rto delivered'
-                    assign status = 'Returned to us'
+                  elsif order_tags contains '|rto|' or order_tags contains '|rto delivered'
+                    assign status = 'Not delivered'
                   elsif order_tags contains '|rto '
                     assign status = 'Coming back to us'
+                  elsif order_tags contains '|returned|'
+                    assign status = 'Return completed'
                   elsif order_tags contains '|return cancelled|' or order_tags contains '|return canceled|'
                     assign status = 'Return cancelled'
                   elsif order_tags contains '|return approved|'
@@ -160,7 +162,7 @@
                   assign tone = 'moving'
                   if status == 'Delivered'
                     assign tone = 'done'
-                  elsif status == 'Cancelled' or status == 'Return cancelled' or status == 'Returned to us' or status == 'Coming back to us'
+                  elsif status == 'Cancelled' or status == 'Return cancelled' or status == 'Return completed' or status == 'Not delivered' or status == 'Coming back to us'
                     assign tone = 'off'
                   endif
 
@@ -186,7 +188,7 @@
 
                   assign show_again = false
                   if first_product.available
-                    if status == 'Delivered' or status == 'Cancelled' or status == 'Returned to us'
+                    if status == 'Delivered' or status == 'Cancelled' or status == 'Return completed' or status == 'Not delivered'
                       assign show_again = true
                     endif
                   endif
@@ -278,16 +280,12 @@
                     {% endif %}
                     {% if whatsapp_number != blank %}
                       {% liquid
-                        assign undelivered = false
-                        if order_tags contains '|rto'
-                          assign undelivered = true
-                        endif
                         assign settled = false
                         if order.financial_status == 'refunded' or order.financial_status == 'voided' or age_days > 45
                           assign settled = true
                         endif
                       %}
-                      {% capture whatsapp_text %}{% render 'hx-order-message', status: status, order_name: order.name, undelivered: undelivered, settled: settled %}{% endcapture %}
+                      {% capture whatsapp_text %}{% render 'hx-order-message', status: status, order_name: order.name, settled: settled %}{% endcapture %}
                       {% if whatsapp_text != blank %}
                         {% capture requested_text %}{% render 'hx-order-message', status: 'Return requested', order_name: order.name %}{% endcapture %}
                         <a

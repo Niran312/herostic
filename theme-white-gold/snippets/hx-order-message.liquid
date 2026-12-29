@@ -3,7 +3,6 @@
 
   @param {string} status - The status shown in My orders.
   @param {string} order_name - The order's name, such as #1001.
-  @param {boolean} [undelivered] - The parcel came back without reaching the customer.
   @param {boolean} [settled] - The money is refunded, or the order is old.
 
   @example
@@ -26,13 +25,13 @@
       echo hi | append: 'my return for order ' | append: order_name | append: ' is cancelled. I have a question about it.'
     when 'Coming back to us'
       echo hi | append: 'my order ' | append: order_name | append: ' did not reach me and is going back to you. Can you help me?'
-    when 'Returned to us'
+    when 'Not delivered'
       unless settled
-        if undelivered
-          echo hi | append: 'my order ' | append: order_name | append: ' did not reach me and came back to you. Can you help me?'
-        else
-          echo hi | append: 'you have received my return for order ' | append: order_name | append: '. When will I get my refund or new tee?'
-        endif
+        echo hi | append: 'my order ' | append: order_name | append: ' did not reach me and came back to you. Can you help me?'
+      endunless
+    when 'Return completed'
+      unless settled
+        echo hi | append: 'you have received my return for order ' | append: order_name | append: '. When will I get my refund or new tee?'
       endunless
     when 'Cancelled'
       unless settled
