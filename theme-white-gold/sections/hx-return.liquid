@@ -7,8 +7,14 @@
 
 {% liquid
   assign account_url = routes.search_url | append: '?view=account'
+  # Shopify comes back here after a request is sent, but does not say so. The word "sent" after the order name does
+  assign sent = false
   assign wanted = search.terms | strip
-  assign wanted_url = wanted | url_encode
+  if wanted contains ' sent'
+    assign sent = true
+    assign wanted = wanted | remove: ' sent'
+  endif
+  assign wanted_url = wanted | append: ' sent' | url_encode
   assign order_url = routes.search_url | append: '?view=return&q=' | append: wanted_url
   assign found = false
 %}
@@ -27,7 +33,7 @@
     </nav>
 
     {% form 'contact', id: 'hx-return-form', return_to: order_url %}
-      {% if form.posted_successfully? %}
+      {% if sent or form.posted_successfully? %}
         {% assign found = true %}
         <div class="hx-return__done">
           {% render 'hx-icon', name: 'shield' %}
