@@ -101,19 +101,11 @@
           "settings": {
             "text": "Dispatch within 24hrs"
           }
-        },
-        "code": {
-          "type": "code",
-          "settings": {
-            "text": "Use code",
-            "code": "HEROSTIC01"
-          }
         }
       },
       "block_order": [
         "ships",
         "offer",
-        "code",
         "price"
       ],
       "settings": {}
