@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Returns app demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 16px; font: 16px/1.5 system-ui, sans-serif; color: #1c1a17; background: #faf8f4; }
+  main { max-width: 1000px; margin: auto; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+  header { max-width: 1000px; margin: 0 auto 20px; }
+  h1 { margin: 0; font-size: 26px; } h2 { margin: 0 0 14px; font-size: 19px; }
+  section { padding: 20px; background: #fff; border: 1px solid #e6e0d4; border-radius: 10px; min-width: 0; }
+  label { display: block; margin-bottom: 12px; }
+  select, textarea { display: block; width: 100%; margin-top: 4px; padding: 10px; font: inherit; border: 1px solid #b9b09e; border-radius: 6px; background: #fff; }
+  button { padding: 11px 18px; font: inherit; font-weight: 600; color: #fff; background: #1c1a17; border: 0; border-radius: 6px; cursor: pointer; }
+  button.plain { color: inherit; background: #eee8dc; }
+  dl { margin: 0; } dt { font-weight: 600; } dd { margin: 0 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .tag { display: inline-block; margin-right: 6px; padding: 1px 9px; background: #eee8dc; border-radius: 5px; }
+  #said { min-height: 1.5em; font-weight: 600; }
+</style>
+<header>
+  <h1>Returns app demo</h1>
+  <p>A pretend order. Nothing here reaches your real store.</p>
+</header>
+<main>
+  <section>
+    <h2>1. The customer sends the form</h2>
+    <form>
+      <label>Problem
+        <select name="problem"><option value="damaged">The tee is damaged</option><option value="size">The size is wrong</option></select>
+      </label>
+      <label>Wants
+        <select name="want"><option value="refund">Refund</option><option value="exchange">Exchange</option></select>
+      </label>
+      <label>New size (ordered: M)
+        <select name="newSize"><option value="">None</option><option>S</option><option>L</option><option>XL</option></select>
+      </label>
+      <label>Details <textarea name="details" rows="3">Small hole near the neck</textarea></label>
+      <button>Submit request</button>
+      <button type="button" class="plain" id="reset">Start again</button>
+    </form>
+    <p id="said" role="status"></p>
+  </section>
+  <section>
+    <h2>2. What you see on the order in Shopify</h2>
+    <dl id="order"></dl>
+  </section>
+</main>
+<script>
+  const REASONS = { 5: 'Other', 6: 'Damaged or defective', 7: 'Too small', 8: 'Too big' };
+  const form = document.querySelector('form');
+  const said = document.querySelector('#said');
+  const row = (name, ...inside) => {
+    const term = document.createElement('dt');
+    term.textContent = name;
+    const text = document.createElement('dd');
+    text.append(...inside);
+    document.querySelector('#order').append(term, text);
+  };
+  const draw = async () => {
+    const order = await (await fetch('/order')).json();
+    document.querySelector('#order').replaceChildren();
+    row('Order', order.name);
+    row('Tags', ...order.tags.map((tag) => Object.assign(document.createElement('span'), { className: 'tag', textContent: tag })));
+    const [made] = order.returns.nodes;
+    row('Return', made ? `${made.name}, waiting for you to approve or decline` : 'None yet');
+    if (made) {
+      row('Reason', REASONS[made.returnReasonDefinitionId.split('/').pop()]);
+      row('Customer note', made.customerNote);
+    }
+    row('Notes', order.note);
+  };
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    const file = (name) => `https://cdn.shopify.com/s/files/1/0001/uploads/${name}`;
+    const answer = await fetch('/apps/returns/request', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...data, orderId: '1001', lineItemId: '2001', photos: [file('photo-1.jpg'), file('photo-2.jpg')], video: file('video.mp4') }),
+    });
+    const { ok, message } = await answer.json();
+    said.textContent = ok ? 'Thank you, request sent' : message;
+    draw();
+  };
+  document.querySelector('#reset').onclick = async () => {
+    await fetch('/reset', { method: 'POST' });
+    said.textContent = '';
+    draw();
+  };
+  draw();
+</script>
+</html>

@@ -1,0 +1,24 @@
+# Fill in client_id and the two addresses when the app is created. Nothing here is a secret.
+name = "Herostic returns"
+client_id = "FILL-IN"
+application_url = "https://FILL-IN.workers.dev"
+embedded = false
+
+[access_scopes]
+scopes = "read_customers,write_app_proxy,write_orders,write_returns"
+
+[auth]
+redirect_urls = ["https://FILL-IN.workers.dev"]
+
+[webhooks]
+api_version = "2026-10"
+
+# The shop's /apps/returns/request is passed on to <url>/request
+[app_proxy]
+url = "https://FILL-IN.workers.dev/proxy"
+prefix = "apps"
+subpath = "returns"
+
+# The app only answers with data, so shoppers' browsers load nothing from other servers
+[network_access]
+allowed_sources = []

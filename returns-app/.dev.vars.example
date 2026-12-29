@@ -1,0 +1,4 @@
+# Copy to .dev.vars (never commit that file). On Cloudflare these are set with "wrangler secret put".
+SHOP=your-shop.myshopify.com
+SHOPIFY_CLIENT_ID=
+SHOPIFY_CLIENT_SECRET=
