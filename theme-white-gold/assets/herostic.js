@@ -718,6 +718,55 @@ document.addEventListener('click', (event) => {
 });
 
 /* Notify me: the chosen size sets the WhatsApp link */
+/* Return or exchange: turns the choices into a WhatsApp message */
+class HxReturn extends HTMLElement {
+  connectedCallback() {
+    this.abort = new AbortController();
+    this.addEventListener('change', () => this.update(), { signal: this.abort.signal });
+    this.update();
+  }
+
+  disconnectedCallback() {
+    this.abort?.abort();
+  }
+
+  update() {
+    const tee = this.querySelector('[name^="hx-return-tee"]:checked');
+    const why = this.querySelector('[name^="hx-return-why"]:checked')?.value;
+    let sizes = null;
+    for (const box of $$('[data-hx-sizes-for]', this)) {
+      box.hidden = why !== 'size' || box.dataset.hxSizesFor !== tee?.value;
+      if (!box.hidden) sizes = box;
+    }
+    const size = sizes?.querySelector('input:checked')?.value;
+    const ready = tee && (why === 'damaged' || (why === 'size' && (size || !sizes.querySelector('input'))));
+
+    const note = this.querySelector('.hx-notify__send p');
+    const text = why === 'damaged'
+      ? 'In WhatsApp, add a clear photo or short video of the damage. The tee must be unused and unwashed, with its tags.'
+      : 'The tee must be unused and unwashed, with its tags.';
+    if (note.textContent !== text) note.textContent = text;
+
+    const link = this.querySelector('.hx-notify__send a');
+    link.removeAttribute('aria-disabled');
+    if (!ready) {
+      link.setAttribute('aria-disabled', 'true');
+      link.removeAttribute('href');
+      return;
+    }
+    const { shop, order, number } = this.dataset;
+    const lines = [
+      `Hi ${shop}, ${why === 'damaged' ? 'my tee is damaged and I want to return it.' : 'I want to exchange my tee for another size.'}`,
+      `Order: ${order}`,
+      `Tee: ${tee.dataset.tee}`,
+      tee.dataset.size && `Size I have: ${tee.dataset.size}`,
+      why === 'size' && `Size I want: ${size || 'please help me choose'}`,
+      why === 'damaged' && 'I will send photos of the damage here.',
+    ];
+    link.href = `https://wa.me/${number}?text=${encodeURIComponent(lines.filter(Boolean).join('\n'))}`;
+  }
+}
+
 class HxNotify extends HTMLElement {
   connectedCallback() {
     const link = this.querySelector('a');
@@ -857,6 +906,7 @@ for (const [name, type] of [
   ['hx-size-finder', HxSizeFinder],
   ['hx-size-chart', HxSizeChart],
   ['hx-notify', HxNotify],
+  ['hx-return', HxReturn],
   ['hx-pincode', HxPincode],
 ]) {
   if (!customElements.get(name)) customElements.define(name, type);

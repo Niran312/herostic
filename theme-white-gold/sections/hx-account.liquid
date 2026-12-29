@@ -176,6 +176,27 @@
                     endif
                   endif
 
+                  # Themes do not get the delivery date either. Returns are open for 5 days after delivery, so the link shows
+                  # until 14 days after dispatch: up to a week on the way, 5 days to ask, and 2 spare days
+                  assign show_return = false
+                  if whatsapp_number != blank
+                    if status == 'Delivered' or status == 'Shipped'
+                      assign sent_at = order.created_at
+                      for item in order.line_items
+                        if item.fulfillment.created_at != blank
+                          assign sent_at = item.fulfillment.created_at
+                        endif
+                      endfor
+                      assign sent_at = sent_at | date: '%s' | plus: 0
+                      assign sent_days = 'now' | date: '%s' | minus: sent_at | divided_by: 86400
+                      if sent_days <= 14
+                        if status == 'Delivered' or sent_days >= 1
+                          assign show_return = true
+                        endif
+                      endif
+                    endif
+                  endif
+
                   assign show_again = false
                   if first_product.available
                     if status == 'Delivered' or status == 'Cancelled' or status == 'Returned to us'
@@ -237,6 +258,9 @@
                       >
                         Track order
                       </a>
+                    {% endif %}
+                    {% if show_return %}
+                      {% render 'hx-return', items: order.line_items, order_name: order.name, number: whatsapp_number, uid: order.id %}
                     {% endif %}
                     {% if show_review %}
                       <a

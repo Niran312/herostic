@@ -696,6 +696,25 @@ body,
 .hx-notify__send p { margin: 0; line-height: 1.5; }
 .hx-notify__send .hx-btn { gap: 0.6rem; width: 100%; padding-inline: 0.75rem; white-space: nowrap; }
 .hx-notify__send [aria-disabled] { opacity: 0.45; pointer-events: none; }
+.hx-account__acts button.hx-account__text { padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; }
+.hx-return__box { text-align: left; }
+.hx-return__head { display: grid; gap: 0.3rem; padding: 1.15rem 3.25rem 1.15rem 1.25rem; }
+.hx-return__head h2 { color: var(--hx-ink); font-size: 1.125rem; font-weight: 700; line-height: 1.35; }
+.hx-return__head p { font-size: 0.9375rem; line-height: 1.45; }
+.hx-return__box fieldset { min-width: 0; margin: 0; padding: 1rem 1.25rem 1.1rem; border: 0; border-top: 1px solid var(--hx-line); }
+.hx-return__box legend { float: left; width: 100%; margin-bottom: 0.6rem; padding: 0; color: var(--hx-ink); font-size: 1rem; font-weight: 700; }
+.hx-return__box .hx-notify__sizes { padding-top: 0; gap: 0.6rem; }
+.hx-return__box .hx-return__row { display: flex; align-items: center; gap: 0.8rem; clear: both; box-sizing: border-box; width: 100%; min-height: 48px; padding: 0.65rem 0.8rem; border: 1px solid var(--hx-line); border-radius: var(--hx-radius); cursor: pointer; }
+.hx-return__box .hx-return__row + .hx-return__row { margin-top: 0.6rem; }
+.hx-return__row:has(:checked) { border-color: var(--hx-ink); box-shadow: inset 0 0 0 1px var(--hx-ink); }
+.hx-return__row:has(:focus-visible) { outline: 3px solid var(--hx-link); outline-offset: 2px; }
+.hx-return__row input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--hx-accent); }
+.hx-return__row img { flex: none; width: 48px; height: 60px; object-fit: cover; }
+.hx-return__row span { min-width: 0; font-size: 0.875rem; line-height: 1.45; }
+.hx-return__row b { display: block; color: var(--hx-ink); font-size: 0.9375rem; font-weight: 600; }
+.hx-return__none { clear: both; font-size: 0.9375rem; line-height: 1.5; }
+.hx-return__box .hx-notify__send { border-top: 1px solid var(--hx-line); }
+.hx-return__box [hidden] { display: none; }
 .hx-review-gate { position: absolute; scroll-margin-top: 5.5rem; }
 .hx-review-gate__text { display: grid; gap: 0.9rem; padding: 1.5rem 1.25rem 1.25rem; }
 .hx-review-gate__text h2 { margin: 0; padding-right: 2.5rem; color: var(--hx-ink); font-size: 1.125rem; font-weight: 700; line-height: 1.35; }
