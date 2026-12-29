@@ -1615,6 +1615,12 @@ button[aria-busy='true']::after { position: absolute; inset: 0; width: 18px; hei
   .hx-has-tabbar:has(.cart-page .cart-form) { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
 }
 
+/* Scala Discounts app: the Pay online button in the bag, as wide as Check out */
+scala-cart-button { width: 100%; }
+scala-cart-button::part(actualbutton) { width: 100%; }
+.cart-page__summary scala-cart-button { margin-bottom: -1.25rem; }
+@media (max-width: 749px) { .cart-page__summary scala-cart-button { margin-bottom: 0; } }
+
 /* Judge.me reviews on the product page: black and square, not the app's green */
 :root { --jdgm-primary-color: #121212 !important; --jdgm-star-color: #c08a1e !important; --jdgm-reviewer-name-color: #121212 !important; --jdgm-paginate-color: #121212 !important; }
 .jdgm-widget .jdgm-star.jdgm-star { color: #c08a1e; }
