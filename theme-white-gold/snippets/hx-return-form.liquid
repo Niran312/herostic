@@ -1,0 +1,281 @@
+{%- doc -%}
+  Return or exchange form. Damaged tee: details, photos, video. Wrong size: details only.
+  The files go to Shopify's own storage through a throwaway bag, so the shopper's bag is not touched.
+  The request then reaches the store as a contact message with links to the files.
+
+  @param {object} items - The order's line items.
+  @param {string} order_name - The order's name, such as #1001.
+  @param {string} [name] - The customer's name.
+  @param {string} [email] - The customer's email.
+  @param {string} [phone] - The customer's phone number.
+
+  @example
+  {% render 'hx-return-form', items: order.line_items, order_name: order.name, name: customer.name, email: customer.email %}
+{%- enddoc -%}
+
+{% liquid
+  # Any variant in stock can carry the uploads
+  assign carrier = ''
+  for item in items
+    if carrier == '' and item.variant.available
+      assign carrier = item.variant.id
+    endif
+  endfor
+  if carrier == ''
+    for product in collections.all.products limit: 50
+      if product.available
+        assign carrier = product.selected_or_first_available_variant.id
+        break
+      endif
+    endfor
+  endif
+%}
+
+<hx-return
+  class="hx-return"
+  data-order="{{ order_name | escape }}"
+  data-carrier="{{ carrier }}"
+>
+  <div
+    class="hx-return__steps"
+    hidden
+  >
+    <p aria-live="polite"></p>
+    <span aria-hidden="true"><i></i><i></i><i></i></span>
+  </div>
+
+  <input
+    type="hidden"
+    name="contact[name]"
+    value="{{ name | escape }}"
+  >
+  <input
+    type="hidden"
+    name="contact[phone]"
+    value="{{ phone | escape }}"
+  >
+  <input
+    type="hidden"
+    name="contact[body]"
+    value=""
+  >
+
+  <div data-hx-step="details">
+    <fieldset
+      data-hx-field="tee"
+      {% if items.size == 1 %}
+        hidden
+      {% endif %}
+    >
+      <legend>Which tee?</legend>
+      {% for item in items %}
+        {% liquid
+          assign tee_name = item.product.title | default: item.title
+          assign tee_size = ''
+          if item.product.has_only_default_variant != true
+            assign tee_size = item.variant.title
+          endif
+        %}
+        <label class="hx-return__row">
+          <input
+            type="radio"
+            name="hx-tee"
+            value="{{ forloop.index }}"
+            data-tee="{{ tee_name | escape }}"
+            data-size="{{ tee_size | escape }}"
+            {% if items.size == 1 %}
+              checked
+            {% endif %}
+          >
+          {% if item.image %}
+            {{ item.image | image_url: width: 160 | image_tag: loading: 'lazy', widths: '80, 160', sizes: '48px', alt: '' }}
+          {% endif %}
+          <span><b>{{ tee_name | escape }}</b>{{ tee_size | escape }}</span>
+        </label>
+      {% endfor %}
+      <p class="hx-return__error" role="alert"></p>
+    </fieldset>
+
+    <fieldset data-hx-field="why">
+      <legend>What is the problem?</legend>
+      <label class="hx-return__row">
+        <input
+          type="radio"
+          name="hx-why"
+          value="damaged"
+        >
+        <span><b>The tee is damaged</b>Refund or exchange. We pay the shipping.</span>
+      </label>
+      <label class="hx-return__row">
+        <input
+          type="radio"
+          name="hx-why"
+          value="size"
+        >
+        <span><b>The size is wrong</b>Exchange for another size. Shipping is ₹100 each way.</span>
+      </label>
+      <p class="hx-return__error" role="alert"></p>
+    </fieldset>
+
+    <fieldset
+      data-hx-field="want"
+      hidden
+    >
+      <legend>What do you want?</legend>
+      <div class="hx-return__pair">
+        <label class="hx-return__row">
+          <input
+            type="radio"
+            name="hx-want"
+            value="refund"
+          >
+          <span><b>Refund</b></span>
+        </label>
+        <label class="hx-return__row">
+          <input
+            type="radio"
+            name="hx-want"
+            value="exchange"
+          >
+          <span><b>Exchange</b></span>
+        </label>
+      </div>
+      <p class="hx-return__error" role="alert"></p>
+    </fieldset>
+
+    {% for item in items %}
+      <fieldset
+        data-hx-field="size"
+        data-hx-sizes-for="{{ forloop.index }}"
+        hidden
+      >
+        <legend>Which size do you want?</legend>
+        <div class="hx-notify__sizes">
+          {% for variant in item.product.variants %}
+            {% if variant.available %}
+              <label
+                {% if variant.id == item.variant.id %}
+                  data-hx-own
+                {% endif %}
+              >
+                <input
+                  type="radio"
+                  name="hx-size-{{ forloop.parentloop.index }}"
+                  value="{{ variant.title | escape }}"
+                >
+                <span>{{ variant.title | escape }}</span>
+              </label>
+            {% endif %}
+          {% endfor %}
+        </div>
+        <p
+          class="hx-return__none"
+          hidden
+        ></p>
+        <p class="hx-return__error" role="alert"></p>
+      </fieldset>
+    {% endfor %}
+
+    <div
+      class="hx-return__field"
+      data-hx-field="reason"
+    >
+      <label for="hx-return-reason">Tell us more</label>
+      <textarea
+        id="hx-return-reason"
+        rows="4"
+        maxlength="600"
+        placeholder="What is wrong with the tee?"
+      ></textarea>
+      <p class="hx-return__error" role="alert"></p>
+    </div>
+
+    <div
+      class="hx-return__field"
+      data-hx-field="email"
+      {% if email != blank %}
+        hidden
+      {% endif %}
+    >
+      <label for="hx-return-email">Your email</label>
+      <input
+        id="hx-return-email"
+        type="email"
+        name="contact[email]"
+        autocomplete="email"
+        value="{{ email | escape }}"
+      >
+      <p class="hx-return__error" role="alert"></p>
+    </div>
+  </div>
+
+  <div
+    data-hx-step="photos"
+    hidden
+  >
+    <h2 tabindex="-1">Add photos of the damage</h2>
+    <p>Add 1 to 4 clear photos: the damage up close, and the full tee.</p>
+    <div data-hx-field="photos">
+      <div class="hx-return__files">
+        <label class="hx-return__add">
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+          >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Add photos</span>
+        </label>
+      </div>
+      <p class="hx-return__error" role="alert"></p>
+    </div>
+  </div>
+
+  <div
+    data-hx-step="video"
+    hidden
+  >
+    <h2 tabindex="-1">Add a video of the damage</h2>
+    <p>Add one short video, about 5 to 10 seconds. The largest size is 19 MB.</p>
+    <div data-hx-field="video">
+      <div class="hx-return__files hx-return__files--video">
+        <label class="hx-return__add">
+          <input
+            type="file"
+            accept="video/*"
+          >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Add a video</span>
+        </label>
+      </div>
+      <p class="hx-return__error" role="alert"></p>
+    </div>
+  </div>
+
+  <p class="hx-return__rule">The tee must be unused and unwashed, with its tags. Ask within 5 days of delivery.</p>
+  <p
+    class="hx-return__error hx-return__fail"
+    role="alert"
+  ></p>
+  <p
+    class="hx-return__wait"
+    role="status"
+  ></p>
+  <div class="hx-return__go">
+    <button
+      type="button"
+      class="hx-btn hx-return__back"
+      data-hx-back
+      hidden
+    >
+      Back
+    </button>
+    <button
+      type="button"
+      class="hx-btn"
+      data-hx-next
+    >
+      Next
+    </button>
+  </div>
+</hx-return>

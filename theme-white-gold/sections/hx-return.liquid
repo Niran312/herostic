@@ -1,0 +1,107 @@
+{% comment %}
+  Section contract.
+  Return or exchange request for one of the customer's own orders. My orders links here.
+  @example
+  <!-- Main section of templates/search.return.json, opened at /search?view=return&q=%231001 -->
+{% endcomment %}
+
+{% liquid
+  assign account_url = routes.search_url | append: '?view=account'
+  assign wanted = search.terms | strip
+  assign wanted_url = wanted | url_encode
+  assign order_url = routes.search_url | append: '?view=return&q=' | append: wanted_url
+  assign found = false
+%}
+
+<div class="hx color-{{ section.settings.color_scheme }}">
+  <div class="hx-wrap hx-return-page">
+    <nav
+      class="hx-crumb"
+      aria-label="Breadcrumb"
+    >
+      <a href="{{ routes.root_url }}">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="{{ account_url }}">Account</a>
+      <span aria-hidden="true">/</span>
+      <b>Return or exchange</b>
+    </nav>
+
+    {% form 'contact', id: 'hx-return-form', return_to: order_url %}
+      {% if form.posted_successfully? %}
+        {% assign found = true %}
+        <div class="hx-return__done">
+          {% render 'hx-icon', name: 'shield' %}
+          <h1 class="hx-h1">Request sent</h1>
+          <p role="status">We have your request{% if wanted != blank %} for order {{ wanted | escape }}{% endif %}. We will check it and contact you.</p>
+          <a
+            class="hx-btn"
+            href="{{ account_url }}"
+          >
+            Back to my orders
+          </a>
+        </div>
+      {% elsif customer %}
+        {% for order in customer.orders limit: 50 %}
+          {% if order.name == wanted %}
+            {% capture can_return %}{% render 'hx-can-return', order: order %}{% endcapture %}
+            {% if can_return contains 'yes' %}
+              {% assign found = true %}
+              <h1 class="hx-h1">Return or exchange</h1>
+              <p class="hx-return__order">Order {{ order.name | escape }}, {{ order.created_at | date: '%-d %b %Y' }}</p>
+              {% if form.errors %}
+                <p
+                  class="hx-return__error"
+                  role="alert"
+                >
+                  Your request was not sent. Please check your email address and try again.
+                </p>
+              {% endif %}
+              {% assign phone = customer.phone | default: customer.default_address.phone | default: order.shipping_address.phone %}
+              {% render 'hx-return-form',
+                items: order.line_items,
+                order_name: order.name,
+                name: customer.name,
+                email: customer.email,
+                phone: phone
+              %}
+            {% endif %}
+            {% break %}
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endform %}
+
+    {% unless found %}
+      <div class="hx-return__done">
+        <h1 class="hx-h1">Return or exchange</h1>
+        {% if customer %}
+          <p>This order cannot be returned here. Returns are open for 5 days after delivery. If you need help, please contact us.</p>
+          <a
+            class="hx-btn"
+            href="{{ account_url }}"
+          >
+            Back to my orders
+          </a>
+        {% else %}
+          <p>Please log in first, then open My orders.</p>
+          <a
+            class="hx-btn"
+            href="{{ account_url }}"
+          >
+            Log in
+          </a>
+        {% endif %}
+      </div>
+    {% endunless %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Herostic return request",
+  "enabled_on": { "templates": ["search"] },
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "scheme-1" }
+  ]
+}
+{% endschema %}

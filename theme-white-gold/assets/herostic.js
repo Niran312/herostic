@@ -718,11 +718,29 @@ document.addEventListener('click', (event) => {
 });
 
 /* Notify me: the chosen size sets the WhatsApp link */
-/* Return or exchange: turns the choices into a WhatsApp message */
+/* Return or exchange request. Damaged: details, photos, video. Wrong size: details only */
+const MAX_FILE = 19 * 1024 * 1024;
+const MAX_PHOTOS = 4;
 class HxReturn extends HTMLElement {
   connectedCallback() {
+    this.form = this.closest('form');
+    this.files = { photos: [], video: [] };
+    this.step = 'details';
     this.abort = new AbortController();
-    this.addEventListener('change', () => this.update(), { signal: this.abort.signal });
+    const { signal } = this.abort;
+    this.addEventListener('change', (event) => {
+      if (event.target.type === 'file') this.add(event.target);
+      else this.update();
+    }, { signal });
+    this.addEventListener('input', (event) => this.fail(event.target.closest('[data-hx-field]')?.dataset.hxField), { signal });
+    this.next.addEventListener('click', () => this.forward(), { signal });
+    this.back.addEventListener('click', () => this.show(this.steps[this.steps.indexOf(this.step) - 1]), { signal });
+    /* Nothing leaves before the files are up */
+    this.form.addEventListener('submit', (event) => {
+      if (this.ready) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, { signal });
     this.update();
   }
 
@@ -730,40 +748,236 @@ class HxReturn extends HTMLElement {
     this.abort?.abort();
   }
 
+  get next() {
+    return this.querySelector('[data-hx-next]');
+  }
+
+  get back() {
+    return this.querySelector('[data-hx-back]');
+  }
+
+  get steps() {
+    return this.picked('hx-why')?.value === 'damaged' ? ['details', 'photos', 'video'] : ['details'];
+  }
+
+  picked(name) {
+    return this.querySelector(`input[name="${name}"]:checked`);
+  }
+
+  field(name) {
+    return this.querySelector(`[data-hx-field="${name}"]:not([hidden])`) ?? this.querySelector(`[data-hx-field="${name}"]`);
+  }
+
+  fail(name, text = '') {
+    const spot = name && this.field(name)?.querySelector('.hx-return__error');
+    if (spot && spot.textContent !== text) spot.textContent = text;
+    return Boolean(text);
+  }
+
+  /* Shows the questions that fit the answers so far */
   update() {
-    const tee = this.querySelector('[name^="hx-return-tee"]:checked');
-    const why = this.querySelector('[name^="hx-return-why"]:checked')?.value;
-    let sizes = null;
+    const tee = this.picked('hx-tee');
+    const why = this.picked('hx-why')?.value;
+    this.field('want').hidden = why !== 'damaged';
+    const exchange = why === 'size' || (why === 'damaged' && this.picked('hx-want')?.value === 'exchange');
     for (const box of $$('[data-hx-sizes-for]', this)) {
-      box.hidden = why !== 'size' || box.dataset.hxSizesFor !== tee?.value;
-      if (!box.hidden) sizes = box;
+      box.hidden = !exchange || box.dataset.hxSizesFor !== tee?.value;
+      const own = box.querySelector('[data-hx-own]');
+      if (own) {
+        own.hidden = why === 'size';
+        if (own.hidden) own.querySelector('input').checked = false;
+      }
+      const none = box.querySelector('.hx-return__none');
+      none.hidden = Boolean(box.querySelector('label:not([hidden])'));
+      none.textContent = why === 'damaged'
+        ? 'This tee is sold out now. Please choose a refund.'
+        : 'No other size is in stock now. Send the request and we will help you.';
     }
-    const size = sizes?.querySelector('input:checked')?.value;
-    const ready = tee && (why === 'damaged' || (why === 'size' && (size || !sizes.querySelector('input'))));
+    this.querySelector('#hx-return-reason').placeholder = why === 'size'
+      ? 'For example: it is tight at the chest'
+      : 'What is wrong with the tee?';
+    this.paint();
+  }
 
-    const note = this.querySelector('.hx-notify__send p');
-    const text = why === 'damaged'
-      ? 'In WhatsApp, add a clear photo or short video of the damage. The tee must be unused and unwashed, with its tags.'
-      : 'The tee must be unused and unwashed, with its tags.';
-    if (note.textContent !== text) note.textContent = text;
+  paint() {
+    const { steps } = this;
+    const at = steps.indexOf(this.step);
+    const bar = this.querySelector('.hx-return__steps');
+    bar.hidden = steps.length === 1;
+    bar.querySelector('p').textContent = `Step ${at + 1} of ${steps.length}`;
+    $$('i', bar).forEach((dot, index) => dot.classList.toggle('is-on', index <= at));
+    this.back.hidden = at === 0;
+    this.next.textContent = at === steps.length - 1 && this.picked('hx-why') ? 'Submit request' : 'Next';
+  }
 
-    const link = this.querySelector('.hx-notify__send a');
-    link.removeAttribute('aria-disabled');
-    if (!ready) {
-      link.setAttribute('aria-disabled', 'true');
-      link.removeAttribute('href');
+  show(step) {
+    this.step = step;
+    for (const part of $$('[data-hx-step]', this)) part.hidden = part.dataset.hxStep !== step;
+    this.paint();
+    this.querySelector(`[data-hx-step="${step}"] h2`)?.focus({ preventScroll: true });
+    this.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
+  }
+
+  check() {
+    const wrong = [];
+    const need = (name, good, text) => {
+      if (this.fail(name, good ? '' : text)) wrong.push(name);
+    };
+    if (this.step === 'details') {
+      const why = this.picked('hx-why')?.value;
+      need('tee', this.picked('hx-tee'), 'Please choose the tee.');
+      need('why', why, 'Please choose the problem.');
+      if (why === 'damaged') need('want', this.picked('hx-want'), 'Please choose refund or exchange.');
+      const box = this.querySelector('[data-hx-sizes-for]:not([hidden])');
+      if (box) {
+        const any = box.querySelector('label:not([hidden])');
+        need('size', any ? box.querySelector('input:checked') : why === 'size', any ? 'Please choose a size.' : 'Please choose a refund above.');
+      }
+      need('reason', this.querySelector('#hx-return-reason').value.trim().length > 4, 'Please tell us what is wrong in a few words.');
+      const email = this.querySelector('#hx-return-email');
+      need('email', email.value.trim() && email.checkValidity(), 'Please enter your email address.');
+    }
+    if (this.step === 'photos') need('photos', this.files.photos.length, 'Please add at least one photo.');
+    if (this.step === 'video') need('video', this.files.video.length, 'Please add a video.');
+    if (!wrong.length) return true;
+    const first = this.field(wrong[0]);
+    first.querySelector('label:not([hidden]) input, textarea, input')?.focus({ preventScroll: true });
+    first.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' });
+    return false;
+  }
+
+  forward() {
+    if (!this.check()) return;
+    const next = this.steps[this.steps.indexOf(this.step) + 1];
+    if (next) this.show(next);
+    else this.send();
+  }
+
+  async add(input) {
+    const kind = input.accept.startsWith('image') ? 'photos' : 'video';
+    const list = this.files[kind];
+    const chosen = [...input.files];
+    input.value = '';
+    let problem = '';
+    for (const file of chosen) {
+      if (!file.type.startsWith(kind === 'video' ? 'video/' : 'image/')) {
+        problem = kind === 'video' ? 'Please choose a video.' : 'Please choose photos only.';
+      } else if (list.length >= (kind === 'video' ? 1 : MAX_PHOTOS)) {
+        problem = `You can add up to ${MAX_PHOTOS} photos.`;
+      } else {
+        const ready = kind === 'photos' ? await this.shrink(file) : file;
+        if (ready.size > MAX_FILE) {
+          problem = `This ${kind === 'video' ? 'video' : 'photo'} is ${Math.ceil(ready.size / 1048576)} MB. The largest size is 19 MB. ${kind === 'video' ? 'Please record a shorter one.' : ''}`;
+        } else {
+          const entry = { file: ready };
+          list.push(entry);
+          this.preview(entry, kind, input.parentElement);
+        }
+      }
+    }
+    this.fail(kind, problem);
+  }
+
+  /* Phone photos are much larger than needed. This also leaves out the place where the photo was taken */
+  async shrink(file) {
+    try {
+      const picture = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      const scale = Math.min(1, 2000 / Math.max(picture.width, picture.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(picture.width * scale);
+      canvas.height = Math.round(picture.height * scale);
+      canvas.getContext('2d').drawImage(picture, 0, 0, canvas.width, canvas.height);
+      picture.close();
+      const blob = await new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.86));
+      return blob ? new File([blob], 'photo.jpg', { type: 'image/jpeg' }) : file;
+    } catch {
+      return file;
+    }
+  }
+
+  preview(entry, kind, adder) {
+    const list = this.files[kind];
+    const tile = document.createElement('div');
+    tile.className = 'hx-return__file';
+    const view = document.createElement(kind === 'video' ? 'video' : 'img');
+    const url = URL.createObjectURL(entry.file);
+    view.src = kind === 'video' ? `${url}#t=0.1` : url;
+    if (kind === 'video') Object.assign(view, { controls: true, muted: true, playsInline: true, preload: 'metadata' });
+    else view.alt = 'Your photo';
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.setAttribute('aria-label', kind === 'video' ? 'Remove the video' : 'Remove this photo');
+    remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+    const full = () => { adder.hidden = list.length >= (kind === 'video' ? 1 : MAX_PHOTOS); };
+    remove.addEventListener('click', () => {
+      list.splice(list.indexOf(entry), 1);
+      URL.revokeObjectURL(url);
+      tile.remove();
+      full();
+      adder.querySelector('input').focus();
+    });
+    tile.append(view, remove);
+    adder.before(tile);
+    full();
+  }
+
+  /* A bag without cookies: Shopify stores the file, and the shopper's own bag stays as it is */
+  async upload(entry) {
+    if (entry.url) return;
+    const data = new FormData();
+    data.append('id', this.dataset.carrier);
+    data.append('quantity', '1');
+    data.append('properties[_file]', entry.file);
+    const answer = await fetch(`${window.Shopify?.routes?.root ?? '/'}cart/add.js`, { method: 'POST', body: data, credentials: 'omit' });
+    const url = answer.ok && (await answer.json()).properties?._file;
+    if (!/^https:/.test(url)) throw new Error('upload');
+    entry.url = url;
+  }
+
+  async send() {
+    if (this.busy) return;
+    this.busy = true;
+    const fail = this.querySelector('.hx-return__fail');
+    fail.textContent = '';
+    const damaged = this.steps.length > 1;
+    const all = damaged ? [...this.files.photos, ...this.files.video] : [];
+    this.next.setAttribute('aria-busy', 'true');
+    const wait = this.querySelector('.hx-return__wait');
+    for (const part of $$('[data-hx-step], .hx-return__go', this)) part.inert = true;
+    const free = () => {
+      for (const part of $$('[data-hx-step], .hx-return__go', this)) part.inert = false;
+      wait.textContent = '';
+      this.busy = false;
+      this.next.removeAttribute('aria-busy');
+    };
+    try {
+      for (const [index, entry] of all.entries()) {
+        wait.textContent = `Uploading file ${index + 1} of ${all.length}. Please keep this page open.`;
+        await this.upload(entry);
+      }
+    } catch {
+      free();
+      fail.textContent = 'The upload did not finish. Please check your internet and tap Submit request again.';
       return;
     }
-    const { shop, order, number } = this.dataset;
-    const lines = [
-      `Hi ${shop}, ${why === 'damaged' ? 'my tee is damaged and I want to return it.' : 'I want to exchange my tee for another size.'}`,
-      `Order: ${order}`,
-      `Tee: ${tee.dataset.tee}`,
-      tee.dataset.size && `Size I have: ${tee.dataset.size}`,
-      why === 'size' && `Size I want: ${size || 'please help me choose'}`,
-      why === 'damaged' && 'I will send photos of the damage here.',
-    ];
-    link.href = `https://wa.me/${number}?text=${encodeURIComponent(lines.filter(Boolean).join('\n'))}`;
+    wait.textContent = 'Sending your request.';
+    const tee = this.picked('hx-tee').dataset;
+    const exchange = !damaged || this.picked('hx-want').value === 'exchange';
+    const size = this.querySelector('[data-hx-sizes-for]:not([hidden]) input:checked')?.value;
+    this.querySelector('[name="contact[body]"]').value = [
+      `RETURN REQUEST, order ${this.dataset.order}`,
+      `Tee: ${tee.tee}${tee.size ? ` (${tee.size})` : ''}`,
+      `Problem: ${damaged ? 'Damaged' : 'Wrong size'}`,
+      `Customer wants: ${exchange ? 'Exchange' : 'Refund'}`,
+      exchange && `New size: ${size ?? 'none in stock, please help'}`,
+      `Details: ${this.querySelector('#hx-return-reason').value.trim()}`,
+      ...(damaged ? this.files.photos.map((entry, index) => `Photo ${index + 1}: ${entry.url}`) : []),
+      ...(damaged ? this.files.video.map((entry) => `Video: ${entry.url}`) : []),
+    ].filter(Boolean).join('\n');
+    this.ready = true;
+    this.form.requestSubmit();
+    /* The spam check can stop the form. Let the shopper try again */
+    setTimeout(free, 15000);
   }
 }
 

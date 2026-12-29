@@ -1,0 +1,33 @@
+{%- doc -%}
+  Prints "yes" while an order can still be returned.
+  Themes do not get the delivery date. Returns are open for 5 days after delivery, so this says yes until 14 days
+  after dispatch: up to a week on the way, 5 days to ask, and 2 spare days. The store checks the real date.
+
+  @param {object} order - The customer's order.
+
+  @example
+  {% capture can_return %}{% render 'hx-can-return', order: order %}{% endcapture %}
+{%- enddoc -%}
+{%- liquid
+  assign order_tags = order.tags | join: '|' | downcase | prepend: '|'
+  assign sent = false
+  if order.fulfillment_status == 'fulfilled' or order.fulfillment_status == 'complete'
+    assign sent = true
+  endif
+  if order.cancelled or order_tags contains '|returned' or order_tags contains '|rto'
+    assign sent = false
+  endif
+  if sent
+    assign sent_at = order.created_at
+    for item in order.line_items
+      if item.fulfillment.created_at != blank
+        assign sent_at = item.fulfillment.created_at
+      endif
+    endfor
+    assign sent_at = sent_at | date: '%s' | plus: 0
+    assign sent_days = 'now' | date: '%s' | minus: sent_at | divided_by: 86400
+    if sent_days >= 1 and sent_days <= 14
+      echo 'yes'
+    endif
+  endif
+-%}
