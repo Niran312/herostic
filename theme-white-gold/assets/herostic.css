@@ -1237,12 +1237,13 @@ body:has(.hx-login) .hx-foot a.hx-foot__wa { background: none; color: var(--hx-i
 }
 [data-hx-shop], #hx-shop { scroll-margin-top: var(--header-height, 60px); }
 @media (max-width: 1099px) { :root { --hx-perks: 70px; } }
+@media (max-width: 900px) { :root { --hx-perks: 90px; } }
 @media (max-width: 749px) {
-  :root { --hx-perks: 46px; }
+  :root { --hx-perks: 60px; }
   .hx-has-tabbar { --hx-bar: calc(62px + env(safe-area-inset-bottom)); }
   .hx-ban--full .hx-slide { height: max(var(--hx-fold), 80vw); }
 }
-@media (max-width: 340px) { :root { --hx-perks: 58px; } }
+@media (max-width: 340px) { :root { --hx-perks: 70px; } }
 @media (max-width: 350px) {
   .hx-strip, .hx-strip.is-open { flex-basis: 34px; }
   .hx-strip__text { padding: 0.75rem 0.6rem; }

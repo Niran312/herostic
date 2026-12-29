@@ -82,16 +82,16 @@
           "type": "perk",
           "settings": {
             "icon": "card",
-            "title": "Free delivery if you prepay",
-            "short": ""
+            "title": "Free shipping available in PREPAID ORDERS",
+            "short": "Free shipping in PREPAID ORDERS"
           }
         },
         "size": {
           "type": "perk",
           "settings": {
             "icon": "shield",
-            "title": "5-day return if damaged or wrong size",
-            "short": "5-day return or exchange"
+            "title": "5 days Easy returns & Exchange",
+            "short": ""
           }
         }
       },
