@@ -183,6 +183,8 @@ body,
   object-position: 50% 18%;
 }
 .hx-card__back { opacity: 0; transition: opacity var(--hx-mid); }
+/* The back photo shows on hover only, so phones do not download it */
+@media (hover: none) { .hx-card__back { display: none; } }
 .hx-tag {
   position: absolute;
   z-index: 2;

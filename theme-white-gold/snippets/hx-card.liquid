@@ -4,6 +4,7 @@
   @param {object} product - The product to show
   @param {string} [sizes] - The sizes attribute for the photo
   @param {string} [heading] - Heading tag for the title. Defaults to h3
+  @param {boolean} [first] - Loads the front photo right away. Use for cards at the top of the page
 
   @example
   {% render 'hx-card', product: product %}
@@ -12,6 +13,12 @@
 {% liquid
   assign sizes = sizes | default: '(min-width: 1100px) 25vw, (min-width: 750px) 33vw, 50vw'
   assign heading = heading | default: 'h3'
+  assign loading = 'lazy'
+  assign priority = 'auto'
+  if first
+    assign loading = 'eager'
+    assign priority = 'high'
+  endif
   assign variant = product.selected_or_first_available_variant
   assign front = product.featured_image
 
@@ -78,7 +85,12 @@
       {{
         front
         | image_url: width: 1000
-        | image_tag: loading: 'lazy', widths: '240, 360, 480, 640, 800, 1000', sizes: sizes, alt: front.alt
+        | image_tag:
+          loading: loading,
+          fetchpriority: priority,
+          widths: '240, 360, 480, 640, 800, 1000',
+          sizes: sizes,
+          alt: front.alt
       }}
       {% if back and back.id != front.id %}
         {{

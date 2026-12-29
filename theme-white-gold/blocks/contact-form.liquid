@@ -72,7 +72,8 @@
         autocomplete="name"
         name="contact[name]"
         value="{% if form.name %}{{ form.name }}{% elsif customer %}{{ customer.name }}{% endif %}"
-        placeholder="{{ 'blocks.contact_form.name' | t }}"
+        placeholder="{{ 'blocks.contact_form.name' | t }} *"
+        required
       >
 
       <label
@@ -91,12 +92,12 @@
         spellcheck="false"
         autocapitalize="off"
         value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}"
-        aria-required="true"
+        required
         {% if form.errors contains 'email' and form.id == form_id %}
           aria-invalid="true"
           aria-describedby="ContactForm-email-error"
         {% endif %}
-        placeholder="{{ 'blocks.contact_form.email' | t }}"
+        placeholder="{{ 'blocks.contact_form.email' | t }} *"
       >
     </div>
 
@@ -128,7 +129,8 @@
       id="ContactForm-body"
       class="contact-form__input contact-form__input--textarea"
       name="contact[body]"
-      placeholder="{{ 'blocks.contact_form.comment' | t }}"
+      placeholder="{{ 'blocks.contact_form.comment' | t }} *"
+      required
     >
       {{- form.body -}}
     </textarea>

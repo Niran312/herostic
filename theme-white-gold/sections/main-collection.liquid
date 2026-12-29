@@ -56,7 +56,13 @@
           >
             {% # theme-check-disable %}
             {% if settings.hx_cards and product != blank %}
-              {% render 'hx-card', product: product %}
+              {% liquid
+                assign first = false
+                if forloop.index < 3 and paginate.current_page == 1
+                  assign first = true
+                endif
+              %}
+              {% render 'hx-card', product: product, first: first %}
             {% else %}
               {% content_for 'block', type: '_product-card', id: 'product-card', closest.product: product %}
             {% endif %}
