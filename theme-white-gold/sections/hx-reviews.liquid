@@ -1,17 +1,28 @@
 {% comment %}
   Section contract.
-  Latest customer reviews, read from the store data that Judge.me saves (shop.metafields.judgeme.reviews_grid).
-  New reviews appear by themselves. Shoppers see nothing here until there is a review.
+  Latest reviews of the store itself, read from the store data that Judge.me saves (shop.metafields.judgeme.reviews_grid).
+  Reviews of a single tee are left out: they show on that tee's own page.
+  New store reviews appear by themselves. Shoppers see nothing here until there is one.
   @example
   <!-- Last section in templates/index.json -->
 {% endcomment %}
 
 {% liquid
   # reviews_grid is the list Judge.me keeps up to date. Its older all_reviews_* data can miss recent reviews.
-  assign judgeme = shop.metafields.judgeme.reviews_grid.value
-  assign rating = judgeme.average_rating | times: 1.0
-  assign count = judgeme.all_reviews.total_count | plus: 0
-  assign reviews = judgeme.all_reviews.reviews
+  assign store = shop.metafields.judgeme.reviews_grid.value.store_reviews
+  assign reviews = store.reviews
+  assign count = store.total_count | plus: 0
+
+  # The average of the list, or Judge.me's own figure once there are more reviews than the list holds.
+  assign total = 0
+  for review in reviews
+    assign total = total | plus: review.rating
+  endfor
+  if count > reviews.size
+    assign rating = shop.metafields.judgeme.shop_reviews_rating.value | times: 1.0
+  elsif reviews.size > 0
+    assign rating = total | times: 1.0 | divided_by: reviews.size
+  endif
 %}
 
 {% if reviews.size > 0 %}
@@ -27,9 +38,9 @@
         {% endif %}
       </div>
       <ul
-        class="hx-rail hx-reviews__list"
+        class="hx-rail hx-reviews__list{% if reviews.size < 3 %} hx-reviews__list--few{% endif %}"
         tabindex="0"
-        aria-label="Customer reviews"
+        aria-label="Reviews of Herostic"
       >
         {% for review in reviews limit: section.settings.limit %}
           {% liquid
@@ -37,11 +48,6 @@
             assign author = review.reviewer_name | strip
             assign title = review.title | strip_html | strip
             assign body = review.body | strip_html | strip
-            assign reviewed = null
-            if review.product_url contains '/products/'
-              assign handle = review.product_url | split: '/products/' | last | split: '?' | first
-              assign reviewed = all_products[handle]
-            endif
           %}
           <li class="hx-review">
             <p class="hx-review__stars">
@@ -59,17 +65,6 @@
               <blockquote class="hx-review__body">{{ body | truncatewords: 45 | escape }}</blockquote>
             {% endif %}
             <p class="hx-review__author">{{ author | escape }}</p>
-            {% if reviewed.id %}
-              <a
-                class="hx-review__product"
-                href="{{ reviewed.url }}"
-              >
-                {% if reviewed.featured_image %}
-                  {{ reviewed.featured_image | image_url: width: 168 | image_tag: loading: 'lazy', widths: '56, 112, 168', sizes: '56px', alt: '' }}
-                {% endif %}
-                <span>{% render 'hx-name', name: reviewed.title %}</span>
-              </a>
-            {% endif %}
           </li>
         {% endfor %}
       </ul>
@@ -77,7 +72,7 @@
   </div>
 {% elsif request.design_mode %}
   <div class="hx color-{{ section.settings.color_scheme }}">
-    <p class="hx-wrap hx-sec hx-muted">Your Judge.me reviews will show here. Shoppers won't see this section until you have one.</p>
+    <p class="hx-wrap hx-sec hx-muted">Reviews of your store will show here. Shoppers won't see this section until you have one.</p>
   </div>
 {% endif %}
 
@@ -111,6 +106,10 @@
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  .hx-reviews__list--few {
+    grid-auto-columns: calc((100% - var(--hx-gap)) / 2);
   }
 
   .hx-review {
@@ -157,30 +156,6 @@
     color: var(--hx-grey);
   }
 
-  .hx-review__product {
-    display: flex;
-    gap: 0.75rem;
-    align-items: center;
-    margin-block-start: auto;
-    padding-block-start: 0.75rem;
-    border-block-start: 1px solid var(--hx-line);
-    color: var(--hx-ink);
-    text-decoration: none;
-  }
-
-  .hx-review__product:hover span {
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-  }
-
-  .hx-review__product img {
-    flex: none;
-    width: 56px;
-    height: 56px;
-    border-radius: var(--hx-radius);
-    object-fit: cover;
-  }
-
   @media (max-width: 900px) {
     .hx-reviews {
       grid-template-columns: minmax(0, 1fr);
@@ -205,7 +180,7 @@
 {
   "name": "Herostic reviews",
   "settings": [
-    { "type": "paragraph", "content": "Shows your newest Judge.me reviews. New reviews appear by themselves." },
+    { "type": "paragraph", "content": "Shows your newest Judge.me reviews of the store. Reviews of a single product show only on that product's page." },
     { "type": "text", "id": "heading", "label": "Heading", "default": "What customers say" },
     { "type": "checkbox", "id": "show_average", "label": "Show the average rating", "default": true },
     { "type": "range", "id": "limit", "label": "Most reviews to show", "min": 2, "max": 9, "step": 1, "default": 6 },

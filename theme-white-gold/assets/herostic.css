@@ -1569,7 +1569,7 @@ slideshow-container:has(slideshow-slide[aria-hidden='false'] :is(video, iframe, 
 /* Reviews on the home page */
 [class*='page-width-'] .hx-reviews__average b { font-size: 2.25rem; }
 .hx-review .hx-review__stars { font-size: 1.0625rem; }
-.hx-review :is(.hx-review__author, .hx-review__product) { font-size: 0.875rem; }
+.hx-review .hx-review__author { font-size: 0.875rem; }
 
 /* Phone menu, search box and filters */
 .menu-drawer .menu-drawer__menu-item--mainlist { color: var(--hx-ink); font-size: 1.125rem; font-weight: 500; }
