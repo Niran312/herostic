@@ -381,5 +381,13 @@
       "default_title": "Default Title",
       "sticky_add_to_cart": "Quick add to bag bar"
     }
+  },
+  "shopify": {
+    "checkout": {
+      "payment": {
+        "offsite_gateway_redirect_hint": "Prepaid offer: flat ₹50 off. Tap Pay now and ₹50 is taken off your total on the Razorpay page.",
+        "offsite_gateway_redirect_hint_no_button_label": "Prepaid offer: flat ₹50 off. ₹50 is taken off your total on the Razorpay page."
+      }
+    }
   }
 }
