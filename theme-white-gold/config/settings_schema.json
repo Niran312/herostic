@@ -101,12 +101,18 @@
         "type": "text",
         "id": "hx_payment",
         "label": "Payment message",
-        "info": "Shown on product pages and in the cart. Only promise what checkout really charges."
+        "info": "Shown on product pages. Only promise what checkout really charges."
       },
       {
         "type": "text",
         "id": "hx_payment_note",
         "label": "Payment message, small line"
+      },
+      {
+        "type": "number",
+        "id": "hx_pay_save",
+        "label": "Rupees off when paying online",
+        "info": "Shows the Pay online / Cash on Delivery choice in the bag. Must match the amount in the Scala Discounts app. Leave empty to hide the choice."
       },
       {
         "type": "text",

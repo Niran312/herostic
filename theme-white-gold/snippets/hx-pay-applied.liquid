@@ -1,0 +1,18 @@
+{%- doc -%}
+  The Pay online money that is already taken off the bag, in paise, or 0. After a customer comes back from an
+  online checkout, Shopify still counts it in the bag total.
+
+  @example
+  {% capture applied %}{% render 'hx-pay-applied' %}{% endcapture %}
+{%- enddoc -%}
+
+{%- liquid
+  assign pay_save = settings.hx_pay_save | default: 0 | times: 100
+  assign applied = 0
+  for discount in cart.cart_level_discount_applications
+    if discount.type != 'discount_code' and discount.value_type == 'fixed_amount' and discount.total_allocated_amount == pay_save
+      assign applied = pay_save
+    endif
+  endfor
+  echo applied
+-%}

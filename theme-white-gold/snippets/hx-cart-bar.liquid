@@ -6,11 +6,26 @@
   {% render 'hx-cart-bar' %}
 {% enddoc %}
 
+{% capture pay_applied %}{% render 'hx-pay-applied' %}{% endcapture %}
+{% liquid
+  assign pay_save = settings.hx_pay_save | default: 0 | times: 100
+  assign pay_applied = pay_applied | strip | plus: 0
+  assign full_price = cart.total_price | plus: pay_applied
+  if pay_save >= full_price
+    assign pay_save = 0
+  endif
+%}
+
 {% unless cart.empty? %}
   <div class="hx-cart-bar">
     <p role="status">
       <small>Total</small>
-      <b>{{ cart.total_price | money_without_trailing_zeros | replace: 'Rs. ', '₹' }}</b>
+      {% if pay_save > 0 %}
+        <b data-hx-paying="online">{{ full_price | minus: pay_save | money_without_trailing_zeros | replace: 'Rs. ', '₹' }}</b>
+        <b data-hx-paying="cod">{{ full_price | money_without_trailing_zeros | replace: 'Rs. ', '₹' }}</b>
+      {% else %}
+        <b>{{ full_price | money_without_trailing_zeros | replace: 'Rs. ', '₹' }}</b>
+      {% endif %}
     </p>
     <button
       type="submit"

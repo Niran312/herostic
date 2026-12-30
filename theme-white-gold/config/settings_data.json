@@ -88,7 +88,7 @@
       },
       "15188581332139481108": {
         "type": "shopify://apps/scala-discounts/blocks/cartButton/24748891-1ee0-454d-bfde-d80e65983c18",
-        "disabled": false,
+        "disabled": true,
         "settings": {
           "textSelector": "Proceed to checkout",
           "textSelector2": "Check out, checkout, check-out",
@@ -384,7 +384,8 @@
     "hx_offer": "Buy 2, get 10% off",
     "hx_offer_nudge": "Add 1 more tee to get 10% off",
     "hx_payment": "Flat ₹50 off when you pay online",
-    "hx_payment_note": "Tap “Pay online & save ₹50” in your bag",
+    "hx_payment_note": "Choose “Pay online” in your bag",
+    "hx_pay_save": 50,
     "hx_chart_photos": "Untitled.png\nWhatsApp_Image_2026-08-21_at_5.03.41_PM.jpg\nWhatsApp_Image_2026-07-12_at_9.38.16_PM.jpg",
     "hx_choose_size": true,
     "hx_phone": "+91 9042006900",

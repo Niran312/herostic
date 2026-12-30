@@ -1279,6 +1279,35 @@ document.addEventListener('click', (event) => {
   }
 });
 
+/*
+ * Pay online or Cash on Delivery, chosen in the bag. Shopify's checkout cannot give a discount by payment method,
+ * so Check out sends the choice with the bag. The Scala Discounts app reads it: 1 takes the money off and leaves
+ * only online payment at checkout, 0 is the normal checkout.
+ */
+const PAY_KEY = 'herostic-pay';
+let pay = 'online';
+try {
+  if (sessionStorage.getItem(PAY_KEY) === 'cod') pay = 'cod';
+} catch {}
+const paintPay = () => {
+  document.documentElement.dataset.hxPay = pay;
+  for (const option of $$('input[data-hx-pay]')) option.checked = option.value === pay;
+};
+document.addEventListener('change', (event) => {
+  if (!(event.target instanceof HTMLInputElement) || !('hxPay' in event.target.dataset)) return;
+  pay = event.target.value === 'cod' ? 'cod' : 'online';
+  try {
+    sessionStorage.setItem(PAY_KEY, pay);
+  } catch {}
+  paintPay();
+});
+document.addEventListener('formdata', (event) => {
+  if (!(event.target instanceof HTMLFormElement) || event.target.id !== 'cart-form') return;
+  const online = pay === 'online' && document.querySelector('input[data-hx-pay]');
+  event.formData.set('attributes[_scaladiscount]', online ? '1' : '0');
+});
+paintPay();
+
 /* Cards can arrive later through filters and infinite scroll */
 let queued = false;
 new MutationObserver((records) => {
@@ -1287,6 +1316,7 @@ new MutationObserver((records) => {
   requestAnimationFrame(() => {
     queued = false;
     paintHearts();
+    paintPay();
   });
 }).observe(document.body, { childList: true, subtree: true });
 addEventListener('storage', (event) => event.key === KEY && paintHearts());

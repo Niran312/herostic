@@ -5,10 +5,22 @@
   @param {string} [section_id] - The section ID for cart discount component.
 {%- enddoc -%}
 
+{% capture pay_applied %}{% render 'hx-pay-applied' %}{% endcapture %}
+{% liquid
+  # What paying online takes off. Must match the Scala Discounts app, which gives the real discount at checkout
+  assign pay_save = settings.hx_pay_save | default: 0 | times: 100
+  assign pay_applied = pay_applied | strip | plus: 0
+  assign full_price = cart.total_price | plus: pay_applied
+  if pay_save >= full_price
+    assign pay_save = 0
+  endif
+  assign online_price = full_price | minus: pay_save
+%}
+
 <div class="cart-totals">
   {% # We need to keep this node in place to allow morphing to work properly # %}
   <div class="cart-totals__original-container cart-primary-typography">
-    {%- if cart.cart_level_discount_applications.size > 0 -%}
+    {%- if cart.cart_level_discount_applications.size > 0 or pay_save > 0 -%}
       <span class="cart-totals__item cart-totals__original">
         <span class="cart-totals__original-label">{{ 'content.cart_subtotal' | t }}</span>
         <span
@@ -24,6 +36,9 @@
         aria-label="{{ 'content.discounts' | t }}"
       >
         {%- for discount in cart.cart_level_discount_applications -%}
+          {%- if pay_applied > 0 and discount.type != 'discount_code' and discount.value_type == 'fixed_amount' and discount.total_allocated_amount == pay_applied -%}
+            {%- continue -%}
+          {%- endif -%}
           <li class="cart-discounts__item">
             <span class="cart-discounts__label">
               {{- 'icon-discount.svg' | inline_asset_content -}}
@@ -34,6 +49,20 @@
             </span>
           </li>
         {%- endfor -%}
+        {%- if pay_save > 0 -%}
+          <li
+            class="cart-discounts__item"
+            data-hx-paying="online"
+          >
+            <span class="cart-discounts__label">
+              {{- 'icon-discount.svg' | inline_asset_content -}}
+              Paying online
+            </span>
+            <span class="cart-discounts__value cart-secondary-typography"
+              >-{{ pay_save | money_without_trailing_zeros | replace: 'Rs. ', '₹' -}}
+            </span>
+          </li>
+        {%- endif -%}
       </ul>
     {%- endif -%}
   </div>
@@ -221,9 +250,9 @@
 
   {%- liquid
     if settings.currency_code_enabled_cart_total
-      assign total_price = cart.total_price | money_with_currency | replace: 'Rs. ', '₹'
+      assign total_price = full_price | money_with_currency | replace: 'Rs. ', '₹'
     else
-      assign total_price = cart.total_price | money_without_trailing_zeros | replace: 'Rs. ', '₹'
+      assign total_price = full_price | money_without_trailing_zeros | replace: 'Rs. ', '₹'
     endif
   -%}
 
@@ -240,9 +269,20 @@
         {% comment %} Used by payment_terms web component {% endcomment %}
         data-testid="cart-total-value"
         data-cart-subtotal
+        {% if pay_save > 0 %}
+          data-hx-paying="cod"
+        {% endif %}
       >
         {{ total_price }}
       </text-component>
+      {% if pay_save > 0 %}
+        <span
+          class="cart-totals__total-value cart-secondary-typography"
+          data-hx-paying="online"
+        >
+          {{- online_price | money_without_trailing_zeros | replace: 'Rs. ', '₹' -}}
+        </span>
+      {% endif %}
     </span>
     {% if settings.show_installments %}
       <span class="cart-totals__item cart-totals__installments">
@@ -253,7 +293,7 @@
     {% endif %}
     {% liquid
       # Old prices minus today's prices, plus every discount in the bag
-      assign saved = cart.total_discount
+      assign saved = cart.total_discount | minus: pay_applied
       for item in cart.items
         if item.variant.compare_at_price > item.original_price
           assign item_saved = item.variant.compare_at_price | minus: item.original_price | times: item.quantity
@@ -262,8 +302,21 @@
       endfor
     %}
     {% if saved > 0 %}
-      <p class="hx-cart-saved">
+      <p
+        class="hx-cart-saved"
+        {% if pay_save > 0 %}
+          data-hx-paying="cod"
+        {% endif %}
+      >
         You save {{ saved | money_without_trailing_zeros | replace: 'Rs. ', '₹' }} on this order
+      </p>
+    {% endif %}
+    {% if pay_save > 0 %}
+      <p
+        class="hx-cart-saved"
+        data-hx-paying="online"
+      >
+        You save {{ saved | plus: pay_save | money_without_trailing_zeros | replace: 'Rs. ', '₹' }} on this order
       </p>
     {% endif %}
     <p class="hx-cart-note">Any delivery charge is shown at checkout.</p>
@@ -277,19 +330,43 @@
     <a href="{{ routes.all_products_collection_url }}">Add a tee</a>
   </p>
 {% endif %}
+{% if pay_save > 0 %}
+  <fieldset class="hx-pay">
+    <legend>How will you pay?</legend>
+    <label>
+      <input
+        type="radio"
+        name="hx-pay-{{ section_id }}"
+        value="online"
+        data-hx-pay
+        checked
+      >
+      <span>
+        <b>Pay online</b>
+        <small>UPI, card or net banking. <em>{{ pay_save | money_without_trailing_zeros | replace: 'Rs. ', '₹' }} off</em></small>
+      </span>
+      <b>{{ online_price | money_without_trailing_zeros | replace: 'Rs. ', '₹' }}</b>
+    </label>
+    <label>
+      <input
+        type="radio"
+        name="hx-pay-{{ section_id }}"
+        value="cod"
+        data-hx-pay
+      >
+      <span>
+        <b>Cash on Delivery</b>
+        <small>Pay when your order arrives</small>
+      </span>
+      <b>{{ full_price | money_without_trailing_zeros | replace: 'Rs. ', '₹' }}</b>
+    </label>
+  </fieldset>
+{% endif %}
+
 {% if cart.item_count > 0 %}
   <ul class="hx-cart-facts">
     {% if settings.hx_cart_delivery != blank %}
       <li>{% render 'hx-icon', name: 'truck' %}<b>{{ settings.hx_cart_delivery | escape }}</b></li>
-    {% endif %}
-    {% if settings.hx_payment != blank %}
-      <li>
-        {% render 'hx-icon', name: 'card' %}
-        <b>
-          {{ settings.hx_payment | escape }}
-          {% if settings.hx_payment_note != blank %}<small>{{ settings.hx_payment_note | escape }}</small>{% endif %}
-        </b>
-      </li>
     {% endif %}
   </ul>
 {% endif %}

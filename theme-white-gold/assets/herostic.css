@@ -1635,11 +1635,17 @@ slideshow-container:has(slideshow-slide[aria-hidden='false'] :is(video, iframe, 
   .hx-has-tabbar:has(.cart-page .cart-form) { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
 }
 
-/* Scala Discounts app: the Pay online button in the bag, as wide as Check out */
-scala-cart-button { width: 100%; }
-scala-cart-button::part(actualbutton) { width: 100%; }
-.cart-page__summary scala-cart-button { margin-bottom: -1.25rem; }
-@media (max-width: 749px) { .cart-page__summary scala-cart-button { margin-bottom: 0; } }
+/* Pay online or Cash on Delivery, chosen in the bag. The prices shown follow <html data-hx-pay> */
+html:not([data-hx-pay='cod']) [data-hx-paying='cod'], html[data-hx-pay='cod'] [data-hx-paying='online'] { display: none; }
+.hx-pay { display: grid; gap: 0.5rem; width: 100%; min-width: 0; margin: 0; padding: 0; border: 0; color: var(--hx-ink); }
+.hx-pay legend { margin-bottom: 0.5rem; padding: 0; font-size: 0.9375rem; font-weight: 600; }
+.hx-pay label:has(input) { display: grid; width: 100%; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; padding: 0.7rem 0.9rem; border: 1px solid var(--hx-line); border-radius: var(--hx-radius); font-size: 0.9375rem; line-height: 1.35; cursor: pointer; }
+.hx-pay label:has(:checked) { border-color: var(--hx-ink); box-shadow: inset 0 0 0 1px var(--hx-ink); }
+.hx-pay label:has(:focus-visible) { outline: 2px solid var(--hx-ink); outline-offset: 2px; }
+.hx-pay input { width: 20px; height: 20px; margin: 0; accent-color: #121212; }
+.hx-pay b { font-weight: 600; }
+.hx-pay small { display: block; color: var(--hx-grey); font-size: 0.8125rem; }
+.hx-pay em { color: #14693a; font-style: normal; font-weight: 600; }
 
 /* Judge.me reviews on the product page: black and square, not the app's green */
 :root { --jdgm-primary-color: #121212 !important; --jdgm-star-color: #c08a1e !important; --jdgm-reviewer-name-color: #121212 !important; --jdgm-paginate-color: #121212 !important; }
