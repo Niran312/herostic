@@ -16,6 +16,8 @@
           "type": "_product-media-gallery",
           "static": true,
           "settings": {
+            "hx_strip_1": "Dispatch within *24 hours*",
+            "hx_strip_2": "*5-day* easy return / exchange",
             "media_presentation": "carousel",
             "media_columns": "two",
             "image_gap": 8,

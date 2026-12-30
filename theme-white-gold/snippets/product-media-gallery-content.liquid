@@ -460,6 +460,11 @@
       {% endcapture %}
     {% endif %}
 
+    {% capture photo_strip %}
+      {% render 'hx-photo-strip', first: block_settings.hx_strip_1, second: block_settings.hx_strip_2 %}
+    {% endcapture %}
+    {% assign slideshow_arrows = slideshow_arrows | append: photo_strip | strip %}
+
     {% render 'slideshow',
       ref: 'slideshow',
       class: slideshow_class,

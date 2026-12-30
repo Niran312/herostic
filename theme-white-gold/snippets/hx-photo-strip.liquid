@@ -1,0 +1,23 @@
+{% doc %}
+  Dark strip at the bottom of the product photos. Two short promises take turns.
+  Words between * * are shown in gold.
+
+  @param {string} [first] - first text
+  @param {string} [second] - second text
+
+  @example
+  {% render 'hx-photo-strip', first: 'Dispatch within *24 hours*', second: '*5-day* easy return / exchange' %}
+{% enddoc %}
+
+{% if first != blank or second != blank %}
+  <div class="hx-photo-strip{% if first != blank and second != blank %} hx-photo-strip--turns{% endif %}">
+    {% if first != blank %}
+      {% assign parts = first | escape | split: '*' %}
+      <p>{{ parts[0] }}<b>{{ parts[1] }}</b>{{ parts[2] }}</p>
+    {% endif %}
+    {% if second != blank %}
+      {% assign parts = second | escape | split: '*' %}
+      <p>{{ parts[0] }}<b>{{ parts[1] }}</b>{{ parts[2] }}</p>
+    {% endif %}
+  </div>
+{% endif %}

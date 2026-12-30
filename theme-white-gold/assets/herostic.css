@@ -1387,6 +1387,26 @@ button[aria-busy='true']::after { position: absolute; inset: 0; width: 18px; hei
 .hx-pin__result b { color: var(--hx-ink); }
 .hx-pin__error { margin: 0; padding-top: 0.6rem; color: var(--hx-alert); font-weight: 600; }
 
+/* Strip at the bottom of the product photos: two texts take turns. On phones the dots sit below the photo */
+.hx-photo-strip { position: absolute; z-index: 2; inset: auto 0 0; display: grid; place-items: center; min-height: 36px; padding: 0.4rem 1rem; background: rgb(18 18 18 / 0.78); color: #fff; pointer-events: none; }
+.hx-photo-strip p { margin: 0; color: inherit; font-size: 0.8125rem; font-weight: 600; line-height: 1.4; letter-spacing: 0.06em; text-align: center; text-transform: uppercase; }
+.hx-photo-strip b { color: var(--hx-gold); font-weight: 700; }
+slideshow-container:has(slideshow-slide[aria-hidden='false'] :is(video, iframe, model-viewer)) .hx-photo-strip { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .hx-photo-strip--turns p { grid-area: 1 / 1; animation: hx-strip-turn 7s infinite both; }
+  .hx-photo-strip--turns p + p { animation-delay: -3.5s; }
+}
+@keyframes hx-strip-turn {
+  0% { opacity: 0; transform: translateY(6px); }
+  6%, 44% { opacity: 1; transform: none; }
+  50%, 100% { opacity: 0; transform: translateY(-6px); }
+}
+@media (max-width: 749px) {
+  slideshow-component:has(.hx-photo-strip) .media-gallery__mobile-controls[controls-on-media][pagination-position] { --color-foreground: var(--hx-ink); --color-foreground-rgb: 18 18 18; position: static; min-height: 0; margin-bottom: -1.25rem; mix-blend-mode: normal; }
+  slideshow-component:has(.hx-photo-strip) .media-gallery__mobile-controls .slideshow-controls__dots { padding-block: 0.75rem; }
+  slideshow-component:has(.hx-photo-strip) .media-gallery__mobile-controls .slideshow-controls__dots button::after { box-shadow: none; }
+}
+
 /* Photo viewer on the product page: a clear close button, and on phones the whole photo with small photos below */
 .dialog-zoomed-gallery__dialog .dialog-zoomed-gallery__close-button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: rgb(18 18 18 / 0.72); color: #fff; mix-blend-mode: normal; }
 .dialog-zoomed-gallery__close-button svg { width: 16px; height: 16px; }
