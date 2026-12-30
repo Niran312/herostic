@@ -101,7 +101,7 @@
         "type": "text",
         "id": "hx_payment",
         "label": "Payment message",
-        "info": "Shown on product pages. Only promise what checkout really charges."
+        "info": "Shown on product pages and in the cart. Only promise what checkout really charges."
       },
       {
         "type": "text",

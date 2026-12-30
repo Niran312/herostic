@@ -368,6 +368,15 @@
     {% if settings.hx_cart_delivery != blank %}
       <li>{% render 'hx-icon', name: 'truck' %}<b>{{ settings.hx_cart_delivery | escape }}</b></li>
     {% endif %}
+    {% if pay_save == 0 and settings.hx_payment != blank %}
+      <li>
+        {% render 'hx-icon', name: 'card' %}
+        <b>
+          {{ settings.hx_payment | escape }}
+          {% if settings.hx_payment_note != blank %}<small>{{ settings.hx_payment_note | escape }}</small>{% endif %}
+        </b>
+      </li>
+    {% endif %}
   </ul>
 {% endif %}
 
