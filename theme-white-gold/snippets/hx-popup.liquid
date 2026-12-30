@@ -43,11 +43,9 @@
             >
               Thank you!
             </h2>
+            <p>{{ settings.hx_popup_thanks | default: 'You are on the list.' | escape }}</p>
             {% if settings.hx_popup_code != blank %}
-              <p>Use this code at checkout:</p>
               <p class="hx-popup__code">{{ settings.hx_popup_code | escape }}</p>
-            {% else %}
-              <p>You are on the list. We will tell you about new tees and offers.</p>
             {% endif %}
             <button
               type="button"

@@ -170,9 +170,15 @@
       },
       {
         "type": "text",
+        "id": "hx_popup_thanks",
+        "label": "Message after signing up",
+        "info": "Only say that a code was emailed while the welcome email is on in Shopify Messaging."
+      },
+      {
+        "type": "text",
         "id": "hx_popup_code",
-        "label": "Discount code after signing up",
-        "info": "Leave empty for no code. Create the code in Shopify > Discounts first, or it will not work at checkout."
+        "label": "Discount code under that message",
+        "info": "Leave empty when the code is sent by email."
       },
       {
         "type": "range",
