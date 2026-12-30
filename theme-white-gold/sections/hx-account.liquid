@@ -135,6 +135,19 @@
                     endfor
                   endif
 
+                  # Razorpay takes its prepaid offer off after Shopify has fixed the total, so Shopify only knows the
+                  # full price. The offer began on 30 Dec 2026: older orders paid what the total says
+                  assign paid_note = false
+                  assign ordered_on = order.created_at | date: '%Y%m%d' | plus: 0
+                  if settings.hx_paid_note != blank and ordered_on >= 20261230 and order.cancelled != true
+                    for transaction in order.transactions
+                      assign gateway = transaction.gateway | append: ' ' | append: transaction.gateway_display_name | downcase
+                      if gateway contains 'razorpay' and transaction.status == 'success'
+                        assign paid_note = true
+                      endif
+                    endfor
+                  endif
+
                   if order.cancelled
                     assign status = 'Cancelled'
                   elsif order_tags contains '|rto|' or order_tags contains '|rto delivered'
@@ -236,6 +249,9 @@
                       focusable="false"
                     ><path d="m9 5 7 7-7 7"/></svg>
                   </a>
+                  {% if paid_note %}
+                    <p class="hx-account__paid">{{ settings.hx_paid_note | escape }}</p>
+                  {% endif %}
                   <div class="hx-account__acts">
                     {% if show_track %}
                       <a

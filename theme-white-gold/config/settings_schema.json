@@ -109,6 +109,12 @@
         "label": "Payment message, small line"
       },
       {
+        "type": "text",
+        "id": "hx_paid_note",
+        "label": "Note on online orders in My orders",
+        "info": "For the Razorpay prepaid offer: Shopify shows the total before that offer. Leave empty to hide."
+      },
+      {
         "type": "number",
         "id": "hx_pay_save",
         "label": "Rupees off when paying online",
