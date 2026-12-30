@@ -146,7 +146,7 @@
       {
         "type": "checkbox",
         "id": "hx_popup",
-        "label": "Ask new shoppers for their email and phone",
+        "label": "Ask new shoppers for their email",
         "info": "Shown once on the home, collection and product pages. Not shown to shoppers who are logged in. Hidden while you edit the theme, so check it in the preview.",
         "default": false
       },
@@ -160,7 +160,7 @@
         "type": "text",
         "id": "hx_popup_text",
         "label": "Text",
-        "default": "Leave your details and we will tell you about new tees and offers."
+        "default": "Leave your email and we will tell you about new tees and offers."
       },
       {
         "type": "text",

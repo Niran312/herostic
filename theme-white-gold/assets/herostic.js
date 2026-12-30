@@ -1048,15 +1048,13 @@ class HxNotify extends HTMLElement {
   }
 }
 
-/* Welcome pop-up: asks a new shopper for email and phone. Once closed it stays away for 30 days, once signed up for good */
+/* Welcome pop-up: asks a new shopper for an email address. Once closed it stays away for 30 days, once signed up for good */
 const POPUP_KEY = 'herostic-popup';
 
 class HxPopup extends HTMLElement {
   connectedCallback() {
     this.hidden = false;
-    const form = this.querySelector('form');
-    form.addEventListener('submit', (event) => this.send(event));
-    form.querySelector('[data-phone]')?.addEventListener('input', ({ target }) => target.setCustomValidity(''));
+    this.querySelector('form').addEventListener('submit', (event) => event.submitter?.setAttribute('aria-busy', 'true'));
     const done = this.querySelector('[data-done]');
     if (done) this.remember('done');
     if (done || this.querySelector('[data-error]')) {
@@ -1108,19 +1106,6 @@ class HxPopup extends HTMLElement {
     if (!this.isConnected) return;
     if (this.due) this.remember(String(Date.now()));
     this.querySelector('dialog-component').showDialog();
-  }
-
-  send(event) {
-    const input = this.querySelector('[data-phone]');
-    const phone = input.value.replace(/\D/g, '').replace(/^(?:0|91)(?=\d{10}$)/, '');
-    if (phone && !/^[6-9]\d{9}$/.test(phone)) {
-      event.preventDefault();
-      input.setCustomValidity('Please enter a 10 digit mobile number.');
-      input.reportValidity();
-      return;
-    }
-    this.querySelector('[name="contact[tags]"]').value = phone ? `Website popup, Phone ${phone}` : 'Website popup';
-    event.submitter?.setAttribute('aria-busy', 'true');
   }
 }
 

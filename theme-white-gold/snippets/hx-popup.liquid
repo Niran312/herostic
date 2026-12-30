@@ -1,6 +1,6 @@
 {% doc %}
-  Welcome pop-up that asks a new shopper for email and phone. The texts come from Theme settings > Herostic > Welcome pop-up.
-  Shopify's sign-up form saves the email and the marketing consent. It has no phone field, so the phone is saved as a customer tag.
+  Welcome pop-up that asks a new shopper for an email address. The texts come from Theme settings > Herostic > Welcome pop-up.
+  Shopify saves it as a customer who agreed to marketing emails, with the tag "Website popup".
 
   @example
   {% render 'hx-popup' %}
@@ -93,17 +93,6 @@
             spellcheck="false"
             required
           >
-          <label for="hx-popup-phone">Phone number <small>(optional)</small></label>
-          <div class="hx-popup__phone">
-            <span aria-hidden="true">+91</span>
-            <input
-              type="tel"
-              id="hx-popup-phone"
-              inputmode="tel"
-              autocomplete="tel"
-              data-phone
-            >
-          </div>
           <button
             type="submit"
             class="hx-btn"
@@ -111,7 +100,7 @@
             {{ settings.hx_popup_button | escape }}
           </button>
           <p class="hx-popup__small">
-            By signing up you agree to get offers and updates from {{ shop.name | escape }} by email, WhatsApp or SMS. You can stop at any time.
+            By signing up you agree to get offers and updates from {{ shop.name | escape }} by email. You can unsubscribe at any time.
             {% if shop.privacy_policy.url != blank %}
               <a href="{{ shop.privacy_policy.url }}">Privacy policy</a>
             {% endif %}
