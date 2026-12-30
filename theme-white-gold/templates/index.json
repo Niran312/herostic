@@ -82,8 +82,8 @@
           "type": "perk",
           "settings": {
             "icon": "card",
-            "title": "Free shipping available in PREPAID ORDERS",
-            "short": "Free shipping in PREPAID ORDERS"
+            "title": "Free delivery on all orders",
+            "short": "Free delivery on all orders"
           }
         },
         "size": {
