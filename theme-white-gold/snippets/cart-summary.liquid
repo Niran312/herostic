@@ -323,7 +323,22 @@
   </div>
 </div>
 
-{% if settings.hx_offer != blank and settings.hx_offer_nudge != blank and cart.item_count == 1 %}
+{% liquid
+  # A code cannot be added to the Buy 2 offer, so the message would promise nothing new once a code is used
+  assign used_codes = cart.cart_level_discount_applications | where: 'type', 'discount_code'
+  assign code_used = false
+  if used_codes.size > 0
+    assign code_used = true
+  endif
+  for item in cart.items
+    for allocation in item.line_level_discount_allocations
+      if allocation.discount_application.type == 'discount_code'
+        assign code_used = true
+      endif
+    endfor
+  endfor
+%}
+{% if settings.hx_offer != blank and settings.hx_offer_nudge != blank and cart.item_count == 1 and code_used == false %}
   <p class="hx-cart-nudge">
     {% render 'hx-icon', name: 'tag' %}
     <b>{{ settings.hx_offer_nudge | escape }}</b>
