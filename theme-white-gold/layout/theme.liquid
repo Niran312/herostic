@@ -162,6 +162,13 @@
       {% render 'hx-tabbar' %}
     {% endif %}
 
+    {% if settings.hx_popup and customer == blank and request.design_mode == false %}
+      {% case request.page_type %}
+        {% when 'index', 'product', 'collection' %}
+          {% render 'hx-popup' %}
+      {% endcase %}
+    {% endif %}
+
     {% render 'search-modal' %}
 
     {% if settings.quick_add or settings.mobile_quick_add %}

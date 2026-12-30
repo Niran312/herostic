@@ -1048,6 +1048,82 @@ class HxNotify extends HTMLElement {
   }
 }
 
+/* Welcome pop-up: asks a new shopper for email and phone. Once closed it stays away for 30 days, once signed up for good */
+const POPUP_KEY = 'herostic-popup';
+
+class HxPopup extends HTMLElement {
+  connectedCallback() {
+    this.hidden = false;
+    const form = this.querySelector('form');
+    form.addEventListener('submit', (event) => this.send(event));
+    form.querySelector('[data-phone]')?.addEventListener('input', ({ target }) => target.setCustomValidity(''));
+    const done = this.querySelector('[data-done]');
+    if (done) this.remember('done');
+    if (done || this.querySelector('[data-error]')) {
+      const url = new URL(location.href);
+      for (const key of [...url.searchParams.keys()]) {
+        if (key === 'customer_posted' || key === 'form_type' || key.startsWith('contact[')) url.searchParams.delete(key);
+      }
+      url.hash = '';
+      history.replaceState(history.state, '', url);
+      this.open();
+    } else if (this.due) {
+      this.wait(Number(this.dataset.wait) * 1000);
+    }
+  }
+
+  disconnectedCallback() {
+    clearTimeout(this.timer);
+  }
+
+  get due() {
+    try {
+      const seen = localStorage.getItem(POPUP_KEY);
+      return !seen || (seen !== 'done' && Date.now() - Number(seen) > 30 * 86400000);
+    } catch {
+      return false;
+    }
+  }
+
+  remember(value) {
+    try {
+      localStorage.setItem(POPUP_KEY, value);
+    } catch {
+      /* Not kept for next time */
+    }
+  }
+
+  /* Never opens over another panel, or while the shopper is typing */
+  wait(time) {
+    this.timer = setTimeout(() => {
+      if (!this.due) return;
+      const busy = document.hidden || document.querySelector('dialog[open], html[scroll-lock]') || document.activeElement?.matches('input:not([type="radio"], [type="checkbox"]), textarea, select');
+      if (busy) this.wait(4000);
+      else this.open();
+    }, time);
+  }
+
+  async open() {
+    await customElements.whenDefined('dialog-component');
+    if (!this.isConnected) return;
+    if (this.due) this.remember(String(Date.now()));
+    this.querySelector('dialog-component').showDialog();
+  }
+
+  send(event) {
+    const input = this.querySelector('[data-phone]');
+    const phone = input.value.replace(/\D/g, '').replace(/^(?:0|91)(?=\d{10}$)/, '');
+    if (phone && !/^[6-9]\d{9}$/.test(phone)) {
+      event.preventDefault();
+      input.setCustomValidity('Please enter a 10 digit mobile number.');
+      input.reportValidity();
+      return;
+    }
+    this.querySelector('[name="contact[tags]"]').value = phone ? `Website popup, Phone ${phone}` : 'Website popup';
+    event.submitter?.setAttribute('aria-busy', 'true');
+  }
+}
+
 /* Check delivery: city, date and cash on delivery for a pincode. The last pincode is kept in this browser */
 const PIN_KEY = 'herostic-pincode';
 
@@ -1168,6 +1244,7 @@ for (const [name, type] of [
   ['hx-size-finder', HxSizeFinder],
   ['hx-size-chart', HxSizeChart],
   ['hx-notify', HxNotify],
+  ['hx-popup', HxPopup],
   ['hx-return', HxReturn],
   ['hx-pincode', HxPincode],
 ]) {
