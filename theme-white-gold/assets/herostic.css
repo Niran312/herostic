@@ -1080,7 +1080,7 @@ main > .shopify-section:last-child .hx-feat + .hx-wrap { padding-bottom: var(--h
 .hx-account__info > span:empty { display: none; }
 .hx-account__order:hover b { color: var(--hx-link); }
 .hx-account__go { width: 20px; height: 20px; fill: none; stroke: var(--hx-grey); stroke-width: 2; }
-.hx-account__paid { margin: 0.6rem 0 0; padding: 0.55rem 0.8rem; border-radius: var(--hx-radius); background: #e8f4ec; color: #14693a; font-size: 0.875rem; line-height: 1.45; }
+.hx-account .hx-account__orders .hx-account__paid { margin: 0.75rem 0 0; padding: 0.55rem 0.8rem; border-radius: var(--hx-radius); background: #e8f4ec; color: #14693a; font-size: 0.875rem; line-height: 1.45; }
 .hx-account__acts { display: flex; flex-wrap: wrap; gap: 0 1.1rem; margin-top: 0.35rem; }
 .hx-account__acts .hx-account__text { font-size: 0.875rem; }
 .hx-account__address { padding-top: 0.9rem; line-height: 1.6; }
